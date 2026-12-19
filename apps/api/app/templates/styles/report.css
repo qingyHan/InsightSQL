@@ -1,0 +1,157 @@
+/* =====================================================
+   InsightSQL 报告 CSS 样式文件
+   从 report_export_service.py 中的硬编码 <style> 块提取
+   弊病1修复：将展示层 CSS 从 Python 业务逻辑中彻底剥离
+   ===================================================== */
+
+:root {
+  color-scheme: light;
+  --bg: #f4f5ef;
+  --card: #fffdfa;
+  --line: #d8d2c4;
+  --ink: #1d2b2a;
+  --muted: #6a736f;
+  --accent: #0f766e;
+  --accent-soft: #dff4f1;
+  --warn: #9a3412;
+  --warn-soft: #fff1e8;
+  --code: #f6f3ea;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  background: linear-gradient(180deg, #f7f3eb 0%, var(--bg) 100%);
+  color: var(--ink);
+  line-height: 1.65;
+}
+
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+
+.hero {
+  background: linear-gradient(135deg, #17453f 0%, #0f766e 68%, #2c9f8d 100%);
+  color: white;
+  border-radius: 24px;
+  padding: 28px 32px;
+  box-shadow: 0 18px 40px rgba(23, 69, 63, 0.2);
+}
+
+.hero h1 {
+  margin: 0 0 8px;
+  font-size: 30px;
+}
+
+.hero p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.card {
+  margin-top: 22px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: 0 10px 24px rgba(54, 44, 22, 0.05);
+}
+
+.card h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+}
+
+.meta-item {
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.meta-item strong {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.68);
+  margin-bottom: 6px;
+}
+
+.pill {
+  display: inline-block;
+  margin-right: 8px;
+  margin-bottom: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pill.warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: var(--code);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: "Cascadia Code", "Consolas", monospace;
+  font-size: 13px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 14px;
+  background: white;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+th, td {
+  border-bottom: 1px solid #ece6db;
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #faf6ee;
+  font-weight: 700;
+}
+
+.section-note {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+li + li {
+  margin-top: 8px;
+}

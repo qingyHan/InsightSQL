@@ -1,0 +1,1280 @@
+{
+  "name": "falcon-dev-15",
+  "description": "Falcon benchmark dev split, database 15 (29 questions)",
+  "environment": {
+    "datasource": {
+      "name": "falcon-15",
+      "db_type": "sqlite",
+      "database_name": "datasets/falcon/dev_data/dev_databases/15/15.sqlite"
+    },
+    "semantic_config": {
+      "metrics": [
+        {
+          "name": "Age",
+          "expression": "SUM(Age)",
+          "source_table": "credit_card_customer_base",
+          "display_name": "Age",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "Transaction Value",
+          "expression": "SUM(Transaction_Value)",
+          "source_table": "credit_card_transaction_base",
+          "display_name": "Transaction Value",
+          "synonyms": [],
+          "default_time_column": "Transaction_Date"
+        },
+        {
+          "name": "Fraud Flag",
+          "expression": "SUM(Fraud_Flag)",
+          "source_table": "credit_card_fraud_base",
+          "display_name": "Fraud Flag",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "Credit Limit",
+          "expression": "SUM(Credit_Limit)",
+          "source_table": "credit_card_card_base",
+          "display_name": "Credit Limit",
+          "synonyms": [],
+          "default_time_column": null
+        }
+      ],
+      "dimensions": [
+        {
+          "name": "Customer Segment",
+          "source_table": "credit_card_customer_base",
+          "column": "Customer_Segment",
+          "display_name": "Customer Segment",
+          "synonyms": []
+        },
+        {
+          "name": "Customer Vintage Group",
+          "source_table": "credit_card_customer_base",
+          "column": "Customer_Vintage_Group",
+          "display_name": "Customer Vintage Group",
+          "synonyms": []
+        },
+        {
+          "name": "Transaction Segment",
+          "source_table": "credit_card_transaction_base",
+          "column": "Transaction_Segment",
+          "display_name": "Transaction Segment",
+          "synonyms": []
+        },
+        {
+          "name": "Card Number",
+          "source_table": "credit_card_card_base",
+          "column": "Card_Number",
+          "display_name": "Card Number",
+          "synonyms": []
+        },
+        {
+          "name": "Card Family",
+          "source_table": "credit_card_card_base",
+          "column": "Card_Family",
+          "display_name": "Card Family",
+          "synonyms": []
+        }
+      ],
+      "business_terms": [],
+      "time_rules": [],
+      "sensitive_fields": [],
+      "drilldown_rules": [],
+      "role_policies": [],
+      "default_entity_table": "credit_card_transaction_base"
+    }
+  },
+  "cases": [
+    {
+      "question": "筛选出钻石客户在2016年12月的交易ID，并计算其平均交易金额？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 24,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "-- 第一步：筛选钻石客户\nwith diamond_customers as (\n    select cust_id\n    from credit_card_customer_base\n    where customer_segment = 'Diamond'\n),\n\n-- 第二步：获取钻石客户关联的信用卡\nrelated_cards as (\n    select card_number\n    from credit_card_card_base\n    where cust_id in (select cust_id from diamond_customers)\n),\n\n-- 第三步：筛选2016年12月的交易记录\nvalid_transactions as (\n    select \n        t.credit_card_id as credit_card_id,\n        t.transaction_date as transaction_date,\n        t.transaction_id as transaction_id,\n        t.transaction_segment as transaction_segment,\n        t.transaction_value as transaction_value\n    from credit_card_transaction_base t\n    where\n        t.credit_card_id in (select card_number from related_cards)\n        and date(t.transaction_date) between date('2016-12-01') and date('2016-12-31')\n)\n\n-- 最终查询：返回交易记录和平均交易金额\nselect\n    transaction_id as `交易ID`,\n    (select avg(cast(transaction_value as real)) from valid_transactions) as `平均交易金额`\nfrom \n    valid_transactions",
+      "expected_result": [
+        {
+          "交易id": "CTID63762180",
+          "平均交易金额": "44550.0"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "不同分组客户的欺诈交易占比是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 38,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with joined_data as (\n    select\n        cccb2.customer_segment,\n        ccfb.fraud_flag,\n        ccctb.transaction_id\n    from\n        credit_card_transaction_base ccctb\n        join credit_card_fraud_base ccfb \n            on ccctb.transaction_id = ccfb.transaction_id\n        join credit_card_card_base cccb \n            on ccctb.credit_card_id = cccb.card_number\n        join credit_card_customer_base cccb2 \n            on cccb.cust_id = cccb2.cust_id\n)\n\nselect\n    customer_segment as `客户分组`,\n    count(case when fraud_flag = '1' then transaction_id end) / count(*) as `欺诈交易占比`\nfrom\n    joined_data\ngroup by\n    customer_segment",
+      "expected_result": [
+        {
+          "客户分组": "Platinum",
+          "欺诈交易占比": "1.0"
+        },
+        {
+          "客户分组": "Gold",
+          "欺诈交易占比": "1.0"
+        },
+        {
+          "客户分组": "Diamond",
+          "欺诈交易占比": "1.0"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "找出所有被标记为欺诈的信用卡交易，并计算每笔交易占信用额度的比例，按客户统计平均使用比例及其排名",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 64,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with fraud_transactions as (\n    -- 获取所有欺诈交易记录\n    select\n        f.transaction_id,\n        t.credit_card_id,\n        t.transaction_value\n    from\n        credit_card_fraud_base f\n    join credit_card_transaction_base t\n        on f.transaction_id = t.transaction_id\n    where\n        trim(f.fraud_flag) = '1'\n),\n\ncard_relationships as (\n    -- 关联信用卡和客户信息\n    select\n        c.card_number,\n        c.cust_id,\n        c.credit_limit\n    from\n        credit_card_card_base c\n),\n\ntransaction_details as (\n    -- 关联欺诈交易与信用卡额度信息\n    select\n        fr.credit_card_id,\n        fr.transaction_value,\n        cr.cust_id,\n        cr.credit_limit\n    from\n        fraud_transactions fr\n    join card_relationships cr\n        on fr.credit_card_id = cr.card_number\n),\n\nratio_calculation as (\n    -- 计算每笔交易占信用额度的比例\n    select\n        cust_id,\n        CAST(transaction_value AS REAL) / CAST(credit_limit AS REAL) as usage_ratio\n    from\n        transaction_details\n),\n\navg_ratio as (\n    -- 按客户统计平均使用比例\n    select\n        cust_id,\n        avg(usage_ratio) as avg_ratio\n    from\n        ratio_calculation\n    group by\n        cust_id\n)\n\n-- 计算最终排名\nselect\n    cust_id as `客户ID`,\n    avg_ratio as `平均使用比例`,\n    rank() over (order by avg_ratio desc) as `排名`\nfrom\n    avg_ratio\norder by\n    `排名`",
+      "expected_result": [
+        {
+          "客户id": "CC76008",
+          "平均使用比例": "7.556666666666667",
+          "排名": "1"
+        },
+        {
+          "客户id": "CC26034",
+          "平均使用比例": "2.1713",
+          "排名": "2"
+        },
+        {
+          "客户id": "CC53797",
+          "平均使用比例": "1.4198529411764707",
+          "排名": "3"
+        },
+        {
+          "客户id": "CC51908",
+          "平均使用比例": "0.5583783783783783",
+          "排名": "4"
+        },
+        {
+          "客户id": "CC56879",
+          "平均使用比例": "0.34619",
+          "排名": "5"
+        },
+        {
+          "客户id": "CC37643",
+          "平均使用比例": "0.30425",
+          "排名": "6"
+        },
+        {
+          "客户id": "CC11690",
+          "平均使用比例": "0.3034513274336283",
+          "排名": "7"
+        },
+        {
+          "客户id": "CC69171",
+          "平均使用比例": "0.23834",
+          "排名": "8"
+        },
+        {
+          "客户id": "CC61332",
+          "平均使用比例": "0.20666666666666667",
+          "排名": "9"
+        },
+        {
+          "客户id": "CC30400",
+          "平均使用比例": "0.14672809667673717",
+          "排名": "10"
+        },
+        {
+          "客户id": "CC16420",
+          "平均使用比例": "0.12273928571428572",
+          "排名": "11"
+        },
+        {
+          "客户id": "CC70762",
+          "平均使用比例": "0.12052791878172589",
+          "排名": "12"
+        },
+        {
+          "客户id": "CC81662",
+          "平均使用比例": "0.09995348837209303",
+          "排名": "13"
+        },
+        {
+          "客户id": "CC79161",
+          "平均使用比例": "0.09308571428571429",
+          "排名": "14"
+        },
+        {
+          "客户id": "CC32108",
+          "平均使用比例": "0.0840443864229765",
+          "排名": "15"
+        },
+        {
+          "客户id": "CC21111",
+          "平均使用比例": "0.06651428571428572",
+          "排名": "16"
+        },
+        {
+          "客户id": "CC90833",
+          "平均使用比例": "0.06494169096209912",
+          "排名": "17"
+        },
+        {
+          "客户id": "CC71365",
+          "平均使用比例": "0.025502269288956127",
+          "排名": "18"
+        },
+        {
+          "客户id": "CC87306",
+          "平均使用比例": "0.018972222222222224",
+          "排名": "19"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "计算不同客户分组的欺诈交易笔数占总交易笔数的比例？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 65,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with transaction_fraud_data as (\n    select\n        t.transaction_id,\n        f.fraud_flag,\n        t.credit_card_id\n    from\n        credit_card_transaction_base t\n        inner join credit_card_fraud_base f on t.transaction_id = f.transaction_id\n),\ncard_customer_data as (\n    select\n        c.card_number,\n        c.cust_id\n    from\n        credit_card_card_base c\n),\nfull_transaction_info as (\n    select\n        tfd.*,\n        ccd.cust_id\n    from\n        transaction_fraud_data tfd\n        inner join card_customer_data ccd on tfd.credit_card_id = ccd.card_number\n)\nselect\n    c.customer_segment as `客户分组`,\n    (\n        sum(\n            case\n                when f.fraud_flag = '1' then 1\n                else 0\n            end\n        ) * 1.0 / count(*)\n    ) as `欺诈交易占比`\nfrom\n    full_transaction_info fti\n    inner join credit_card_customer_base c on fti.cust_id = c.cust_id\n    left join credit_card_fraud_base f on fti.transaction_id = f.transaction_id\ngroup by\n    c.customer_segment",
+      "expected_result": [
+        {
+          "客户分组": "Platinum",
+          "欺诈交易占比": "1.0"
+        },
+        {
+          "客户分组": "Gold",
+          "欺诈交易占比": "1.0"
+        },
+        {
+          "客户分组": "Diamond",
+          "欺诈交易占比": "1.0"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何统计白金卡用户的信用额度使用率，并按客户资历分组显示？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 69,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with platinum_cards as (\n    select\n        card.card_number,\n        CAST(card.credit_limit AS INTEGER) as credit_limit,\n        cust.customer_vintage_group\n    from\n        credit_card_card_base card\n    inner join\n        credit_card_customer_base cust\n    on\n        card.cust_id = cust.cust_id\n    where\n        card.card_family = 'Platinum'\n),\ncard_transactions as (\n    select\n        trans.credit_card_id,\n        sum(CAST(trans.transaction_value AS INTEGER)) as total_spent\n    from\n        credit_card_transaction_base trans\n    group by\n        trans.credit_card_id\n)\nselect\n    pc.customer_vintage_group as `客户资历`,\n    sum(coalesce(ct.total_spent, 0)) * 1.0 / sum(pc.credit_limit) as `信用额度使用率`\nfrom\n    platinum_cards pc\nleft join\n    card_transactions ct\non\n    pc.card_number = ct.credit_card_id\ngroup by\n    pc.customer_vintage_group",
+      "expected_result": [
+        {
+          "客户资历": "VG1",
+          "信用额度使用率": "0.1888033536585366"
+        },
+        {
+          "客户资历": "VG2",
+          "信用额度使用率": "0.20294146341463415"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "筛选VG1客户分组的欺诈交易，计算交易金额与年龄的比值并按比值降序排列",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 71,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with \n-- 获取VG1客户对应的卡号和年龄\nvg1_customer_cards as (\n    select \n        card.card_number,\n        CAST(cust.age AS REAL) as age\n    from \n        credit_card_customer_base cust\n    join \n        credit_card_card_base card\n        on cust.cust_id = card.cust_id\n    where \n        cust.customer_vintage_group = 'VG1'\n),\n\n-- 获取欺诈交易记录及关联卡号\nfraud_transactions as (\n    select \n        trans.credit_card_id,\n        CAST(trans.transaction_value AS REAL) as transaction_value\n    from \n        credit_card_transaction_base trans\n    join \n        credit_card_fraud_base fraud\n        on trans.transaction_id = fraud.transaction_id\n    where \n        fraud.fraud_flag = '1'\n)\n\n-- 计算交易金额/年龄比值并排序\nselect \n    ft.transaction_value / vcc.age as `交易金额/年龄比值`\nfrom \n    fraud_transactions ft\njoin \n    vg1_customer_cards vcc\n    on ft.credit_card_id = vcc.card_number\norder by \n    `交易金额/年龄比值` desc",
+      "expected_result": [
+        {
+          "交易金额/年龄比值": "1798.78"
+        },
+        {
+          "交易金额/年龄比值": "1428.75"
+        },
+        {
+          "交易金额/年龄比值": "1392.19"
+        },
+        {
+          "交易金额/年龄比值": "1379.29"
+        },
+        {
+          "交易金额/年龄比值": "1170.36"
+        },
+        {
+          "交易金额/年龄比值": "1033.0"
+        },
+        {
+          "交易金额/年龄比值": "988.69"
+        },
+        {
+          "交易金额/年龄比值": "946.74"
+        },
+        {
+          "交易金额/年龄比值": "871.98"
+        },
+        {
+          "交易金额/年龄比值": "516.30"
+        },
+        {
+          "交易金额/年龄比值": "494.67"
+        },
+        {
+          "交易金额/年龄比值": "383.29"
+        },
+        {
+          "交易金额/年龄比值": "22.77"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": false,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何找出资历组VG1客户中交易金额超过信用额度50%的高风险交易？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 78,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with vg1_customer as (\n    select cust_id\n    from credit_card_customer_base\n    where customer_vintage_group = 'VG1'\n),\ncard_limit as (\n    select \n        card_number,\n        cast(credit_limit as decimal) as credit_limit\n    from credit_card_card_base\n    where cust_id in (select cust_id from vg1_customer)\n),\nqualified_trans as (\n    select \n        t.transaction_id,\n        cast(t.transaction_value as decimal) as trans_value,\n        c.credit_limit\n    from credit_card_transaction_base t\n    inner join card_limit c\n    on t.credit_card_id = c.card_number\n)\nselect \n    transaction_id as `transaction_id`,\n    trans_value as `transaction_value`,\n    credit_limit as `credit_limit`\nfrom qualified_trans\nwhere trans_value > (credit_limit * 0.5)",
+      "expected_result": [
+        {
+          "transaction_id": "CTID76723439",
+          "transaction_value": "48275",
+          "credit_limit": "34000"
+        },
+        {
+          "transaction_id": "CTID20567160",
+          "transaction_value": "49155",
+          "credit_limit": "6000"
+        },
+        {
+          "transaction_id": "CTID81479835",
+          "transaction_value": "41525",
+          "credit_limit": "6000"
+        },
+        {
+          "transaction_id": "CTID90938173",
+          "transaction_value": "20660",
+          "credit_limit": "37000"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "查询每个客户分组的欺诈交易次数，并筛选出欺诈次数超过该客户所在客群平均欺诈次数的客户信息",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 79,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with fraud_transactions as (\n    select \n        cu.cust_id,\n        cu.customer_segment\n    from \n        credit_card_fraud_base f\n        join credit_card_transaction_base t on f.transaction_id = t.transaction_id\n        join credit_card_card_base c on t.credit_card_id = c.card_number\n        join credit_card_customer_base cu on c.cust_id = cu.cust_id\n    where \n        trim(f.fraud_flag) = '1'\n),\ncustomer_counts as (\n    select \n        cust_id,\n        customer_segment,\n        count(*) as fraud_count\n    from \n        fraud_transactions\n    group by \n        cust_id, customer_segment\n),\nsegment_averages as (\n    select \n        customer_segment,\n        avg(fraud_count) as avg_fraud_count\n    from \n        customer_counts\n    group by \n        customer_segment\n)\nselect \n    cc.cust_id as `客户id`,\n    cc.customer_segment as `客户分组`,\n    cc.fraud_count as `欺诈次数`,\n    sa.avg_fraud_count as `平均欺诈次数`\nfrom \n    customer_counts cc\n    join segment_averages sa on cc.customer_segment = sa.customer_segment\nwhere \n    cc.fraud_count > sa.avg_fraud_count",
+      "expected_result": [
+        {
+          "客户id": "CC76008",
+          "客户分组": "Diamond",
+          "欺诈次数": "2",
+          "平均欺诈次数": "1.0833333333333333"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何计算不同客户分组的欺诈交易金额平均值，并显示客户所属分组信息？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 92,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with fraud_transactions as (\n    select \n        f.transaction_id,\n        t.credit_card_id,\n        CAST(t.transaction_value AS REAL) as trans_value\n    from \n        credit_card_fraud_base f\n    join \n        credit_card_transaction_base t \n    on \n        f.transaction_id = t.transaction_id\n    where \n        f.fraud_flag = '1'\n),\n\ncard_cust_mapping as (\n    select \n        c.card_number,\n        c.cust_id\n    from \n        credit_card_card_base c\n),\n\ncustomer_groups as (\n    select \n        cust_id,\n        customer_segment\n    from \n        credit_card_customer_base\n)\n\nselect \n    cg.customer_segment as `客户分组`,\n    avg(ft.trans_value) as `欺诈交易金额平均值`\nfrom \n    fraud_transactions ft\njoin \n    card_cust_mapping ccm \non \n    ft.credit_card_id = ccm.card_number\njoin \n    customer_groups cg \non \n    ccm.cust_id = cg.cust_id\ngroup by \n    cg.customer_segment",
+      "expected_result": [
+        {
+          "客户分组": "Diamond",
+          "欺诈交易金额平均值": "31496.846153846152"
+        },
+        {
+          "客户分组": "Gold",
+          "欺诈交易金额平均值": "21213.5"
+        },
+        {
+          "客户分组": "Platinum",
+          "欺诈交易金额平均值": "18613.4"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "筛选钻石等级客户中交易金额高于该客户平均交易额的交易时间，并按交易时间倒序排列",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 106,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH diamond_customers AS (\n    SELECT cust_id\n    FROM credit_card_customer_base\n    WHERE customer_segment = 'Diamond'\n),\ncustomer_cards AS (\n    SELECT card_number, cust_id\n    FROM credit_card_card_base\n    WHERE cust_id IN (SELECT cust_id FROM diamond_customers)\n),\nrelated_transactions AS (\n    SELECT \n        t.credit_card_id,\n        t.transaction_date,\n        t.transaction_id,\n        t.transaction_segment,\n        t.transaction_value,\n        c.cust_id\n    FROM credit_card_transaction_base t\n    INNER JOIN customer_cards c\n    ON t.credit_card_id = c.card_number\n),\ncustomer_avg AS (\n    SELECT \n        cust_id,\n        AVG(CAST(transaction_value AS INTEGER)) AS avg_value\n    FROM related_transactions\n    GROUP BY cust_id\n)\nSELECT \n    transaction_date AS `transaction_date`\nFROM related_transactions rt\nINNER JOIN customer_avg ca\nON rt.cust_id = ca.cust_id\nWHERE CAST(rt.transaction_value AS INTEGER) > ca.avg_value\nORDER BY transaction_date DESC",
+      "expected_result": [
+        {
+          "transaction_date": "2016-10-08"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "筛选钻石客户群体中交易金额超过其信用限额80%的可疑交易ID",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 110,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH diamond_customers AS (\n    SELECT\n        cust_id\n    FROM\n        credit_card_customer_base\n    WHERE\n        customer_segment = 'Diamond'\n),\ncard_info AS (\n    SELECT\n        card_number,\n        credit_limit\n    FROM\n        credit_card_card_base\n    WHERE\n        cust_id IN (\n            SELECT\n                cust_id\n            FROM\n                diamond_customers\n        )\n),\nvalid_transactions AS (\n    SELECT\n        t.credit_card_id,\n        t.transaction_id,\n        t.transaction_value,\n        t.transaction_date,\n        t.transaction_segment,\n        c.credit_limit\n    FROM\n        credit_card_transaction_base t\n        INNER JOIN credit_card_fraud_base f ON t.transaction_id = f.transaction_id\n        INNER JOIN card_info c ON t.credit_card_id = c.card_number\n    WHERE\n        f.fraud_flag = '1'\n)\nSELECT\n    transaction_id AS `transaction_id`\nFROM\n    valid_transactions\nWHERE\n    CAST(transaction_value AS INTEGER) > CAST(credit_limit AS INTEGER) * 0.8",
+      "expected_result": [
+        {
+          "transaction_id": "CTID76723439"
+        },
+        {
+          "transaction_id": "CTID20567160"
+        },
+        {
+          "transaction_id": "CTID81479835"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些交易分段的欺诈交易次数超过2次，并计算其欺诈交易占比？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 127,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with transaction_fraud as (\n    select\n        t.transaction_segment,\n        case\n            when trim(f.fraud_flag) = '1' then 1\n            else 0\n        end as is_fraud\n    from\n        credit_card_transaction_base t\n        left join credit_card_fraud_base f on t.transaction_id = f.transaction_id\n),\nseg_agg AS (\n    SELECT\n        transaction_segment AS transaction_segment,\n        SUM(is_fraud) AS fraud_txn_cnt\n    FROM\n        transaction_fraud\n    GROUP BY\n        transaction_segment\n    having\n        fraud_txn_cnt > 2\n)\nSELECT\n    transaction_segment,\n    fraud_txn_cnt / (\n        select\n            sum(is_fraud)\n        from\n            transaction_fraud\n    ) as `占比`\nFROM\n    seg_agg",
+      "expected_result": [
+        {
+          "transaction_segment": "SEG21",
+          "占比": "0.15"
+        },
+        {
+          "transaction_segment": "SEG16",
+          "占比": "0.15"
+        },
+        {
+          "transaction_segment": "SEG14",
+          "占比": "0.15"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "找出各卡种中欺诈交易金额高于该卡种平均交易额的高风险交易ID",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 129,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH fraud_transactions AS (\n    SELECT\n        t.transaction_id,\n        t.credit_card_id,\n        t.transaction_value\n    FROM\n        credit_card_fraud_base f\n        JOIN credit_card_transaction_base t ON f.transaction_id = t.transaction_id\n    WHERE\n        TRIM(f.fraud_flag) = '1'\n),\ncard_transactions AS (\n    SELECT\n        f.transaction_id,\n        c.card_family,\n        CAST(f.transaction_value AS REAL) as trans_value,\n        f.credit_card_id\n    FROM\n        fraud_transactions f\n        JOIN credit_card_card_base c ON f.credit_card_id = c.card_number\n),\ncard_avg AS (\n    SELECT\n        card_family,\n        AVG(trans_value) as avg_value\n    FROM\n        card_transactions\n    GROUP BY\n        card_family\n)\nSELECT\n    ct.transaction_id as `transaction_id`\nFROM\n    card_transactions ct\n    JOIN card_avg ca ON ct.card_family = ca.card_family\nWHERE\n    ct.trans_value > ca.avg_value",
+      "expected_result": [
+        {
+          "transaction_id": "CTID55936882"
+        },
+        {
+          "transaction_id": "CTID63762180"
+        },
+        {
+          "transaction_id": "CTID76723439"
+        },
+        {
+          "transaction_id": "CTID21246201"
+        },
+        {
+          "transaction_id": "CTID20567160"
+        },
+        {
+          "transaction_id": "CTID54759604"
+        },
+        {
+          "transaction_id": "CTID70746134"
+        },
+        {
+          "transaction_id": "CTID97776833"
+        },
+        {
+          "transaction_id": "CTID16281374"
+        },
+        {
+          "transaction_id": "CTID81479835"
+        },
+        {
+          "transaction_id": "CTID42582298"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "统计不同客户分组的欺诈交易总金额，并显示各分组金额占总金额的百分比排名",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 135,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH fraud_transactions AS (\n    SELECT \n        t.transaction_id,\n        t.credit_card_id,\n        t.transaction_value\n    FROM \n        credit_card_transaction_base t\n    JOIN \n        credit_card_fraud_base f\n    ON \n        t.transaction_id = f.transaction_id\n    WHERE \n        f.fraud_flag = 1\n),\ntransaction_card AS (\n    SELECT \n        ft.transaction_value,\n        c.cust_id\n    FROM \n        fraud_transactions ft\n    JOIN \n        credit_card_card_base c\n    ON \n        ft.credit_card_id = c.card_number\n),\ncustomer_groups AS (\n    SELECT \n        tc.transaction_value,\n        cu.customer_segment\n    FROM \n        transaction_card tc\n    JOIN \n        credit_card_customer_base cu\n    ON \n        tc.cust_id = cu.cust_id\n),\ngroup_amounts AS (\n    SELECT \n        customer_segment,\n        SUM(transaction_value) AS total_amount\n    FROM \n        customer_groups\n    GROUP BY \n        customer_segment\n),\ntotal_fraud AS (\n    SELECT \n        SUM(total_amount) AS overall_total\n    FROM \n        group_amounts\n)\nSELECT \n    ga.customer_segment AS \"客户分组\",\n    ga.total_amount AS \"欺诈总金额\",\n    (ga.total_amount * 100.0 / (SELECT overall_total FROM total_fraud)) AS \"金额占比\",\n    DENSE_RANK() OVER (ORDER BY (ga.total_amount * 100.0 / (SELECT overall_total FROM total_fraud)) DESC) AS \"百分比排名\"\nFROM \n    group_amounts ga\nORDER BY \n    \"百分比排名\"",
+      "expected_result": [
+        {
+          "客户分组": "Diamond",
+          "欺诈总金额": "409459",
+          "金额占比": "75.13657141074552",
+          "百分比排名": "1"
+        },
+        {
+          "客户分组": "Platinum",
+          "欺诈总金额": "93067",
+          "金额占比": "17.077986541958666",
+          "百分比排名": "2"
+        },
+        {
+          "客户分组": "Gold",
+          "欺诈总金额": "42427",
+          "金额占比": "7.785442047295822",
+          "百分比排名": "3"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "不同客户分组的欺诈交易平均金额是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 140,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH fraud_transactions AS (\n    SELECT \n        t.credit_card_id,\n        t.transaction_value\n    FROM \n        credit_card_fraud_base f\n    JOIN \n        credit_card_transaction_base t \n        ON f.transaction_id = t.transaction_id\n    WHERE \n        f.fraud_flag = '1'\n),\ncard_info AS (\n    SELECT \n        c.cust_id,\n        ft.transaction_value\n    FROM \n        fraud_transactions ft\n    JOIN \n        credit_card_card_base c \n        ON ft.credit_card_id = c.card_number\n),\ncustomer_info AS (\n    SELECT \n        CAST(ci.transaction_value AS DECIMAL) AS trans_value,\n        cu.customer_segment\n    FROM \n        card_info ci\n    JOIN \n        credit_card_customer_base cu \n        ON ci.cust_id = cu.cust_id\n)\nSELECT \n    customer_segment AS `客户分组`,\n    AVG(trans_value) AS `平均欺诈交易金额`\nFROM \n    customer_info\nGROUP BY \n    customer_segment",
+      "expected_result": [
+        {
+          "客户分组": "Diamond",
+          "平均欺诈交易金额": "31496.846153846153846154"
+        },
+        {
+          "客户分组": "Gold",
+          "平均欺诈交易金额": "21213.5"
+        },
+        {
+          "客户分组": "Platinum",
+          "平均欺诈交易金额": "18613.4"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "查询钻石客户分组的最近三笔欺诈交易记录及其交易金额排名",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 158,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH diamond_customers AS (\n    SELECT cust_id\n    FROM credit_card_customer_base\n    WHERE customer_segment = 'Diamond'\n),\nfraud_transactions AS (\n    SELECT transaction_id\n    FROM credit_card_fraud_base\n    WHERE fraud_flag = 1\n),\ncard_transactions AS (\n    SELECT \n        t.credit_card_id,\n        t.transaction_id,\n        t.transaction_date,\n        t.transaction_value\n    FROM credit_card_transaction_base t\n    INNER JOIN fraud_transactions f\n    ON t.transaction_id = f.transaction_id\n),\njoined_data AS (\n    SELECT\n        c.cust_id,\n        ct.transaction_id,\n        ct.transaction_date,\n        ct.transaction_value\n    FROM card_transactions ct\n    INNER JOIN credit_card_card_base cb\n    ON ct.credit_card_id = cb.card_number\n    INNER JOIN diamond_customers c\n    ON cb.cust_id = c.cust_id\n),\nranked_transactions AS (\n    SELECT\n        cust_id,\n        transaction_id,\n        transaction_value,\n        ROW_NUMBER() OVER (\n            PARTITION BY cust_id\n            ORDER BY transaction_date DESC\n        ) AS transaction_rank\n    FROM joined_data\n),\nrecent_three AS (\n    SELECT\n        cust_id,\n        transaction_id,\n        transaction_value\n    FROM ranked_transactions\n    WHERE transaction_rank <=173\n)\nSELECT\n    cust_id AS cust_id,\n    transaction_id AS transaction_id,\n    transaction_value AS transaction_value,\n    RANK() OVER (\n        PARTITION BY cust_id\n        ORDER BY transaction_value DESC\n    ) AS amount_rank\nFROM recent_three",
+      "expected_result": [
+        {
+          "cust_id": "CC11690",
+          "transaction_id": "CTID16281374",
+          "transaction_value": "34290",
+          "amount_rank": "1"
+        },
+        {
+          "cust_id": "CC30400",
+          "transaction_id": "CTID54759604",
+          "transaction_value": "48567",
+          "amount_rank": "1"
+        },
+        {
+          "cust_id": "CC32108",
+          "transaction_id": "CTID70746134",
+          "transaction_value": "32189",
+          "amount_rank": "1"
+        },
+        {
+          "cust_id": "CC37643",
+          "transaction_id": "CTID62499873",
+          "transaction_value": "17038",
+          "amount_rank": "1"
+        },
+        {
+          "cust_id": "CC51908",
+          "transaction_id": "CTID90938173",
+          "transaction_value": "20660",
+          "amount_rank": "1"
+        },
+        {
+          "cust_id": "CC53797",
+          "transaction_id": "CTID76723439",
+          "transaction_value": "48275",
+          "amount_rank": "1"
+        },
+        {
+          "cust_id": "CC69171",
+          "transaction_id": "CTID21246201",
+          "transaction_value": "35751",
+          "amount_rank": "1"
+        },
+        {
+          "cust_id": "CC70762",
+          "transaction_id": "CTID97776833",
+          "transaction_value": "23744",
+          "amount_rank": "1"
+        },
+        {
+          "cust_id": "CC76008",
+          "transaction_id": "CTID20567160",
+          "transaction_value": "49155",
+          "amount_rank": "1"
+        },
+        {
+          "cust_id": "CC76008",
+          "transaction_id": "CTID81479835",
+          "transaction_value": "41525",
+          "amount_rank": "2"
+        },
+        {
+          "cust_id": "CC79161",
+          "transaction_id": "CTID20456246",
+          "transaction_value": "13032",
+          "amount_rank": "1"
+        },
+        {
+          "cust_id": "CC87306",
+          "transaction_id": "CTID26555772",
+          "transaction_value": "683",
+          "amount_rank": "1"
+        },
+        {
+          "cust_id": "CC90833",
+          "transaction_id": "CTID63762180",
+          "transaction_value": "44550",
+          "amount_rank": "1"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些交易分段的欺诈交易次数超过1次，并且关联卡信息后的卡族平均交易金额超过20000？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 175,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with fraud_transaction as (\n    select \n        t.credit_card_id,\n        t.transaction_segment,\n        t.transaction_value,\n        t.transaction_id\n    from \n        credit_card_transaction_base t\n    inner join credit_card_fraud_base f \n        on t.transaction_id = f.transaction_id\n    where \n        trim(f.fraud_flag) = '1'\n),\ntransaction_with_card as (\n    select \n        ft.transaction_segment,\n        ft.transaction_value,\n        c.card_family\n    from \n        fraud_transaction ft\n    inner join credit_card_card_base c \n        on ft.credit_card_id = c.card_number\n)\nselect \n    transaction_segment as `交易分段`,\n    card_family as `卡族`,\n    count(*) as `欺诈交易次数`,\n    avg(CAST(transaction_value AS INTEGER)) as `平均交易金额`\nfrom \n    transaction_with_card\ngroup by \n    transaction_segment,\n    card_family\nhaving \n    count(*) > 1 \n    and avg(CAST(transaction_value AS INTEGER)) > 20000",
+      "expected_result": [
+        {
+          "交易分段": "SEG16",
+          "卡族": "Gold",
+          "欺诈交易次数": "3",
+          "平均交易金额": "39363.333333333336"
+        },
+        {
+          "交易分段": "SEG11",
+          "卡族": "Platinum",
+          "欺诈交易次数": "2",
+          "平均交易金额": "23825.5"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "黄金客户分组的最高信用额度持卡人最近交易金额是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 180,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH gold_customers AS (\n    SELECT cust_id\n    FROM credit_card_customer_base\n    WHERE customer_segment = 'Gold'\n),\ngold_cards AS (\n    SELECT \n        cb.cust_id,\n        cb.card_number,\n        cb.credit_limit\n    FROM credit_card_card_base cb\n    INNER JOIN gold_customers gc ON cb.cust_id = gc.cust_id\n),\nmax_credit AS (\n    SELECT MAX(credit_limit) AS max_limit\n    FROM gold_cards\n),\ntop_cards AS (\n    SELECT gc.card_number\n    FROM gold_cards gc\n    INNER JOIN max_credit mc ON gc.credit_limit = mc.max_limit\n),\ntransaction_ranks AS (\n    SELECT \n        t.credit_card_id,\n        t.transaction_value,\n        ROW_NUMBER() OVER (\n            PARTITION BY t.credit_card_id \n            ORDER BY t.transaction_date DESC\n        ) AS rn\n    FROM credit_card_transaction_base t\n    INNER JOIN top_cards tc ON t.credit_card_id = tc.card_number\n)\nSELECT \n    transaction_value AS `最近交易金额`\nFROM transaction_ranks\nWHERE rn = 1;",
+      "expected_result": [
+        {
+          "最近交易金额": "34367"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些卡族的平均交易金额超过10000并关联客户信息后得到客户分组的平均信用限额高于50000？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 183,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with card_avg_transaction as (\n    select\n        cb.card_family,\n        avg(CAST(tb.transaction_value AS REAL)) as avg_trans_value\n    from\n        credit_card_transaction_base tb\n    join\n        credit_card_card_base cb\n        on tb.credit_card_id = cb.card_number\n    group by\n        cb.card_family\n    having\n        avg(CAST(tb.transaction_value AS REAL)) > 10000\n),\ncard_customer_credit as (\n    select\n        cb.card_family,\n        cu.customer_segment,\n        CAST(cb.credit_limit AS REAL) as credit_limit\n    from\n        credit_card_card_base cb\n    join\n        credit_card_customer_base cu\n        on cb.cust_id = cu.cust_id\n    where\n        cb.card_family in (select card_family from card_avg_transaction)\n),\ncustomer_segment_avg_credit as (\n    select\n        customer_segment,\n        avg(credit_limit) as avg_credit_limit\n    from\n        card_customer_credit\n    group by\n        customer_segment\n    having\n        avg(credit_limit) > 50000\n)\nselect distinct\n    ccc.card_family,\n    csac.customer_segment\nfrom\n    card_customer_credit ccc\njoin\n    customer_segment_avg_credit csac\n    on ccc.customer_segment = csac.customer_segment",
+      "expected_result": [
+        {
+          "card_family": "Gold",
+          "customer_segment": "Diamond"
+        },
+        {
+          "card_family": "Platinum",
+          "customer_segment": "Diamond"
+        },
+        {
+          "card_family": "Premium",
+          "customer_segment": "Diamond"
+        },
+        {
+          "card_family": "Gold",
+          "customer_segment": "Gold"
+        },
+        {
+          "card_family": "Premium",
+          "customer_segment": "Gold"
+        },
+        {
+          "card_family": "Gold",
+          "customer_segment": "Platinum"
+        },
+        {
+          "card_family": "Platinum",
+          "customer_segment": "Platinum"
+        },
+        {
+          "card_family": "Premium",
+          "customer_segment": "Platinum"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些卡族的平均信用限额高于60000，并且关联交易信息后筛选出平均交易金额超过10000的卡族？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 186,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with card_avg_limit as (\n    select \n        card_family,\n        avg(CAST(credit_limit AS INTEGER)) as avg_limit\n    from \n        credit_card_card_base\n    group by \n        card_family\n    having \n        avg(CAST(credit_limit AS INTEGER)) > 60000\n),\ntransaction_stats as (\n    select \n        c.card_family,\n        avg(CAST(t.transaction_value AS INTEGER)) as avg_value\n    from \n        credit_card_transaction_base t\n        join credit_card_card_base c \n            on t.credit_card_id = c.card_number\n    group by \n        c.card_family\n    having \n        avg(CAST(t.transaction_value AS INTEGER)) > 10000\n)\nselect \n    l.card_family as `卡族`\nfrom \n    card_avg_limit l\n    join transaction_stats s \n        on l.card_family = s.card_family",
+      "expected_result": [
+        {
+          "卡族": "Platinum"
+        },
+        {
+          "卡族": "Premium"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些卡家族的总交易额超过10万，并计算其平均每笔交易金额？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 200,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH transaction_card AS (\n    SELECT \n        c.card_family,\n        CAST(t.transaction_value AS DECIMAL) AS transaction_value\n    FROM \n        credit_card_transaction_base t\n    JOIN \n        credit_card_card_base c \n        ON t.credit_card_id = c.card_number\n),\naggregated_data AS (\n    SELECT \n        card_family,\n        SUM(transaction_value) AS total_transaction,\n        COUNT(*) AS transaction_count\n    FROM \n        transaction_card\n    GROUP BY \n        card_family\n)\nSELECT \n    card_family AS `卡家族`,\n    total_transaction AS `总交易额`,\n    total_transaction / transaction_count AS `平均每笔交易金额`\nFROM \n    aggregated_data\nWHERE \n    total_transaction > 100000",
+      "expected_result": [
+        {
+          "卡家族": "Platinum",
+          "总交易额": "165458",
+          "平均每笔交易金额": "23636.857142857142857143"
+        },
+        {
+          "卡家族": "Premium",
+          "总交易额": "189424",
+          "平均每笔交易金额": "31570.666666666666666667"
+        },
+        {
+          "卡家族": "Gold",
+          "总交易额": "190071",
+          "平均每笔交易金额": "27153"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "各客户分组的平均年龄超过30岁的有哪些，并计算其与30岁的年龄差？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 207,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with customer_age as (\n    select \n        customer_segment,\n        CAST(avg(cast(age AS INTEGER)) AS REAL) as avg_age\n    from \n        credit_card_customer_base\n    group by \n        customer_segment\n    having \n        avg(CAST(age AS INTEGER)) > 30\n)\nselect \n    customer_segment as `客户分组`,\n    avg_age as `平均年龄`,\n    (avg_age - 30) as `年龄差`\nfrom \n    customer_age",
+      "expected_result": [
+        {
+          "客户分组": "Diamond",
+          "平均年龄": "33.33",
+          "年龄差": "3.33"
+        },
+        {
+          "客户分组": "Platinum",
+          "平均年龄": "40.6",
+          "年龄差": "10.60"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "统计各分组客户的信用额度使用率，并识别使用率超过该分组平均水平的客户",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 217,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH customer_usage AS (\n    SELECT\n        c.cust_id,\n        SUM(CAST(c.credit_limit AS REAL)) AS total_credit_limit,\n        SUM(CAST(t.transaction_value AS REAL)) AS total_spent,\n        cs.customer_vintage_group\n    FROM\n        credit_card_card_base c\n        JOIN credit_card_customer_base cs ON c.cust_id = cs.cust_id\n        JOIN credit_card_transaction_base t ON c.card_number = t.credit_card_id\n    GROUP BY\n        c.cust_id,\n        cs.customer_vintage_group\n),\ngroup_avg_usage AS (\n    SELECT\n        customer_vintage_group,\n        AVG(total_spent / total_credit_limit) AS avg_usage_rate\n    FROM\n        customer_usage\n    GROUP BY\n        customer_vintage_group\n)\nSELECT\n    cu.cust_id,\n    cu.customer_vintage_group,\n    (cu.total_spent / cu.total_credit_limit) AS `usage_rate`\nFROM\n    customer_usage cu\n    JOIN group_avg_usage gau ON cu.customer_vintage_group = gau.customer_vintage_group\nWHERE\n    (cu.total_spent / cu.total_credit_limit) > gau.avg_usage_rate",
+      "expected_result": [
+        {
+          "cust_id": "CC53797",
+          "customer_vintage_group": "VG1",
+          "usage_rate": "1.42"
+        },
+        {
+          "cust_id": "CC61332",
+          "customer_vintage_group": "VG3",
+          "usage_rate": "0.21"
+        },
+        {
+          "cust_id": "CC76008",
+          "customer_vintage_group": "VG1",
+          "usage_rate": "7.56"
+        },
+        {
+          "cust_id": "CC26034",
+          "customer_vintage_group": "VG2",
+          "usage_rate": "2.17"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "钻石客户分组的欺诈交易平均金额是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 221,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with customer_card as (\n    select\n        cb.cust_id,\n        cb.card_number,\n        cu.customer_segment\n    from\n        credit_card_card_base cb\n    join\n        credit_card_customer_base cu\n    on\n        cb.cust_id = cu.cust_id\n),\nfraud_transaction as (\n    select\n        t.credit_card_id,\n        t.transaction_id,\n        t.transaction_value\n    from\n        credit_card_transaction_base t\n    join\n        credit_card_fraud_base f\n    on\n        t.transaction_id = f.transaction_id\n    where\n        f.fraud_flag = '1'\n)\nselect\n    avg(CAST(ft.transaction_value AS REAL)) as `欺诈交易平均金额`\nfrom\n    fraud_transaction ft\njoin\n    customer_card cc\non\n    ft.credit_card_id = cc.card_number\nwhere\n    cc.customer_segment = 'Diamond'",
+      "expected_result": [
+        {
+          "欺诈交易平均金额": "31496.846153846152"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "统计不同卡种家庭中发生过欺诈交易的客户平均年龄及其最大交易金额",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 236,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with fraud_transactions as (\n    select\n        transaction_id\n    from\n        credit_card_fraud_base\n    where\n        fraud_flag = '1'\n),\n\n-- 步骤2: 关联欺诈交易与交易表获取交易金额和卡号\nfraud_transaction_details as (\n    select\n        t.credit_card_id,\n        t.transaction_value,\n        t.transaction_id\n    from\n        credit_card_transaction_base t\n    inner join\n        fraud_transactions f\n    on\n        t.transaction_id = f.transaction_id\n),\n\n-- 步骤3: 关联交易与卡表获取卡种和客户ID\ncard_info as (\n    select\n        c.card_family,\n        c.cust_id,\n        d.transaction_value\n    from\n        fraud_transaction_details d\n    inner join\n        credit_card_card_base c\n    on\n        d.credit_card_id = c.card_number\n),\n\n-- 步骤4: 关联卡表与客户表获取客户年龄\ncustomer_info as (\n    select\n        i.card_family,\n        cu.age,\n        i.transaction_value\n    from\n        card_info i\n    inner join\n        credit_card_customer_base cu\n    on\n        i.cust_id = cu.cust_id\n)\n\n-- 步骤5: 按卡种分组计算平均年龄和最大交易金额\nselect\n    card_family as `card_family`,\n    CAST(avg(cast(age AS INTEGER)) as string) as `avg_age`,\n    CAST(max(cast(transaction_value AS INTEGER)) as string) as `max_transaction_value`\nfrom\n    customer_info\ngroup by\n    card_family",
+      "expected_result": [
+        {
+          "card_family": "Platinum",
+          "avg_age": "36.142857142857146",
+          "max_transaction_value": "35751"
+        },
+        {
+          "card_family": "Premium",
+          "avg_age": "33.833333333333336",
+          "max_transaction_value": "48567"
+        },
+        {
+          "card_family": "Gold",
+          "avg_age": "35.285714285714285",
+          "max_transaction_value": "49155"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "白金卡客户中交易金额超过平均值的交易有多少笔？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 243,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH platinum_cards AS (\n    SELECT\n        card_number\n    FROM\n        credit_card_card_base\n    WHERE\n        card_family = 'Platinum'\n),\nplatinum_transactions AS (\n    SELECT\n        t.transaction_id,\n        t.transaction_value\n    FROM\n        credit_card_transaction_base t\n    JOIN\n        platinum_cards p\n    ON\n        t.credit_card_id = p.card_number\n),\navg_transaction_value AS (\n    SELECT\n        AVG(CAST(transaction_value AS REAL)) AS avg_value\n    FROM\n        platinum_transactions\n)\nSELECT\n    COUNT(*) AS `交易笔数`\nFROM\n    platinum_transactions t\nWHERE\n    CAST(t.transaction_value AS REAL) > (SELECT avg_value FROM avg_transaction_value)",
+      "expected_result": [
+        {
+          "交易笔数": "4"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "各信用卡家族的客户平均信用额度是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 252,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with customer_family_avg as (\n    select\n        cust_id,\n        card_family,\n        avg(CAST(credit_limit AS INTEGER)) as avg_credit\n    from\n        credit_card_card_base\n    group by\n        cust_id,\n        card_family\n)\nselect\n    card_family as `信用卡家族`,\n    avg(avg_credit) as `客户平均信用额度`\nfrom\n    customer_family_avg\ngroup by\n    card_family",
+      "expected_result": [
+        {
+          "信用卡家族": "Gold",
+          "客户平均信用额度": "27000.0"
+        },
+        {
+          "信用卡家族": "Platinum",
+          "客户平均信用额度": "123000.0"
+        },
+        {
+          "信用卡家族": "Premium",
+          "客户平均信用额度": "411666.6666666667"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些客户分组的平均信用限额超过50000，并且关联交易信息后筛选出平均交易金额高于15000的客户分组？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 254,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with avg_credit as (\n    select\n        ccb.customer_segment,\n        avg(cast(ccc.credit_limit as decimal)) as avg_credit_limit\n    from\n        credit_card_customer_base ccb\n        join credit_card_card_base ccc on ccb.cust_id = ccc.cust_id\n    group by\n        ccb.customer_segment\n    having\n        avg(cast(ccc.credit_limit as decimal)) > 50000\n),\navg_transaction as (\n    select\n        ccb.customer_segment,\n        avg(cast(cct.transaction_value as decimal)) as avg_transaction_value\n    from\n        credit_card_customer_base ccb\n        join credit_card_card_base ccc on ccb.cust_id = ccc.cust_id\n        join credit_card_transaction_base cct on ccc.card_number = cct.credit_card_id\n    group by\n        ccb.customer_segment\n    having\n        avg(cast(cct.transaction_value as decimal)) > 15000\n)\nselect\n    a.customer_segment as `客户分组`\nfrom\n    avg_credit a\n    join avg_transaction b on a.customer_segment = b.customer_segment",
+      "expected_result": [
+        {
+          "客户分组": "Gold"
+        },
+        {
+          "客户分组": "Platinum"
+        },
+        {
+          "客户分组": "Diamond"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "找出每个客户的首次信用卡交易记录并显示对应的客户等级及交易金额，要求排除非欺诈交易且按客户ID排序",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 304,
+        "falcon_db_id": "15",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with fraud_transactions as (\n select \n t.credit_card_id,\n t.transaction_date,\n t.transaction_id,\n t.transaction_value\n from \n credit_card_transaction_base t\n join \n credit_card_fraud_base f \n on \n t.transaction_id = f.transaction_id\n where \n f.fraud_flag = '1'\n),\ncard_cust as (\n select \n ft.*,\n cb.cust_id\n from \n fraud_transactions ft\n join \n credit_card_card_base cb \n on \n ft.credit_card_id = cb.card_number\n),\ncust_info as (\n select \n cc.*,\n cu.customer_segment,\n date(\n '20' || substr(cc.transaction_date, -2) || '-' || \n case substr(cc.transaction_date, instr(cc.transaction_date, '-') + 1, 3)\n when 'Jan' then '01'\n when 'Feb' then '02'\n when 'Mar' then '03'\n when 'Apr' then '04'\n when 'May' then '05'\n when 'Jun' then '06'\n when 'Jul' then '07'\n when 'Aug' then '08'\n when 'Sep' then '09'\n when 'Oct' then '10'\n when 'Nov' then '11'\n when 'Dec' then '12'\n end || '-' || \n printf('%02d', cast(substr(cc.transaction_date, 1, instr(cc.transaction_date, '-') - 1) as integer))\n ) as transaction_date_real\n from \n card_cust cc\n join \n credit_card_customer_base cu \n on \n cc.cust_id = cu.cust_id\n),\nranked_transactions as (\n select \n *,\n row_number() over (\n partition by cust_id \n order by transaction_date_real\n ) as rn\n from \n cust_info\n)\nselect \n cust_id as 客户ID,\n customer_segment as 客户等级,\n transaction_value as 交易金额\nfrom \n ranked_transactions\nwhere \n rn = 1\norder by \n cust_id",
+      "expected_result": [
+        {
+          "客户id": "CC11690",
+          "客户等级": "Diamond",
+          "交易金额": "34290"
+        },
+        {
+          "客户id": "CC16420",
+          "客户等级": "Gold",
+          "交易金额": "34367"
+        },
+        {
+          "客户id": "CC21111",
+          "客户等级": "Platinum",
+          "交易金额": "6984"
+        },
+        {
+          "客户id": "CC26034",
+          "客户等级": "Platinum",
+          "交易金额": "21713"
+        },
+        {
+          "客户id": "CC30400",
+          "客户等级": "Diamond",
+          "交易金额": "48567"
+        },
+        {
+          "客户id": "CC32108",
+          "客户等级": "Diamond",
+          "交易金额": "32189"
+        },
+        {
+          "客户id": "CC37643",
+          "客户等级": "Diamond",
+          "交易金额": "17038"
+        },
+        {
+          "客户id": "CC51908",
+          "客户等级": "Diamond",
+          "交易金额": "20660"
+        },
+        {
+          "客户id": "CC53797",
+          "客户等级": "Diamond",
+          "交易金额": "48275"
+        },
+        {
+          "客户id": "CC56879",
+          "客户等级": "Platinum",
+          "交易金额": "34619"
+        },
+        {
+          "客户id": "CC61332",
+          "客户等级": "Gold",
+          "交易金额": "8060"
+        },
+        {
+          "客户id": "CC69171",
+          "客户等级": "Diamond",
+          "交易金额": "35751"
+        },
+        {
+          "客户id": "CC70762",
+          "客户等级": "Diamond",
+          "交易金额": "23744"
+        },
+        {
+          "客户id": "CC71365",
+          "客户等级": "Platinum",
+          "交易金额": "16857"
+        },
+        {
+          "客户id": "CC76008",
+          "客户等级": "Diamond",
+          "交易金额": "49155"
+        },
+        {
+          "客户id": "CC79161",
+          "客户等级": "Diamond",
+          "交易金额": "13032"
+        },
+        {
+          "客户id": "CC81662",
+          "客户等级": "Platinum",
+          "交易金额": "12894"
+        },
+        {
+          "客户id": "CC87306",
+          "客户等级": "Diamond",
+          "交易金额": "683"
+        },
+        {
+          "客户id": "CC90833",
+          "客户等级": "Diamond",
+          "交易金额": "44550"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": false,
+        "numeric_tolerance": 0.0001
+      }
+    }
+  ]
+}

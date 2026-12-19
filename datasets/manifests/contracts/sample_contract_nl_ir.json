@@ -1,0 +1,45 @@
+{
+  "contract_name": "sample_contract_nl_ir",
+  "version": "1.0",
+  "description": "用于 NL -> IR 微调、蒸馏和离线评测的统一样本契约。",
+  "required_fields": {
+    "sample_id": "string，样本唯一标识",
+    "source_type": "string，样本来源，如 synthetic/session/distilled/public_benchmark",
+    "question": "string，原始自然语言问题",
+    "context": "object，可选，包含 role、history、datasource 等上下文",
+    "semantic_context": "object，可选，包含相关指标、维度、业务术语摘要",
+    "schema_context": "object，可选，包含局部表、字段、关联路径摘要",
+    "target_ir": {
+      "ir_version": "1.0",
+      "source_question": "string",
+      "intent_type": "string",
+      "business_object": "string|null",
+      "metrics": "string[]",
+      "dimensions": "string[]",
+      "time_range": "object|null",
+      "filters": "object[]",
+      "comparison_basis": "string|null",
+      "drilldown_target": "string|null",
+      "aggregation_mode": "string|null",
+      "evidence_expectation": "string|null",
+      "clarified_slots": "object[]",
+      "requires_clarification": "boolean",
+      "assumptions": "string[]",
+      "confidence": "number"
+    }
+  },
+  "optional_fields": {
+    "instruction_text": "string，instruction tuning 文本格式",
+    "chat_messages": "array，chat tuning 消息格式",
+    "review_status": "string，如 draft/reviewed/approved",
+    "review_notes": "string",
+    "provider_trace": "object，记录生成或回放来源"
+  },
+  "validation_rules": [
+    "target_ir.ir_version 必须存在且为 1.0",
+    "question 不允许为空字符串",
+    "metrics 和 dimensions 必须是数组，可为空但必须存在",
+    "requires_clarification 为 true 时，clarified_slots 至少描述缺失槽位或待确认槽位",
+    "confidence 范围应在 0 到 1 之间"
+  ]
+}

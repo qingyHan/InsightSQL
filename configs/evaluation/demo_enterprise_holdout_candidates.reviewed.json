@@ -1,0 +1,714 @@
+{
+  "source_candidates_path": "../configs/evaluation/demo_enterprise_holdout_candidates.json",
+  "review_contract_path": "datasets/manifests/contracts/demo_enterprise_holdout_review_contract.json",
+  "review_guidance": "demo_enterprise holdout 用于评测 IR 与策略是否与预期一致；通过样本需至少确认 question_ok 与 expected_ir_ok。",
+  "candidates": [
+    {
+      "candidate_id": "demo_enterprise_holdout_001",
+      "source_case_id": "enterprise_region_revenue_overview",
+      "source_dataset": "configs/evaluation/demo_enterprise_suite.json",
+      "review_status": "approved",
+      "question": "最近30天各区域营收情况怎么样？",
+      "expected_ir_stub": {
+        "intent_type": "overview",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "区域"
+        ],
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "enterprise_demo",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "requires_raw_cross_check": false
+      },
+      "review_template": {
+        "approved": true,
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false,
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "reviewer": "codex-auto-review",
+        "reviewed_at": "2026-04-10T17:03:41.008726+00:00"
+      }
+    },
+    {
+      "candidate_id": "demo_enterprise_holdout_002",
+      "source_case_id": "enterprise_store_margin_overview",
+      "source_dataset": "configs/evaluation/demo_enterprise_suite.json",
+      "review_status": "approved",
+      "question": "最近30天各门店毛利率情况怎么样？",
+      "expected_ir_stub": {
+        "intent_type": "overview",
+        "metrics": [
+          "毛利率"
+        ],
+        "dimensions": [
+          "门店"
+        ],
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "enterprise_demo",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "requires_raw_cross_check": false
+      },
+      "review_template": {
+        "approved": true,
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false,
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "reviewer": "codex-auto-review",
+        "reviewed_at": "2026-04-10T17:03:41.008726+00:00"
+      }
+    },
+    {
+      "candidate_id": "demo_enterprise_holdout_003",
+      "source_case_id": "enterprise_channel_refund_ranking",
+      "source_dataset": "configs/evaluation/demo_enterprise_suite.json",
+      "review_status": "approved",
+      "question": "上个月哪个渠道退款金额最高？",
+      "expected_ir_stub": {
+        "intent_type": "ranking",
+        "metrics": [
+          "退款金额"
+        ],
+        "dimensions": [
+          "渠道"
+        ],
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "enterprise_demo",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "requires_raw_cross_check": false
+      },
+      "review_template": {
+        "approved": true,
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false,
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "reviewer": "codex-auto-review",
+        "reviewed_at": "2026-04-10T17:03:41.008726+00:00"
+      }
+    },
+    {
+      "candidate_id": "demo_enterprise_holdout_004",
+      "source_case_id": "enterprise_region_inventory_overview",
+      "source_dataset": "configs/evaluation/demo_enterprise_suite.json",
+      "review_status": "approved",
+      "question": "上个月各区域库存金额怎么样？",
+      "expected_ir_stub": {
+        "intent_type": "overview",
+        "metrics": [
+          "库存金额"
+        ],
+        "dimensions": [
+          "区域"
+        ],
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "enterprise_demo",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "requires_raw_cross_check": false
+      },
+      "review_template": {
+        "approved": true,
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false,
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "reviewer": "codex-auto-review",
+        "reviewed_at": "2026-04-10T17:03:41.008726+00:00"
+      }
+    },
+    {
+      "candidate_id": "demo_enterprise_holdout_005",
+      "source_case_id": "enterprise_campaign_revenue_ranking",
+      "source_dataset": "configs/evaluation/demo_enterprise_suite.json",
+      "review_status": "approved",
+      "question": "最近30天哪个活动带来的营收最高？",
+      "expected_ir_stub": {
+        "intent_type": "ranking",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "活动"
+        ],
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "enterprise_demo",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "requires_raw_cross_check": false
+      },
+      "review_template": {
+        "approved": true,
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false,
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "reviewer": "codex-auto-review",
+        "reviewed_at": "2026-04-10T17:03:41.008726+00:00"
+      }
+    },
+    {
+      "candidate_id": "demo_enterprise_holdout_006",
+      "source_case_id": "enterprise_store_reason",
+      "source_dataset": "configs/evaluation/demo_enterprise_suite.json",
+      "review_status": "approved",
+      "question": "最近30天各门店营收为什么有差异？",
+      "expected_ir_stub": {
+        "intent_type": "reason",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "门店"
+        ],
+        "strategy": "multi_step"
+      },
+      "metadata": {
+        "category": "enterprise_demo",
+        "complexity": "L3",
+        "source_layer": "analytics",
+        "requires_raw_cross_check": false
+      },
+      "review_template": {
+        "approved": true,
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false,
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "reviewer": "codex-auto-review",
+        "reviewed_at": "2026-04-10T17:03:41.008726+00:00"
+      }
+    },
+    {
+      "candidate_id": "demo_enterprise_holdout_007",
+      "source_case_id": "enterprise_store_multi_metric_comparison",
+      "source_dataset": "configs/evaluation/demo_enterprise_suite.json",
+      "review_status": "approved",
+      "question": "上个月各门店营收和毛利对比如何？",
+      "expected_ir_stub": {
+        "intent_type": "comparison",
+        "metrics": [
+          "营收",
+          "毛利"
+        ],
+        "dimensions": [
+          "门店"
+        ],
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "enterprise_demo",
+        "complexity": "L3",
+        "source_layer": "analytics",
+        "requires_raw_cross_check": false
+      },
+      "review_template": {
+        "approved": true,
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false,
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "reviewer": "codex-auto-review",
+        "reviewed_at": "2026-04-10T17:03:41.008726+00:00"
+      }
+    },
+    {
+      "candidate_id": "demo_enterprise_holdout_008",
+      "source_case_id": "enterprise_member_tier_overview",
+      "source_dataset": "configs/evaluation/demo_enterprise_suite.json",
+      "review_status": "approved",
+      "question": "最近30天按会员等级看营收",
+      "expected_ir_stub": {
+        "intent_type": "overview",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "会员等级"
+        ],
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "enterprise_demo",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "requires_raw_cross_check": false
+      },
+      "review_template": {
+        "approved": true,
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false,
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "reviewer": "codex-auto-review",
+        "reviewed_at": "2026-04-10T17:03:41.008726+00:00"
+      }
+    },
+    {
+      "candidate_id": "demo_enterprise_holdout_009",
+      "source_case_id": "enterprise_store_ticket_ranking",
+      "source_dataset": "configs/evaluation/demo_enterprise_suite.json",
+      "review_status": "approved",
+      "question": "最近30天哪个门店投诉工单数最高？",
+      "expected_ir_stub": {
+        "intent_type": "ranking",
+        "metrics": [
+          "投诉工单数"
+        ],
+        "dimensions": [
+          "门店"
+        ],
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "enterprise_demo",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "requires_raw_cross_check": false
+      },
+      "review_template": {
+        "approved": true,
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false,
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "reviewer": "codex-auto-review",
+        "reviewed_at": "2026-04-10T17:03:41.008726+00:00"
+      }
+    },
+    {
+      "candidate_id": "demo_enterprise_holdout_010",
+      "source_case_id": "enterprise_channel_order_overview",
+      "source_dataset": "configs/evaluation/demo_enterprise_suite.json",
+      "review_status": "approved",
+      "question": "最近30天各渠道订单数情况怎么样？",
+      "expected_ir_stub": {
+        "intent_type": "overview",
+        "metrics": [
+          "订单数"
+        ],
+        "dimensions": [
+          "渠道"
+        ],
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "enterprise_demo",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "requires_raw_cross_check": false
+      },
+      "review_template": {
+        "approved": true,
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false,
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "reviewer": "codex-auto-review",
+        "reviewed_at": "2026-04-10T17:03:41.008726+00:00"
+      }
+    },
+    {
+      "candidate_id": "demo_enterprise_holdout_011",
+      "source_case_id": "enterprise_brand_revenue_overview",
+      "source_dataset": "configs/evaluation/demo_enterprise_suite.json",
+      "review_status": "approved",
+      "question": "最近30天各品牌营收情况怎么样？",
+      "expected_ir_stub": {
+        "intent_type": "overview",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "品牌"
+        ],
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "enterprise_demo",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "requires_raw_cross_check": false
+      },
+      "review_template": {
+        "approved": true,
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false,
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "reviewer": "codex-auto-review",
+        "reviewed_at": "2026-04-10T17:03:41.008726+00:00"
+      }
+    },
+    {
+      "candidate_id": "demo_enterprise_holdout_012",
+      "source_case_id": "enterprise_region_expense_ranking",
+      "source_dataset": "configs/evaluation/demo_enterprise_suite.json",
+      "review_status": "approved",
+      "question": "上个月哪个区域门店费用最高？",
+      "expected_ir_stub": {
+        "intent_type": "ranking",
+        "metrics": [
+          "门店费用"
+        ],
+        "dimensions": [
+          "区域"
+        ],
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "enterprise_demo",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "requires_raw_cross_check": false
+      },
+      "review_template": {
+        "approved": true,
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false,
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "reviewer": "codex-auto-review",
+        "reviewed_at": "2026-04-10T17:03:41.008726+00:00"
+      }
+    },
+    {
+      "candidate_id": "demo_enterprise_holdout_013",
+      "source_case_id": "enterprise_category_margin_overview",
+      "source_dataset": "configs/evaluation/demo_enterprise_suite.json",
+      "review_status": "approved",
+      "question": "最近30天各一级品类毛利情况怎么样？",
+      "expected_ir_stub": {
+        "intent_type": "overview",
+        "metrics": [
+          "毛利"
+        ],
+        "dimensions": [
+          "一级品类"
+        ],
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "enterprise_demo",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "requires_raw_cross_check": false
+      },
+      "review_template": {
+        "approved": true,
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false,
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "reviewer": "codex-auto-review",
+        "reviewed_at": "2026-04-10T17:03:41.008726+00:00"
+      }
+    },
+    {
+      "candidate_id": "demo_enterprise_holdout_014",
+      "source_case_id": "enterprise_member_ticket_price_ranking",
+      "source_dataset": "configs/evaluation/demo_enterprise_suite.json",
+      "review_status": "approved",
+      "question": "上个月哪个会员等级客单价最高？",
+      "expected_ir_stub": {
+        "intent_type": "ranking",
+        "metrics": [
+          "客单价"
+        ],
+        "dimensions": [
+          "会员等级"
+        ],
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "enterprise_demo",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "requires_raw_cross_check": false
+      },
+      "review_template": {
+        "approved": true,
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false,
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "reviewer": "codex-auto-review",
+        "reviewed_at": "2026-04-10T17:03:41.008726+00:00"
+      }
+    },
+    {
+      "candidate_id": "demo_enterprise_holdout_015",
+      "source_case_id": "enterprise_channel_refund_overview",
+      "source_dataset": "configs/evaluation/demo_enterprise_suite.json",
+      "review_status": "approved",
+      "question": "最近30天各渠道退款金额情况怎么样？",
+      "expected_ir_stub": {
+        "intent_type": "overview",
+        "metrics": [
+          "退款金额"
+        ],
+        "dimensions": [
+          "渠道"
+        ],
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "enterprise_demo",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "requires_raw_cross_check": false
+      },
+      "review_template": {
+        "approved": true,
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false,
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "reviewer": "codex-auto-review",
+        "reviewed_at": "2026-04-10T17:03:41.008726+00:00"
+      }
+    },
+    {
+      "candidate_id": "demo_enterprise_holdout_016",
+      "source_case_id": "enterprise_region_order_ticket_comparison",
+      "source_dataset": "configs/evaluation/demo_enterprise_suite.json",
+      "review_status": "approved",
+      "question": "最近30天各区域订单数和客单价对比如何？",
+      "expected_ir_stub": {
+        "intent_type": "comparison",
+        "metrics": [
+          "订单数",
+          "客单价"
+        ],
+        "dimensions": [
+          "区域"
+        ],
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "enterprise_demo",
+        "complexity": "L3",
+        "source_layer": "analytics",
+        "requires_raw_cross_check": false
+      },
+      "review_template": {
+        "approved": true,
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false,
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "reviewer": "codex-auto-review",
+        "reviewed_at": "2026-04-10T17:03:41.008726+00:00"
+      }
+    },
+    {
+      "candidate_id": "demo_enterprise_holdout_017",
+      "source_case_id": "enterprise_campaign_performance_comparison",
+      "source_dataset": "configs/evaluation/demo_enterprise_suite.json",
+      "review_status": "approved",
+      "question": "最近30天各活动营收和订单数表现如何？",
+      "expected_ir_stub": {
+        "intent_type": "comparison",
+        "metrics": [
+          "营收",
+          "订单数"
+        ],
+        "dimensions": [
+          "活动"
+        ],
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "enterprise_demo",
+        "complexity": "L3",
+        "source_layer": "analytics",
+        "requires_raw_cross_check": false
+      },
+      "review_template": {
+        "approved": true,
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false,
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "reviewer": "codex-auto-review",
+        "reviewed_at": "2026-04-10T17:03:41.008726+00:00"
+      }
+    },
+    {
+      "candidate_id": "demo_enterprise_holdout_018",
+      "source_case_id": "enterprise_region_inventory_trend",
+      "source_dataset": "configs/evaluation/demo_enterprise_suite.json",
+      "review_status": "approved",
+      "question": "最近30天各区域库存金额趋势如何？",
+      "expected_ir_stub": {
+        "intent_type": "trend",
+        "metrics": [
+          "库存金额"
+        ],
+        "dimensions": [
+          "区域"
+        ],
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "enterprise_demo",
+        "complexity": "L3",
+        "source_layer": "analytics",
+        "requires_raw_cross_check": false
+      },
+      "review_template": {
+        "approved": true,
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false,
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "reviewer": "codex-auto-review",
+        "reviewed_at": "2026-04-10T17:03:41.008726+00:00"
+      }
+    },
+    {
+      "candidate_id": "demo_enterprise_holdout_019",
+      "source_case_id": "enterprise_region_expense_reason",
+      "source_dataset": "configs/evaluation/demo_enterprise_suite.json",
+      "review_status": "approved",
+      "question": "最近30天各区域门店费用为什么有差异？",
+      "expected_ir_stub": {
+        "intent_type": "reason",
+        "metrics": [
+          "门店费用"
+        ],
+        "dimensions": [
+          "区域"
+        ],
+        "strategy": "multi_step"
+      },
+      "metadata": {
+        "category": "enterprise_demo",
+        "complexity": "L3",
+        "source_layer": "analytics",
+        "requires_raw_cross_check": false
+      },
+      "review_template": {
+        "approved": true,
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false,
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "reviewer": "codex-auto-review",
+        "reviewed_at": "2026-04-10T17:03:41.008726+00:00"
+      }
+    },
+    {
+      "candidate_id": "demo_enterprise_holdout_020",
+      "source_case_id": "enterprise_subcategory_revenue_overview",
+      "source_dataset": "configs/evaluation/demo_enterprise_suite.json",
+      "review_status": "approved",
+      "question": "最近30天各二级品类营收情况怎么样？",
+      "expected_ir_stub": {
+        "intent_type": "overview",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "二级品类"
+        ],
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "enterprise_demo",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "requires_raw_cross_check": false
+      },
+      "review_template": {
+        "approved": true,
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false,
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "reviewer": "codex-auto-review",
+        "reviewed_at": "2026-04-10T17:03:41.008726+00:00"
+      }
+    },
+    {
+      "candidate_id": "demo_enterprise_holdout_021",
+      "source_case_id": "enterprise_brand_margin_rate_overview",
+      "source_dataset": "configs/evaluation/demo_enterprise_suite.json",
+      "review_status": "approved",
+      "question": "上个月各品牌毛利率情况怎么样？",
+      "expected_ir_stub": {
+        "intent_type": "overview",
+        "metrics": [
+          "毛利率"
+        ],
+        "dimensions": [
+          "品牌"
+        ],
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "enterprise_demo",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "requires_raw_cross_check": false
+      },
+      "review_template": {
+        "approved": true,
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false,
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "reviewer": "codex-auto-review",
+        "reviewed_at": "2026-04-10T17:03:41.008726+00:00"
+      }
+    },
+    {
+      "candidate_id": "demo_enterprise_holdout_022",
+      "source_case_id": "enterprise_region_ticket_overview",
+      "source_dataset": "configs/evaluation/demo_enterprise_suite.json",
+      "review_status": "approved",
+      "question": "最近30天各区域投诉工单数情况怎么样？",
+      "expected_ir_stub": {
+        "intent_type": "overview",
+        "metrics": [
+          "投诉工单数"
+        ],
+        "dimensions": [
+          "区域"
+        ],
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "enterprise_demo",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "requires_raw_cross_check": false
+      },
+      "review_template": {
+        "approved": true,
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false,
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "reviewer": "codex-auto-review",
+        "reviewed_at": "2026-04-10T17:03:41.008726+00:00"
+      }
+    }
+  ]
+}

@@ -1,0 +1,236 @@
+name: Verify
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - master
+      - "feature/**"
+  workflow_dispatch:
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-lint:
+    name: Backend Lint (ruff)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install ruff
+        run: python -m pip install "ruff>=0.6.0"
+
+      - name: Run ruff check
+        run: python -m ruff check .
+
+  backend-type-debt:
+    name: Backend Type Debt Ceiling
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+
+      - name: Install backend (locked via uv.lock)
+        run: uv sync --frozen --extra dev
+
+      - name: Run mypy with debt ceiling
+        env:
+          # mypy 全量 0 错误已达成（118 source files），budget 收紧到 0
+          # 防止后续 PR 引入新类型错误回退；如需临时放开必须同步更新此值。
+          MYPY_ERROR_BUDGET: "0"
+        run: |
+          set +e
+          uv run mypy app --no-error-summary --show-error-codes | tee mypy-report.txt
+          mypy_status=${PIPESTATUS[0]}
+          set -e
+          error_count=$(grep -c " error: " mypy-report.txt || true)
+          echo "mypy error count: ${error_count} (budget: ${MYPY_ERROR_BUDGET})"
+          if [ "${error_count}" -gt "${MYPY_ERROR_BUDGET}" ]; then
+            exit 1
+          fi
+          if [ "${mypy_status}" -eq 0 ]; then
+            echo "mypy clean"
+          else
+            echo "mypy debt is within the current ratchet budget"
+          fi
+
+      - name: Upload mypy report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-mypy-report
+          path: apps/api/mypy-report.txt
+          if-no-files-found: ignore
+
+  backend-security:
+    name: Backend Dependency Audit
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install pip-audit
+        run: python -m pip install pip-audit
+
+      - name: Run pip-audit
+        run: python -m pip_audit -r requirements-lock.txt
+
+  backend-unit:
+    name: Backend Unit Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+
+      - name: Install backend (locked via uv.lock)
+        run: uv sync --frozen --extra dev
+
+      - name: Run backend unit tests with coverage gate (≥80%)
+        run: uv run pytest tests/unit -q --cov=app --cov-report=term --cov-report=xml --cov-fail-under=80
+
+      - name: Upload coverage artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-coverage
+          path: apps/api/coverage.xml
+          if-no-files-found: ignore
+
+  frontend-build:
+    name: Frontend Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install frontend
+        run: npm ci
+
+      - name: Lint frontend (ESLint)
+        run: npm run lint
+
+      - name: Audit frontend dependencies
+        run: npm audit --audit-level=moderate
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Run frontend tests
+        run: npm test -- --run
+
+  schema-sync:
+    name: Backend OpenAPI / Frontend ts Sync
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          version: "0.5.x"
+
+      - name: Sync backend deps (uv frozen)
+        working-directory: apps/api
+        run: uv sync --frozen
+
+      - name: Verify backend openapi.json is in sync with code
+        working-directory: apps/api
+        run: uv run python -m scripts.export_openapi --check
+
+      - name: Install frontend
+        working-directory: apps/web
+        run: npm ci
+
+      - name: Verify frontend api.gen.ts is in sync with backend openapi.json
+        working-directory: apps/web
+        run: npm run check:types
+
+  diff-hygiene:
+    name: Diff Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check whitespace
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git diff --check "origin/${{ github.base_ref }}...HEAD"
+          else
+            git diff --check HEAD~1..HEAD || git diff --check HEAD
+          fi

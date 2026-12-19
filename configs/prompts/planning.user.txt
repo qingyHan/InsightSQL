@@ -1,0 +1,30 @@
+当前日期：{current_date}
+
+原始问题：
+{question}
+
+结构化理解结果（IR）：
+{structured_request}
+
+Grounding 摘要：
+{grounded_context}
+
+当前 rule-based baseline plan：
+{baseline_plan}
+
+语义层摘要：
+{semantic_summary}
+
+请基于上述信息输出 planning candidate JSON。
+
+要求：
+- 如果结构化理解已经明确给出 comparison_basis / drilldown_target / aggregation_mode=share_of_total / evidence_expectation=strict，请优先依据这些 IR 信号规划，而不是依赖问题字面关键词。
+- 如果 understanding_low_confidence_slots 指向关键槽位，请优先保守，不要盲目补 comparison_rollup、drilldown 或 aggregate。
+- 如果是简单概况问题，保持 single_sql。
+- 如果要生成 multi_step，请确保 depends_on 正确，step_id 唯一。
+- 如果你明确判断某个 SQL step 更适合走 `cte` 或 `subquery` wrapper，可以在 step.metadata 中提供 `wrapper_node_type` 和可选 `wrapper_name`。
+- 如果需要表达基础的多层 wrapper，可在 step.metadata 中提供 `wrapper_node_chain`，按从内到外的顺序给出 wrapper。
+- 如果需要表达主查询或某个 step 的后置算子链，可以在 step.metadata 中提供 `post_node_chain`，用来描述 `having / sort / limit / window`。
+- 如果你已经能稳定判断 operator-level logical plan，可以额外提供 `logical_nodes` 和可选 `root_node_id`。
+- 若提供 `logical_nodes`，请优先让它与 `steps` 对齐：step 仍负责人类可读规划，logical_nodes 负责更细的 operator-level 结构。
+- 若无把握，返回更保守的 single_sql main 步骤。

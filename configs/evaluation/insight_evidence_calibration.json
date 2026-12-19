@@ -1,0 +1,168 @@
+[
+  {
+    "id": "supported_row_reason",
+    "title": "row evidence supports reason",
+    "result": {
+      "status": "success",
+      "datasets": [
+        {
+          "step_id": "main",
+          "title": "主查询",
+          "columns": ["门店", "营收"],
+          "rows": [
+            {"门店": "海淀店", "营收": 31900.0},
+            {"门店": "朝阳店", "营收": 29300.0}
+          ],
+          "row_count": 2
+        }
+      ],
+      "derived_metrics": {}
+    },
+    "report": {
+      "summary": "ok",
+      "current_state": [],
+      "comparison": [],
+      "anomalies": [],
+      "reasons": [
+        {
+          "level": "A",
+          "statement": "海淀店在主查询中排名第一。",
+          "evidence_refs": ["dataset:main:row:0"],
+          "confidence": 0.9,
+          "actionability": true
+        }
+      ],
+      "suggestions": []
+    },
+    "expected": {
+      "supported_item_count": 1,
+      "contextual_support_item_count": 0,
+      "downgraded_item_count": 0,
+      "dropped_reference_count": 0
+    }
+  },
+  {
+    "id": "unsupported_row_reason",
+    "title": "row evidence does not support statement",
+    "result": {
+      "status": "success",
+      "datasets": [
+        {
+          "step_id": "main",
+          "title": "主查询",
+          "columns": ["门店", "营收"],
+          "rows": [
+            {"门店": "海淀店", "营收": 31900.0},
+            {"门店": "朝阳店", "营收": 29300.0}
+          ],
+          "row_count": 2
+        }
+      ],
+      "derived_metrics": {}
+    },
+    "report": {
+      "summary": "ok",
+      "current_state": [],
+      "comparison": [],
+      "anomalies": [],
+      "reasons": [
+        {
+          "level": "A",
+          "statement": "北京店在主查询中排名第一。",
+          "evidence_refs": ["dataset:main:row:0"],
+          "confidence": 0.9,
+          "actionability": true
+        }
+      ],
+      "suggestions": []
+    },
+    "expected": {
+      "supported_item_count": 0,
+      "contextual_support_item_count": 0,
+      "downgraded_item_count": 1,
+      "dropped_reference_count": 1
+    }
+  },
+  {
+    "id": "contextual_suggestion",
+    "title": "suggestion keeps derived evidence as contextual support",
+    "result": {
+      "status": "success",
+      "datasets": [],
+      "derived_metrics": {
+        "comparison_delta": -1200.0
+      }
+    },
+    "report": {
+      "summary": "ok",
+      "current_state": [],
+      "comparison": [],
+      "anomalies": [],
+      "reasons": [],
+      "suggestions": [
+        {
+          "level": "B",
+          "statement": "建议优先复核主要贡献维度。",
+          "evidence_refs": ["derived:comparison_delta"],
+          "confidence": 0.68,
+          "actionability": true
+        }
+      ]
+    },
+    "expected": {
+      "supported_item_count": 0,
+      "contextual_support_item_count": 1,
+      "downgraded_item_count": 0,
+      "dropped_reference_count": 0
+    }
+  },
+  {
+    "id": "report_reference_suggestion",
+    "title": "report reference remains contextual",
+    "result": {
+      "status": "success",
+      "datasets": [
+        {
+          "step_id": "main",
+          "title": "主查询",
+          "columns": ["门店", "营收"],
+          "rows": [
+            {"门店": "海淀店", "营收": 31900.0}
+          ],
+          "row_count": 1
+        }
+      ],
+      "derived_metrics": {}
+    },
+    "report": {
+      "summary": "ok",
+      "current_state": [
+        {
+          "level": "A",
+          "statement": "主查询返回 1 行结果，可直接用于后续分析。",
+          "evidence_refs": ["dataset:main"],
+          "confidence": 0.8,
+          "actionability": false
+        }
+      ],
+      "comparison": [],
+      "anomalies": [],
+      "reasons": [],
+      "suggestions": [
+        {
+          "level": "B",
+          "statement": "建议继续追问品类维度。",
+          "evidence_refs": ["report:current_state"],
+          "confidence": 0.63,
+          "actionability": true
+        }
+      ]
+    },
+    "expected": {
+      "supported_item_count": 1,
+      "contextual_support_item_count": 1,
+      "downgraded_item_count": 0,
+      "dropped_reference_count": 0
+    }
+  }
+]

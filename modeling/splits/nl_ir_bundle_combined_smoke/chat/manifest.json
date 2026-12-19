@@ -1,0 +1,21 @@
+{
+  "dataset_path": "modeling/exports/combined/nl_ir_chat.jsonl",
+  "output_dir": "modeling/splits/nl_ir_bundle_combined_smoke/chat",
+  "seed": 42,
+  "ratios": {
+    "train": 0.8,
+    "valid": 0.1,
+    "test": 0.1
+  },
+  "counts": {
+    "total": 20,
+    "train": 16,
+    "valid": 2,
+    "test": 2
+  },
+  "files": {
+    "train": "modeling/splits/nl_ir_bundle_combined_smoke/chat/train.jsonl",
+    "valid": "modeling/splits/nl_ir_bundle_combined_smoke/chat/valid.jsonl",
+    "test": "modeling/splits/nl_ir_bundle_combined_smoke/chat/test.jsonl"
+  }
+}

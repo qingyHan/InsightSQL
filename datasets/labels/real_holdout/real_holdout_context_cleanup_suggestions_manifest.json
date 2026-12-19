@@ -1,0 +1,9 @@
+{
+  "row_count": 0,
+  "suggested_resolved_count": 0,
+  "suggested_excluded_count": 0,
+  "manual_review_count": 0,
+  "output_csv_path": "datasets/labels/real_holdout/real_holdout_context_cleanup_suggestions.csv",
+  "output_json_path": "datasets/labels/real_holdout/real_holdout_context_cleanup_suggestions.json",
+  "source_queue_path": "datasets/labels/real_holdout/real_holdout_context_cleanup_queue.csv"
+}

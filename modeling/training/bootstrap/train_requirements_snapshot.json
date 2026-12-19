@@ -1,0 +1,21 @@
+{
+  "conda_env_name": "dlcv",
+  "pyproject_path": "apps/api/pyproject.toml",
+  "train_dependencies": [
+    "torch>=2.6.0",
+    "transformers>=4.52.0",
+    "datasets>=3.0.0",
+    "peft>=0.16.0",
+    "accelerate>=1.8.0",
+    "bitsandbytes>=0.46.0"
+  ],
+  "recommended_commands": {
+    "powershell": "modeling/training/bootstrap/bootstrap_dlcv_train.ps1",
+    "bash": "modeling/training/bootstrap/bootstrap_dlcv_train.sh",
+    "torch_install": "python -m pip install torch --index-url https://download.pytorch.org/whl/cpu",
+    "pip_install": "python -m pip install -e \"apps/api[train-core]\"",
+    "optional_install": [
+      "python -m pip install bitsandbytes>=0.46.0"
+    ]
+  }
+}

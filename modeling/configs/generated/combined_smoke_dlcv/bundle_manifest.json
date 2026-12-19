@@ -1,0 +1,81 @@
+{
+  "export_dir": "modeling/exports/combined",
+  "split_root": "modeling/splits/nl_ir_bundle_combined_smoke_dlcv",
+  "config_output_dir": "modeling/configs/generated/combined_smoke_dlcv",
+  "base_model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "seed": 42,
+  "variants": {
+    "base": {
+      "split_manifest": {
+        "dataset_path": "modeling/exports/combined/nl_ir.jsonl",
+        "output_dir": "modeling/splits/nl_ir_bundle_combined_smoke_dlcv/base",
+        "seed": 42,
+        "ratios": {
+          "train": 0.8,
+          "valid": 0.1,
+          "test": 0.1
+        },
+        "counts": {
+          "total": 156,
+          "train": 124,
+          "valid": 15,
+          "test": 17
+        },
+        "files": {
+          "train": "modeling/splits/nl_ir_bundle_combined_smoke_dlcv/base/train.jsonl",
+          "valid": "modeling/splits/nl_ir_bundle_combined_smoke_dlcv/base/valid.jsonl",
+          "test": "modeling/splits/nl_ir_bundle_combined_smoke_dlcv/base/test.jsonl"
+        }
+      },
+      "config_path": "modeling/configs/generated/combined_smoke_dlcv/nl_ir_base_lora.yaml"
+    },
+    "instruction": {
+      "split_manifest": {
+        "dataset_path": "modeling/exports/combined/nl_ir_instruction.jsonl",
+        "output_dir": "modeling/splits/nl_ir_bundle_combined_smoke_dlcv/instruction",
+        "seed": 42,
+        "ratios": {
+          "train": 0.8,
+          "valid": 0.1,
+          "test": 0.1
+        },
+        "counts": {
+          "total": 183,
+          "train": 146,
+          "valid": 18,
+          "test": 19
+        },
+        "files": {
+          "train": "modeling/splits/nl_ir_bundle_combined_smoke_dlcv/instruction/train.jsonl",
+          "valid": "modeling/splits/nl_ir_bundle_combined_smoke_dlcv/instruction/valid.jsonl",
+          "test": "modeling/splits/nl_ir_bundle_combined_smoke_dlcv/instruction/test.jsonl"
+        }
+      },
+      "config_path": "modeling/configs/generated/combined_smoke_dlcv/nl_ir_instruction_lora.yaml"
+    },
+    "chat": {
+      "split_manifest": {
+        "dataset_path": "modeling/exports/combined/nl_ir_chat.jsonl",
+        "output_dir": "modeling/splits/nl_ir_bundle_combined_smoke_dlcv/chat",
+        "seed": 42,
+        "ratios": {
+          "train": 0.8,
+          "valid": 0.1,
+          "test": 0.1
+        },
+        "counts": {
+          "total": 180,
+          "train": 144,
+          "valid": 18,
+          "test": 18
+        },
+        "files": {
+          "train": "modeling/splits/nl_ir_bundle_combined_smoke_dlcv/chat/train.jsonl",
+          "valid": "modeling/splits/nl_ir_bundle_combined_smoke_dlcv/chat/valid.jsonl",
+          "test": "modeling/splits/nl_ir_bundle_combined_smoke_dlcv/chat/test.jsonl"
+        }
+      },
+      "config_path": "modeling/configs/generated/combined_smoke_dlcv/nl_ir_chat_lora.yaml"
+    }
+  }
+}

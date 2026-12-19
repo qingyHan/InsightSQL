@@ -1,0 +1,20 @@
+结构化请求：
+{structured_request}
+
+执行结果摘要：
+{result_summary}
+
+当前启发式洞察草案：
+{current_report}
+
+允许引用的 evidence_refs：
+{allowed_evidence_refs}
+
+few-shot 示例：
+{few_shot_examples}
+
+请只输出 JSON，字段限定为：
+summary, current_state, comparison, anomalies, reasons, suggestions。
+每个列表项只能包含：
+level, statement, evidence_refs, confidence, actionability。
+evidence_refs 必须从允许列表中选择。

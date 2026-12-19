@@ -1,0 +1,3381 @@
+{
+  "name": "falcon-dev-4",
+  "description": "Falcon benchmark dev split, database 4 (22 questions)",
+  "environment": {
+    "datasource": {
+      "name": "falcon-4",
+      "db_type": "sqlite",
+      "database_name": "datasets/falcon/dev_data/dev_databases/4/4.sqlite"
+    },
+    "semantic_config": {
+      "metrics": [
+        {
+          "name": "countryCode",
+          "expression": "SUM(countryCode)",
+          "source_table": "finance_factoring_data",
+          "display_name": "countryCode",
+          "synonyms": [],
+          "default_time_column": "SettledDate"
+        },
+        {
+          "name": "invoiceNumber",
+          "expression": "SUM(invoiceNumber)",
+          "source_table": "finance_factoring_data",
+          "display_name": "invoiceNumber",
+          "synonyms": [],
+          "default_time_column": "PaperlessDate"
+        },
+        {
+          "name": "InvoiceAmount",
+          "expression": "SUM(InvoiceAmount)",
+          "source_table": "finance_factoring_data",
+          "display_name": "InvoiceAmount",
+          "synonyms": [],
+          "default_time_column": "DueDate"
+        },
+        {
+          "name": "DaysToSettle",
+          "expression": "SUM(DaysToSettle)",
+          "source_table": "finance_factoring_data",
+          "display_name": "DaysToSettle",
+          "synonyms": [],
+          "default_time_column": "SettledDate"
+        },
+        {
+          "name": "DaysLate",
+          "expression": "SUM(DaysLate)",
+          "source_table": "finance_factoring_data",
+          "display_name": "DaysLate",
+          "synonyms": [],
+          "default_time_column": "SettledDate"
+        }
+      ],
+      "dimensions": [
+        {
+          "name": "customerID",
+          "source_table": "finance_factoring_data",
+          "column": "customerID",
+          "display_name": "customerID",
+          "synonyms": []
+        },
+        {
+          "name": "Disputed",
+          "source_table": "finance_factoring_data",
+          "column": "Disputed",
+          "display_name": "Disputed",
+          "synonyms": []
+        },
+        {
+          "name": "PaperlessBill",
+          "source_table": "finance_factoring_data",
+          "column": "PaperlessBill",
+          "display_name": "PaperlessBill",
+          "synonyms": []
+        }
+      ],
+      "business_terms": [],
+      "time_rules": [],
+      "sensitive_fields": [],
+      "drilldown_rules": [],
+      "role_policies": [],
+      "default_entity_table": "finance_factoring_data"
+    }
+  },
+  "cases": [
+    {
+      "question": "纸质账单客户的逾期天数中超过行业平均值的客户及其逾期次数是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 6,
+        "falcon_db_id": "4",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH      industry_avg AS (\n          SELECT    AVG(CAST(dayslate AS INTEGER)) AS industry_avg_days\n          FROM      finance_factoring_data\n          )\nSELECT    customerid AS `customerid`,\n          COUNT(*) AS `逾期次数`\nFROM      finance_factoring_data where paperlessbill = 'Paper'\nAND       CAST(dayslate AS INTEGER) > (\n          SELECT    industry_avg_days\n          FROM      industry_avg\n          )\nGROUP BY  customerid",
+      "expected_result": [
+        {
+          "customerid": "0379-NEVHP",
+          "逾期次数": "1"
+        },
+        {
+          "customerid": "0465-DTULQ",
+          "逾期次数": "12"
+        },
+        {
+          "customerid": "0625-TNJFG",
+          "逾期次数": "1"
+        },
+        {
+          "customerid": "0688-XNJRO",
+          "逾期次数": "6"
+        },
+        {
+          "customerid": "0706-NRGUP",
+          "逾期次数": "7"
+        },
+        {
+          "customerid": "0709-LZRJV",
+          "逾期次数": "8"
+        },
+        {
+          "customerid": "0783-PEPYR",
+          "逾期次数": "17"
+        },
+        {
+          "customerid": "1080-NDGAE",
+          "逾期次数": "5"
+        },
+        {
+          "customerid": "1168-BEASA",
+          "逾期次数": "2"
+        },
+        {
+          "customerid": "1408-OQZUE",
+          "逾期次数": "6"
+        },
+        {
+          "customerid": "1447-YZKCL",
+          "逾期次数": "6"
+        },
+        {
+          "customerid": "1604-LIFKX",
+          "逾期次数": "14"
+        },
+        {
+          "customerid": "2125-HJDLA",
+          "逾期次数": "4"
+        },
+        {
+          "customerid": "2423-QOKIO",
+          "逾期次数": "4"
+        },
+        {
+          "customerid": "2621-XCLEH",
+          "逾期次数": "7"
+        },
+        {
+          "customerid": "2687-XWAMA",
+          "逾期次数": "1"
+        },
+        {
+          "customerid": "2824-HJQPP",
+          "逾期次数": "1"
+        },
+        {
+          "customerid": "3271-YDPUJ",
+          "逾期次数": "3"
+        },
+        {
+          "customerid": "3448-OWJOT",
+          "逾期次数": "11"
+        },
+        {
+          "customerid": "3569-VJWXS",
+          "逾期次数": "2"
+        },
+        {
+          "customerid": "3676-CQAIF",
+          "逾期次数": "12"
+        },
+        {
+          "customerid": "3831-FXWYK",
+          "逾期次数": "13"
+        },
+        {
+          "customerid": "4460-ZXNDN",
+          "逾期次数": "21"
+        },
+        {
+          "customerid": "4632-QZOKX",
+          "逾期次数": "8"
+        },
+        {
+          "customerid": "4640-FGEJI",
+          "逾期次数": "9"
+        },
+        {
+          "customerid": "5148-SYKLB",
+          "逾期次数": "10"
+        },
+        {
+          "customerid": "5164-VMYWJ",
+          "逾期次数": "7"
+        },
+        {
+          "customerid": "5196-TWQXF",
+          "逾期次数": "4"
+        },
+        {
+          "customerid": "5284-DJOZO",
+          "逾期次数": "1"
+        },
+        {
+          "customerid": "5529-TBPGK",
+          "逾期次数": "9"
+        },
+        {
+          "customerid": "5573-KSOIA",
+          "逾期次数": "16"
+        },
+        {
+          "customerid": "5592-UQXSS",
+          "逾期次数": "6"
+        },
+        {
+          "customerid": "5613-UHVMG",
+          "逾期次数": "4"
+        },
+        {
+          "customerid": "5875-VZQCZ",
+          "逾期次数": "6"
+        },
+        {
+          "customerid": "5920-DPXLN",
+          "逾期次数": "1"
+        },
+        {
+          "customerid": "5924-UOPGH",
+          "逾期次数": "5"
+        },
+        {
+          "customerid": "6391-GBFQJ",
+          "逾期次数": "1"
+        },
+        {
+          "customerid": "6627-ELFBK",
+          "逾期次数": "3"
+        },
+        {
+          "customerid": "6708-DPYTF",
+          "逾期次数": "10"
+        },
+        {
+          "customerid": "6831-FIODB",
+          "逾期次数": "9"
+        },
+        {
+          "customerid": "6833-ETVHD",
+          "逾期次数": "1"
+        },
+        {
+          "customerid": "7209-MDWKR",
+          "逾期次数": "11"
+        },
+        {
+          "customerid": "7228-LEPPM",
+          "逾期次数": "5"
+        },
+        {
+          "customerid": "7260-ZHAKS",
+          "逾期次数": "2"
+        },
+        {
+          "customerid": "7600-OISKG",
+          "逾期次数": "8"
+        },
+        {
+          "customerid": "7654-DOLHO",
+          "逾期次数": "2"
+        },
+        {
+          "customerid": "7841-HROAQ",
+          "逾期次数": "6"
+        },
+        {
+          "customerid": "7938-EVASK",
+          "逾期次数": "8"
+        },
+        {
+          "customerid": "8102-ABPKQ",
+          "逾期次数": "25"
+        },
+        {
+          "customerid": "8156-PCYBM",
+          "逾期次数": "3"
+        },
+        {
+          "customerid": "8364-UWVLM",
+          "逾期次数": "3"
+        },
+        {
+          "customerid": "8389-TCXFQ",
+          "逾期次数": "5"
+        },
+        {
+          "customerid": "8690-EEBEO",
+          "逾期次数": "14"
+        },
+        {
+          "customerid": "8887-NCUZC",
+          "逾期次数": "8"
+        },
+        {
+          "customerid": "9014-WENVB",
+          "逾期次数": "4"
+        },
+        {
+          "customerid": "9117-LYRCE",
+          "逾期次数": "15"
+        },
+        {
+          "customerid": "9149-MATVB",
+          "逾期次数": "2"
+        },
+        {
+          "customerid": "9174-IYKOC",
+          "逾期次数": "3"
+        },
+        {
+          "customerid": "9181-HEKGV",
+          "逾期次数": "17"
+        },
+        {
+          "customerid": "9250-VHLWY",
+          "逾期次数": "1"
+        },
+        {
+          "customerid": "9322-YCTQO",
+          "逾期次数": "3"
+        },
+        {
+          "customerid": "9323-NDIOV",
+          "逾期次数": "5"
+        },
+        {
+          "customerid": "9758-AIEIK",
+          "逾期次数": "1"
+        },
+        {
+          "customerid": "9841-XLGBV",
+          "逾期次数": "2"
+        },
+        {
+          "customerid": "9883-SDWFS",
+          "逾期次数": "14"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "按国家统计争议账单的平均处理周期，并筛选出处理周期超过35天的国家有哪些？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 17,
+        "falcon_db_id": "4",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "SELECT\n    countrycode AS `国家代码`\nFROM finance_factoring_data\nWHERE disputed = 'Yes'\nGROUP BY countrycode\nHAVING AVG(daystosettle) > 35",
+      "expected_result": [
+        {
+          "国家代码": "818"
+        },
+        {
+          "国家代码": "770"
+        },
+        {
+          "国家代码": "897"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "计算特定争议状态的客户的平均逾期天数以及发票金额的比例",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 28,
+        "falcon_db_id": "4",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with filtered_data as (\n    select\n        customerid,\n        CAST(dayslate AS INTEGER) as dayslate,\n        CAST(invoiceamount AS REAL) as invoiceamount\n    from\n        finance_factoring_data\n    where\n        disputed = 'Yes'\n),\ntotal_invoice as (\n    select\n        sum(CAST(invoiceamount AS REAL)) as total_amount\n    from\n        finance_factoring_data\n)\nselect\n    customerid,\n    avg(dayslate) as `平均逾期天数`,\n    sum(invoiceamount) / (\n        select\n            total_amount\n        from\n            total_invoice\n    ) as `发票金额比例`\nfrom\n    filtered_data\ngroup by\n    customerid",
+      "expected_result": [
+        {
+          "customerid": "8976-AMJEO",
+          "平均逾期天数": "7.75",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "6627-ELFBK",
+          "平均逾期天数": "5.33",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "5148-SYKLB",
+          "平均逾期天数": "8.93",
+          "发票金额比例": "0.01"
+        },
+        {
+          "customerid": "3831-FXWYK",
+          "平均逾期天数": "16.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "5924-UOPGH",
+          "平均逾期天数": "6.44",
+          "发票金额比例": "0.01"
+        },
+        {
+          "customerid": "3568-JJMFW",
+          "平均逾期天数": "0.32",
+          "发票金额比例": "0.01"
+        },
+        {
+          "customerid": "5613-UHVMG",
+          "平均逾期天数": "17.07",
+          "发票金额比例": "0.01"
+        },
+        {
+          "customerid": "2621-XCLEH",
+          "平均逾期天数": "27.14",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "1080-NDGAE",
+          "平均逾期天数": "4.29",
+          "发票金额比例": "0.01"
+        },
+        {
+          "customerid": "8364-UWVLM",
+          "平均逾期天数": "7.38",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "4632-QZOKX",
+          "平均逾期天数": "8.82",
+          "发票金额比例": "0.01"
+        },
+        {
+          "customerid": "9725-EZTEJ",
+          "平均逾期天数": "3.25",
+          "发票金额比例": "0.01"
+        },
+        {
+          "customerid": "6177-VTITE",
+          "平均逾期天数": "0.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "8389-TCXFQ",
+          "平均逾期天数": "5.82",
+          "发票金额比例": "0.01"
+        },
+        {
+          "customerid": "9174-IYKOC",
+          "平均逾期天数": "10.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "7050-KQLDO",
+          "平均逾期天数": "3.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "6048-QPZCF",
+          "平均逾期天数": "0.12",
+          "发票金额比例": "0.01"
+        },
+        {
+          "customerid": "4092-ZAVRG",
+          "平均逾期天数": "0.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "7600-OISKG",
+          "平均逾期天数": "2.73",
+          "发票金额比例": "0.01"
+        },
+        {
+          "customerid": "7758-WKLVM",
+          "平均逾期天数": "22.57",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "7856-ODQFO",
+          "平均逾期天数": "3.92",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "3448-OWJOT",
+          "平均逾期天数": "8.0",
+          "发票金额比例": "0.01"
+        },
+        {
+          "customerid": "5284-DJOZO",
+          "平均逾期天数": "1.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "7841-HROAQ",
+          "平均逾期天数": "8.4",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "8942-ERSWK",
+          "平均逾期天数": "0.25",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "2687-XWAMA",
+          "平均逾期天数": "3.5",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "6296-UKEUZ",
+          "平均逾期天数": "0.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "4460-ZXNDN",
+          "平均逾期天数": "19.36",
+          "发票金额比例": "0.01"
+        },
+        {
+          "customerid": "8887-NCUZC",
+          "平均逾期天数": "10.54",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "9883-SDWFS",
+          "平均逾期天数": "13.53",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "5573-KSOIA",
+          "平均逾期天数": "16.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "8102-ABPKQ",
+          "平均逾期天数": "16.17",
+          "发票金额比例": "0.01"
+        },
+        {
+          "customerid": "9928-IJYBQ",
+          "平均逾期天数": "17.5",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "9181-HEKGV",
+          "平均逾期天数": "18.79",
+          "发票金额比例": "0.01"
+        },
+        {
+          "customerid": "3271-YDPUJ",
+          "平均逾期天数": "6.43",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "6831-FIODB",
+          "平均逾期天数": "17.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "5592-UQXSS",
+          "平均逾期天数": "9.56",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "0625-TNJFG",
+          "平均逾期天数": "11.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "6077-FDQRK",
+          "平均逾期天数": "0.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "4640-FGEJI",
+          "平均逾期天数": "11.2",
+          "发票金额比例": "0.01"
+        },
+        {
+          "customerid": "5529-TBPGK",
+          "平均逾期天数": "14.5",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "1408-OQZUE",
+          "平均逾期天数": "19.17",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "3569-VJWXS",
+          "平均逾期天数": "4.67",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "9286-VLKMI",
+          "平均逾期天数": "0.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "1168-BEASA",
+          "平均逾期天数": "13.5",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "7695-NKUXM",
+          "平均逾期天数": "0.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "9117-LYRCE",
+          "平均逾期天数": "24.57",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "0379-NEVHP",
+          "平均逾期天数": "8.5",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "5875-VZQCZ",
+          "平均逾期天数": "10.38",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "9771-QTLGZ",
+          "平均逾期天数": "0.0",
+          "发票金额比例": "0.01"
+        },
+        {
+          "customerid": "2423-QOKIO",
+          "平均逾期天数": "0.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "0709-LZRJV",
+          "平均逾期天数": "11.14",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "6391-GBFQJ",
+          "平均逾期天数": "2.6",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "9758-AIEIK",
+          "平均逾期天数": "7.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "7228-LEPPM",
+          "平均逾期天数": "17.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "0688-XNJRO",
+          "平均逾期天数": "20.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "5164-VMYWJ",
+          "平均逾期天数": "9.86",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "0465-DTULQ",
+          "平均逾期天数": "13.63",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "9212-BTDMX",
+          "平均逾期天数": "3.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "2824-HJQPP",
+          "平均逾期天数": "4.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "7938-EVASK",
+          "平均逾期天数": "17.33",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "2676-DZINU",
+          "平均逾期天数": "0.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "2026-XLBER",
+          "平均逾期天数": "0.6",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "0783-PEPYR",
+          "平均逾期天数": "18.8",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "0187-ERLSR",
+          "平均逾期天数": "0.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "7946-HJDUR",
+          "平均逾期天数": "26.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "3993-QUNVJ",
+          "平均逾期天数": "0.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "3676-CQAIF",
+          "平均逾期天数": "18.5",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "2125-HJDLA",
+          "平均逾期天数": "14.5",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "1447-YZKCL",
+          "平均逾期天数": "7.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "8690-EEBEO",
+          "平均逾期天数": "27.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "7372-CESLR",
+          "平均逾期天数": "0.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "9323-NDIOV",
+          "平均逾期天数": "18.67",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "4651-PMEXQ",
+          "平均逾期天数": "10.0",
+          "发票金额比例": "0.00"
+        },
+        {
+          "customerid": "9250-VHLWY",
+          "平均逾期天数": "6.0",
+          "发票金额比例": "0.00"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些客户的平均逾期天数超过3天且最后一次逾期金额高于100美元？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 40,
+        "falcon_db_id": "4",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH avg_days AS (\n SELECT\n customerid,\n AVG(CAST(dayslate AS INTEGER)) AS avg_days\n FROM\n finance_factoring_data\n GROUP BY\n customerid\n HAVING\n AVG(CAST(dayslate AS INTEGER)) > 3\n),\nlast_invoice AS (\n SELECT\n customerid,\n invoiceamount,\n ROW_NUMBER() OVER (\n PARTITION BY customerid\n ORDER BY\n date(duedate) DESC\n ) AS rn\n FROM\n finance_factoring_data\n)\nSELECT\n a.customerid AS 客户id\nFROM\n avg_days a\n JOIN last_invoice l ON a.customerid = l.customerid\nWHERE\n l.rn = 1\n AND CAST(l.invoiceamount AS REAL) > 100",
+      "expected_result": [
+        {
+          "客户id": "9322-YCTQO"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "在客户逾期付款记录中，客户逾期总金额超过平均逾期金额的有哪些？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 53,
+        "falcon_db_id": "4",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with overdue_amounts as (\n  SELECT\n    customerid,\n    SUM(CAST(invoiceamount AS REAL)) AS total_amount\n  FROM\n    finance_factoring_data\n  GROUP BY\n    customerid\n)\nSELECT\n  *\nfrom\n  overdue_amounts\nWHERE\n  total_amount > (\n    SELECT\n      AVG(total_amount)\n    FROM\n      overdue_amounts\n  )",
+      "expected_result": [
+        {
+          "customerid": "0379-NEVHP",
+          "total_amount": "1584.18"
+        },
+        {
+          "customerid": "8976-AMJEO",
+          "total_amount": "1883.62"
+        },
+        {
+          "customerid": "2820-XGXSB",
+          "total_amount": "1771.84"
+        },
+        {
+          "customerid": "9322-YCTQO",
+          "total_amount": "1671.23"
+        },
+        {
+          "customerid": "6627-ELFBK",
+          "total_amount": "1783.56"
+        },
+        {
+          "customerid": "5148-SYKLB",
+          "total_amount": "1493.01"
+        },
+        {
+          "customerid": "8690-EEBEO",
+          "total_amount": "1875.18"
+        },
+        {
+          "customerid": "4460-ZXNDN",
+          "total_amount": "1928.71"
+        },
+        {
+          "customerid": "3831-FXWYK",
+          "total_amount": "1813.66"
+        },
+        {
+          "customerid": "3993-QUNVJ",
+          "total_amount": "1567.70"
+        },
+        {
+          "customerid": "5284-DJOZO",
+          "total_amount": "2080.43"
+        },
+        {
+          "customerid": "5924-UOPGH",
+          "total_amount": "2330.01"
+        },
+        {
+          "customerid": "8820-BLYDZ",
+          "total_amount": "1789.63"
+        },
+        {
+          "customerid": "3568-JJMFW",
+          "total_amount": "2024.92"
+        },
+        {
+          "customerid": "6833-ETVHD",
+          "total_amount": "2337.36"
+        },
+        {
+          "customerid": "8156-PCYBM",
+          "total_amount": "2052.93"
+        },
+        {
+          "customerid": "7946-HJDUR",
+          "total_amount": "1584.35"
+        },
+        {
+          "customerid": "9286-VLKMI",
+          "total_amount": "1876.09"
+        },
+        {
+          "customerid": "6160-HCSFI",
+          "total_amount": "2153.12"
+        },
+        {
+          "customerid": "1080-NDGAE",
+          "total_amount": "2646.81"
+        },
+        {
+          "customerid": "9174-IYKOC",
+          "total_amount": "1789.13"
+        },
+        {
+          "customerid": "2676-DZINU",
+          "total_amount": "1715.4"
+        },
+        {
+          "customerid": "1447-YZKCL",
+          "total_amount": "1622.42"
+        },
+        {
+          "customerid": "8364-UWVLM",
+          "total_amount": "1598.16"
+        },
+        {
+          "customerid": "5920-DPXLN",
+          "total_amount": "1594.91"
+        },
+        {
+          "customerid": "6708-DPYTF",
+          "total_amount": "2268.28"
+        },
+        {
+          "customerid": "9725-EZTEJ",
+          "total_amount": "2146.10"
+        },
+        {
+          "customerid": "4640-FGEJI",
+          "total_amount": "2635.46"
+        },
+        {
+          "customerid": "8389-TCXFQ",
+          "total_amount": "2095.84"
+        },
+        {
+          "customerid": "4092-ZAVRG",
+          "total_amount": "1509.74"
+        },
+        {
+          "customerid": "6048-QPZCF",
+          "total_amount": "2377.79"
+        },
+        {
+          "customerid": "7600-OISKG",
+          "total_amount": "1491.36"
+        },
+        {
+          "customerid": "5196-TWQXF",
+          "total_amount": "1610.50"
+        },
+        {
+          "customerid": "3448-OWJOT",
+          "total_amount": "1975.50"
+        },
+        {
+          "customerid": "7841-HROAQ",
+          "total_amount": "1521.72"
+        },
+        {
+          "customerid": "4651-PMEXQ",
+          "total_amount": "1647.20"
+        },
+        {
+          "customerid": "9212-BTDMX",
+          "total_amount": "1575.07"
+        },
+        {
+          "customerid": "6632-CGYHU",
+          "total_amount": "1569.49"
+        },
+        {
+          "customerid": "5573-KSOIA",
+          "total_amount": "1922.87"
+        },
+        {
+          "customerid": "5164-VMYWJ",
+          "total_amount": "2185.84"
+        },
+        {
+          "customerid": "9149-MATVB",
+          "total_amount": "1694.30"
+        },
+        {
+          "customerid": "8102-ABPKQ",
+          "total_amount": "1696.26"
+        },
+        {
+          "customerid": "7260-ZHAKS",
+          "total_amount": "1536.09"
+        },
+        {
+          "customerid": "9181-HEKGV",
+          "total_amount": "1770.61"
+        },
+        {
+          "customerid": "0625-TNJFG",
+          "total_amount": "1627.26"
+        },
+        {
+          "customerid": "7209-MDWKR",
+          "total_amount": "1534.07"
+        },
+        {
+          "customerid": "2824-HJQPP",
+          "total_amount": "1862.62"
+        },
+        {
+          "customerid": "7329-TWKLF",
+          "total_amount": "1670.79"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些客户在季度末结算的逾期票据金额与其当月总发票金额的占比超过20%？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 54,
+        "falcon_db_id": "4",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH quarterly_settled_overdue AS (\n  SELECT\n    customerID,\n    CAST(substr(SettledDate, -4) AS INTEGER) AS settle_year,\n    CAST(substr(SettledDate, 1, instr(SettledDate, '/') - 1) AS INTEGER) AS settle_month,\n    SUM(InvoiceAmount) AS total_overdue\n  FROM\n    finance_factoring_data\n  WHERE\n    CAST(substr(SettledDate, 1, instr(SettledDate, '/') - 1) AS INTEGER) IN (3, 6, 9, 12)\n    AND CAST(DaysLate AS INTEGER) > 0\n    AND SettledDate IS NOT NULL\n    AND SettledDate != ''\n  GROUP BY\n    customerID,\n    CAST(substr(SettledDate, -4) AS INTEGER),\n    CAST(substr(SettledDate, 1, instr(SettledDate, '/') - 1) AS INTEGER)\n),\nmonthly_invoice_totals AS (\n  SELECT\n    customerID,\n    CAST(substr(InvoiceDate, -4) AS INTEGER) AS invoice_year,\n    CAST(substr(InvoiceDate, 1, instr(InvoiceDate, '/') - 1) AS INTEGER) AS invoice_month,\n    SUM(InvoiceAmount) AS total_invoice\n  FROM\n    finance_factoring_data\n  WHERE\n    InvoiceDate IS NOT NULL\n    AND InvoiceDate != ''\n  GROUP BY\n    customerID,\n    CAST(substr(InvoiceDate, -4) AS INTEGER),\n    CAST(substr(InvoiceDate, 1, instr(InvoiceDate, '/') - 1) AS INTEGER)\n)\nSELECT\n  qso.customerID AS customerid\nFROM\n  quarterly_settled_overdue qso\n  JOIN monthly_invoice_totals mit ON qso.customerID = mit.customerID\n  AND qso.settle_year = mit.invoice_year\n  AND qso.settle_month = mit.invoice_month\nWHERE\n  qso.total_overdue / mit.total_invoice > 0.2\nGROUP BY\n  qso.customerID",
+      "expected_result": [
+        {
+          "customerid": "0465-DTULQ"
+        },
+        {
+          "customerid": "0688-XNJRO"
+        },
+        {
+          "customerid": "0706-NRGUP"
+        },
+        {
+          "customerid": "0709-LZRJV"
+        },
+        {
+          "customerid": "0783-PEPYR"
+        },
+        {
+          "customerid": "1080-NDGAE"
+        },
+        {
+          "customerid": "1168-BEASA"
+        },
+        {
+          "customerid": "1447-YZKCL"
+        },
+        {
+          "customerid": "1604-LIFKX"
+        },
+        {
+          "customerid": "2026-XLBER"
+        },
+        {
+          "customerid": "2125-HJDLA"
+        },
+        {
+          "customerid": "2423-QOKIO"
+        },
+        {
+          "customerid": "2447-JCFGW"
+        },
+        {
+          "customerid": "2621-XCLEH"
+        },
+        {
+          "customerid": "3271-YDPUJ"
+        },
+        {
+          "customerid": "3448-OWJOT"
+        },
+        {
+          "customerid": "3568-JJMFW"
+        },
+        {
+          "customerid": "3676-CQAIF"
+        },
+        {
+          "customerid": "3831-FXWYK"
+        },
+        {
+          "customerid": "4460-ZXNDN"
+        },
+        {
+          "customerid": "4632-QZOKX"
+        },
+        {
+          "customerid": "4640-FGEJI"
+        },
+        {
+          "customerid": "5148-SYKLB"
+        },
+        {
+          "customerid": "5164-VMYWJ"
+        },
+        {
+          "customerid": "5196-TWQXF"
+        },
+        {
+          "customerid": "5284-DJOZO"
+        },
+        {
+          "customerid": "5529-TBPGK"
+        },
+        {
+          "customerid": "5573-KSOIA"
+        },
+        {
+          "customerid": "5592-UQXSS"
+        },
+        {
+          "customerid": "5613-UHVMG"
+        },
+        {
+          "customerid": "5920-DPXLN"
+        },
+        {
+          "customerid": "5924-UOPGH"
+        },
+        {
+          "customerid": "6048-QPZCF"
+        },
+        {
+          "customerid": "6627-ELFBK"
+        },
+        {
+          "customerid": "6708-DPYTF"
+        },
+        {
+          "customerid": "6831-FIODB"
+        },
+        {
+          "customerid": "7050-KQLDO"
+        },
+        {
+          "customerid": "7209-MDWKR"
+        },
+        {
+          "customerid": "7228-LEPPM"
+        },
+        {
+          "customerid": "7260-ZHAKS"
+        },
+        {
+          "customerid": "7329-TWKLF"
+        },
+        {
+          "customerid": "7372-CESLR"
+        },
+        {
+          "customerid": "7600-OISKG"
+        },
+        {
+          "customerid": "7654-DOLHO"
+        },
+        {
+          "customerid": "7758-WKLVM"
+        },
+        {
+          "customerid": "7856-ODQFO"
+        },
+        {
+          "customerid": "7946-HJDUR"
+        },
+        {
+          "customerid": "8102-ABPKQ"
+        },
+        {
+          "customerid": "8156-PCYBM"
+        },
+        {
+          "customerid": "8389-TCXFQ"
+        },
+        {
+          "customerid": "8690-EEBEO"
+        },
+        {
+          "customerid": "8887-NCUZC"
+        },
+        {
+          "customerid": "8942-ERSWK"
+        },
+        {
+          "customerid": "8976-AMJEO"
+        },
+        {
+          "customerid": "9014-WENVB"
+        },
+        {
+          "customerid": "9117-LYRCE"
+        },
+        {
+          "customerid": "9149-MATVB"
+        },
+        {
+          "customerid": "9174-IYKOC"
+        },
+        {
+          "customerid": "9181-HEKGV"
+        },
+        {
+          "customerid": "9322-YCTQO"
+        },
+        {
+          "customerid": "9323-NDIOV"
+        },
+        {
+          "customerid": "9725-EZTEJ"
+        },
+        {
+          "customerid": "9883-SDWFS"
+        },
+        {
+          "customerid": "9928-IJYBQ"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "列出使用纸质账单的客户中结算天数超过60天的发票总数，并按客户ID排序",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 57,
+        "falcon_db_id": "4",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH filtered_invoices AS (\n    SELECT\n        customerid,\n        invoicenumber\n    FROM\n        finance_factoring_data\n    WHERE\n        paperlessbill = 'Paper'\n        AND CAST(daystosettle AS INTEGER) > 60\n)\nSELECT\n    customerid AS `客户ID`,\n    COUNT(invoicenumber) AS `发票总数`\nFROM\n    filtered_invoices\nGROUP BY\n    customerid\nORDER BY\n    customerid",
+      "expected_result": [
+        {
+          "客户id": "0688-XNJRO",
+          "发票总数": "1"
+        },
+        {
+          "客户id": "2621-XCLEH",
+          "发票总数": "1"
+        },
+        {
+          "客户id": "4460-ZXNDN",
+          "发票总数": "1"
+        },
+        {
+          "客户id": "9117-LYRCE",
+          "发票总数": "1"
+        },
+        {
+          "客户id": "9181-HEKGV",
+          "发票总数": "2"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": false,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些客户累计逾期发票金额超过其平均日处理金额的1.5倍？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 77,
+        "falcon_db_id": "4",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH      avg_daily_amount AS (\n          SELECT    customerid,\n                    SUM(CAST(invoiceamount AS REAL)) / NULLIF(SUM(CAST(daystosettle AS INTEGER)), 0) AS avg_daily\n          FROM      finance_factoring_data\n          WHERE     daystosettle IS NOT NULL\n          AND       daystosettle != ''\n          AND       invoiceamount IS NOT NULL\n          AND       invoiceamount != ''\n          GROUP BY  customerid\n          ),\n          recent_overdue AS (\n          SELECT    customerid,\n                    SUM(CAST(invoiceamount AS REAL)) AS overdue_amount\n          FROM      finance_factoring_data\n          WHERE     CAST(dayslate AS INTEGER) > 0\n          \n          AND       invoiceamount IS NOT NULL\n          AND       invoiceamount != ''\n          GROUP BY  customerid\n          )\nSELECT    a.customerid AS `客户id`\nFROM      avg_daily_amount a\nINNER     JOIN recent_overdue r ON a.customerid = r.customerid\nWHERE     r.overdue_amount >  1.5*a.avg_daily",
+      "expected_result": [
+        {
+          "客户id": "0379-NEVHP"
+        },
+        {
+          "客户id": "0465-DTULQ"
+        },
+        {
+          "客户id": "0625-TNJFG"
+        },
+        {
+          "客户id": "0688-XNJRO"
+        },
+        {
+          "客户id": "0706-NRGUP"
+        },
+        {
+          "客户id": "0709-LZRJV"
+        },
+        {
+          "客户id": "0783-PEPYR"
+        },
+        {
+          "客户id": "1080-NDGAE"
+        },
+        {
+          "客户id": "1168-BEASA"
+        },
+        {
+          "客户id": "1408-OQZUE"
+        },
+        {
+          "客户id": "1447-YZKCL"
+        },
+        {
+          "客户id": "1604-LIFKX"
+        },
+        {
+          "客户id": "2026-XLBER"
+        },
+        {
+          "客户id": "2125-HJDLA"
+        },
+        {
+          "客户id": "2423-QOKIO"
+        },
+        {
+          "客户id": "2447-JCFGW"
+        },
+        {
+          "客户id": "2621-XCLEH"
+        },
+        {
+          "客户id": "2687-XWAMA"
+        },
+        {
+          "客户id": "2824-HJQPP"
+        },
+        {
+          "客户id": "3271-YDPUJ"
+        },
+        {
+          "客户id": "3448-OWJOT"
+        },
+        {
+          "客户id": "3568-JJMFW"
+        },
+        {
+          "客户id": "3569-VJWXS"
+        },
+        {
+          "客户id": "3676-CQAIF"
+        },
+        {
+          "客户id": "3831-FXWYK"
+        },
+        {
+          "客户id": "4460-ZXNDN"
+        },
+        {
+          "客户id": "4632-QZOKX"
+        },
+        {
+          "客户id": "4640-FGEJI"
+        },
+        {
+          "客户id": "4651-PMEXQ"
+        },
+        {
+          "客户id": "5148-SYKLB"
+        },
+        {
+          "客户id": "5164-VMYWJ"
+        },
+        {
+          "客户id": "5196-TWQXF"
+        },
+        {
+          "客户id": "5284-DJOZO"
+        },
+        {
+          "客户id": "5529-TBPGK"
+        },
+        {
+          "客户id": "5573-KSOIA"
+        },
+        {
+          "客户id": "5592-UQXSS"
+        },
+        {
+          "客户id": "5613-UHVMG"
+        },
+        {
+          "客户id": "5875-VZQCZ"
+        },
+        {
+          "客户id": "5920-DPXLN"
+        },
+        {
+          "客户id": "5924-UOPGH"
+        },
+        {
+          "客户id": "6048-QPZCF"
+        },
+        {
+          "客户id": "6077-FDQRK"
+        },
+        {
+          "客户id": "6160-HCSFI"
+        },
+        {
+          "客户id": "6391-GBFQJ"
+        },
+        {
+          "客户id": "6627-ELFBK"
+        },
+        {
+          "客户id": "6708-DPYTF"
+        },
+        {
+          "客户id": "6831-FIODB"
+        },
+        {
+          "客户id": "6833-ETVHD"
+        },
+        {
+          "客户id": "7050-KQLDO"
+        },
+        {
+          "客户id": "7209-MDWKR"
+        },
+        {
+          "客户id": "7228-LEPPM"
+        },
+        {
+          "客户id": "7260-ZHAKS"
+        },
+        {
+          "客户id": "7329-TWKLF"
+        },
+        {
+          "客户id": "7372-CESLR"
+        },
+        {
+          "客户id": "7600-OISKG"
+        },
+        {
+          "客户id": "7654-DOLHO"
+        },
+        {
+          "客户id": "7758-WKLVM"
+        },
+        {
+          "客户id": "7841-HROAQ"
+        },
+        {
+          "客户id": "7856-ODQFO"
+        },
+        {
+          "客户id": "7938-EVASK"
+        },
+        {
+          "客户id": "7946-HJDUR"
+        },
+        {
+          "客户id": "8102-ABPKQ"
+        },
+        {
+          "客户id": "8156-PCYBM"
+        },
+        {
+          "客户id": "8364-UWVLM"
+        },
+        {
+          "客户id": "8389-TCXFQ"
+        },
+        {
+          "客户id": "8690-EEBEO"
+        },
+        {
+          "客户id": "8887-NCUZC"
+        },
+        {
+          "客户id": "8942-ERSWK"
+        },
+        {
+          "客户id": "8976-AMJEO"
+        },
+        {
+          "客户id": "9014-WENVB"
+        },
+        {
+          "客户id": "9117-LYRCE"
+        },
+        {
+          "客户id": "9149-MATVB"
+        },
+        {
+          "客户id": "9174-IYKOC"
+        },
+        {
+          "客户id": "9181-HEKGV"
+        },
+        {
+          "客户id": "9212-BTDMX"
+        },
+        {
+          "客户id": "9250-VHLWY"
+        },
+        {
+          "客户id": "9322-YCTQO"
+        },
+        {
+          "客户id": "9323-NDIOV"
+        },
+        {
+          "客户id": "9725-EZTEJ"
+        },
+        {
+          "客户id": "9758-AIEIK"
+        },
+        {
+          "客户id": "9841-XLGBV"
+        },
+        {
+          "客户id": "9883-SDWFS"
+        },
+        {
+          "客户id": "9928-IJYBQ"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "统计争议账单中发票金额超过50美元的客户数量，并按国家代码排序",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 84,
+        "falcon_db_id": "4",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with filtered_data as (\n    select\n        countrycode,\n        customerid\n    from\n        finance_factoring_data\n    where\n        disputed = 'Yes'\n        and cast(invoiceamount as decimal) > 50\n)\nselect\n    countrycode as `国家代码`,\n    count(distinct customerid) as `客户数量`\nfrom\n    filtered_data\ngroup by\n    countrycode\norder by\n    countrycode",
+      "expected_result": [
+        {
+          "国家代码": "391",
+          "客户数量": "11"
+        },
+        {
+          "国家代码": "406",
+          "客户数量": "20"
+        },
+        {
+          "国家代码": "770",
+          "客户数量": "16"
+        },
+        {
+          "国家代码": "818",
+          "客户数量": "13"
+        },
+        {
+          "国家代码": "897",
+          "客户数量": "10"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": false,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "每个国家中各客户的累计逾期发票金额是多少",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 115,
+        "falcon_db_id": "4",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with late_invoices as (\n    select\n        countrycode,\n        customerid,\n        cast(trim(invoiceamount) as decimal(18,2)) as invoice_amount\n    from\n        finance_factoring_data\n    where\n        cast(dayslate as int) > 0\n)\nselect\n    countrycode as `countrycode`,\n    customerid as `customerid`,\n    sum(invoice_amount) as `累计逾期发票金额`\nfrom\n    late_invoices\ngroup by\n    countrycode,\n    customerid",
+      "expected_result": [
+        {
+          "countrycode": "391",
+          "customerid": "0379-NEVHP",
+          "累计逾期发票金额": "48.65"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "0709-LZRJV",
+          "累计逾期发票金额": "544.23"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "1080-NDGAE",
+          "累计逾期发票金额": "1609.4"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "2125-HJDLA",
+          "累计逾期发票金额": "833.05"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "2423-QOKIO",
+          "累计逾期发票金额": "294.77"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "3569-VJWXS",
+          "累计逾期发票金额": "373.66"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "5196-TWQXF",
+          "累计逾期发票金额": "280.63"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "5529-TBPGK",
+          "累计逾期发票金额": "978.18"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "5920-DPXLN",
+          "累计逾期发票金额": "94.09"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "6160-HCSFI",
+          "累计逾期发票金额": "69.85"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "6708-DPYTF",
+          "累计逾期发票金额": "1881.05"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "7209-MDWKR",
+          "累计逾期发票金额": "870.15"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "7329-TWKLF",
+          "累计逾期发票金额": "104.06"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "7841-HROAQ",
+          "累计逾期发票金额": "447.7"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "8156-PCYBM",
+          "累计逾期发票金额": "753.27"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "9014-WENVB",
+          "累计逾期发票金额": "458.47"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "9174-IYKOC",
+          "累计逾期发票金额": "418.96"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "9212-BTDMX",
+          "累计逾期发票金额": "47.21"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "9841-XLGBV",
+          "累计逾期发票金额": "96.28"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "0783-PEPYR",
+          "累计逾期发票金额": "1334.32"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "1447-YZKCL",
+          "累计逾期发票金额": "1069.76"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "2621-XCLEH",
+          "累计逾期发票金额": "1073.25"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "3448-OWJOT",
+          "累计逾期发票金额": "1578.05"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "4632-QZOKX",
+          "累计逾期发票金额": "879.99"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "4640-FGEJI",
+          "累计逾期发票金额": "1003.64"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "4651-PMEXQ",
+          "累计逾期发票金额": "297.3"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "5164-VMYWJ",
+          "累计逾期发票金额": "687.36"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "5284-DJOZO",
+          "累计逾期发票金额": "117.71"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "5573-KSOIA",
+          "累计逾期发票金额": "1608.94"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "6048-QPZCF",
+          "累计逾期发票金额": "150.39"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "6833-ETVHD",
+          "累计逾期发票金额": "149.99"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "7600-OISKG",
+          "累计逾期发票金额": "575.45"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "7938-EVASK",
+          "累计逾期发票金额": "1133.36"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "8389-TCXFQ",
+          "累计逾期发票金额": "677.39"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "8976-AMJEO",
+          "累计逾期发票金额": "368.41"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "9117-LYRCE",
+          "累计逾期发票金额": "965.81"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "9322-YCTQO",
+          "累计逾期发票金额": "1525.41"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "9725-EZTEJ",
+          "累计逾期发票金额": "1039.99"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "9758-AIEIK",
+          "累计逾期发票金额": "292.72"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "0465-DTULQ",
+          "累计逾期发票金额": "670.39"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "0625-TNJFG",
+          "累计逾期发票金额": "301.94"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "0706-NRGUP",
+          "累计逾期发票金额": "325.42"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "2026-XLBER",
+          "累计逾期发票金额": "44.88"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "2447-JCFGW",
+          "累计逾期发票金额": "142.56"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "2687-XWAMA",
+          "累计逾期发票金额": "60.22"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "3831-FXWYK",
+          "累计逾期发票金额": "1383.45"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "4460-ZXNDN",
+          "累计逾期发票金额": "1744.78"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "5592-UQXSS",
+          "累计逾期发票金额": "566.4"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "6077-FDQRK",
+          "累计逾期发票金额": "36.86"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "6831-FIODB",
+          "累计逾期发票金额": "584.34"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "7050-KQLDO",
+          "累计逾期发票金额": "357.84"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "7228-LEPPM",
+          "累计逾期发票金额": "1228.69"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "7260-ZHAKS",
+          "累计逾期发票金额": "160.51"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "7758-WKLVM",
+          "累计逾期发票金额": "1231.68"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "7856-ODQFO",
+          "累计逾期发票金额": "379.12"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "9149-MATVB",
+          "累计逾期发票金额": "230.74"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "9323-NDIOV",
+          "累计逾期发票金额": "732.32"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "9928-IJYBQ",
+          "累计逾期发票金额": "961.86"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "1604-LIFKX",
+          "累计逾期发票金额": "1365.47"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "2824-HJQPP",
+          "累计逾期发票金额": "133.47"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "3568-JJMFW",
+          "累计逾期发票金额": "130.85"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "5148-SYKLB",
+          "累计逾期发票金额": "994.14"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "5613-UHVMG",
+          "累计逾期发票金额": "1167.88"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "5875-VZQCZ",
+          "累计逾期发票金额": "555.72"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "5924-UOPGH",
+          "累计逾期发票金额": "554.75"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "6627-ELFBK",
+          "累计逾期发票金额": "593.83"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "7946-HJDUR",
+          "累计逾期发票金额": "322.6"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "8102-ABPKQ",
+          "累计逾期发票金额": "1640.25"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "8364-UWVLM",
+          "累计逾期发票金额": "494.63"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "8887-NCUZC",
+          "累计逾期发票金额": "796.46"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "9181-HEKGV",
+          "累计逾期发票金额": "1470.33"
+        },
+        {
+          "countrycode": "897",
+          "customerid": "0688-XNJRO",
+          "累计逾期发票金额": "1181"
+        },
+        {
+          "countrycode": "897",
+          "customerid": "1168-BEASA",
+          "累计逾期发票金额": "134.18"
+        },
+        {
+          "countrycode": "897",
+          "customerid": "1408-OQZUE",
+          "累计逾期发票金额": "749.65"
+        },
+        {
+          "countrycode": "897",
+          "customerid": "3271-YDPUJ",
+          "累计逾期发票金额": "274.29"
+        },
+        {
+          "countrycode": "897",
+          "customerid": "3676-CQAIF",
+          "累计逾期发票金额": "678.11"
+        },
+        {
+          "countrycode": "897",
+          "customerid": "6391-GBFQJ",
+          "累计逾期发票金额": "59.94"
+        },
+        {
+          "countrycode": "897",
+          "customerid": "7372-CESLR",
+          "累计逾期发票金额": "41.76"
+        },
+        {
+          "countrycode": "897",
+          "customerid": "7654-DOLHO",
+          "累计逾期发票金额": "163.97"
+        },
+        {
+          "countrycode": "897",
+          "customerid": "8690-EEBEO",
+          "累计逾期发票金额": "1584.86"
+        },
+        {
+          "countrycode": "897",
+          "customerid": "8942-ERSWK",
+          "累计逾期发票金额": "37.13"
+        },
+        {
+          "countrycode": "897",
+          "customerid": "9250-VHLWY",
+          "累计逾期发票金额": "131.9"
+        },
+        {
+          "countrycode": "897",
+          "customerid": "9883-SDWFS",
+          "累计逾期发票金额": "826.71"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "显示按逾期天数排名的前五笔高额发票信息及其金额排名。",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 118,
+        "falcon_db_id": "4",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with ranked_invoices as (\n    select\n        *,\n        row_number() over (order by cast(dayslate as int)  desc) as `逾期排名`,\n        dense_rank() over (order by invoiceamount desc) as `金额排名`\n    from\n        finance_factoring_data        \n)\nselect\n    invoicenumber as `invoicenumber`,\n    dayslate as `dayslate`,\n    invoiceamount as `invoiceamount`,\n    `金额排名`\nfrom\n    ranked_invoices\nwhere `逾期排名` <= 5\norder by\n    dayslate desc",
+      "expected_result": [
+        {
+          "invoicenumber": "7619716138",
+          "dayslate": "45",
+          "invoiceamount": "86.39",
+          "金额排名": "228"
+        },
+        {
+          "invoicenumber": "9275623026",
+          "dayslate": "37",
+          "invoiceamount": "69.95",
+          "金额排名": "684"
+        },
+        {
+          "invoicenumber": "5364802553",
+          "dayslate": "34",
+          "invoiceamount": "87.0",
+          "金额排名": "213"
+        },
+        {
+          "invoicenumber": "2527171256",
+          "dayslate": "34",
+          "invoiceamount": "75.16",
+          "金额排名": "495"
+        },
+        {
+          "invoicenumber": "8493182849",
+          "dayslate": "34",
+          "invoiceamount": "18.03",
+          "金额排名": "2031"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": false,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些客户的平均逾期天数高于其所在国家的平均水平？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 149,
+        "falcon_db_id": "4",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH      customer_avg AS (\n          SELECT    customerid,\n                    countrycode,\n                    AVG(CAST(dayslate AS REAL)) AS avg_dayslate\n          FROM      finance_factoring_data\n          GROUP BY  customerid,\n                    countrycode\n          ),\n          country_avg AS (\n          SELECT    countrycode,\n                    AVG(CAST(dayslate AS REAL)) AS avg_country_dayslate\n          FROM      finance_factoring_data\n          GROUP BY  countrycode\n          )\nSELECT    customerid AS `客户id`\nFROM      customer_avg ca\nJOIN      country_avg co ON ca.countrycode = co.countrycode\nWHERE     ca.avg_dayslate > co.avg_country_dayslate",
+      "expected_result": [
+        {
+          "客户id": "9322-YCTQO"
+        },
+        {
+          "客户id": "5148-SYKLB"
+        },
+        {
+          "客户id": "8690-EEBEO"
+        },
+        {
+          "客户id": "4460-ZXNDN"
+        },
+        {
+          "客户id": "3831-FXWYK"
+        },
+        {
+          "客户id": "9117-LYRCE"
+        },
+        {
+          "客户id": "5613-UHVMG"
+        },
+        {
+          "客户id": "7758-WKLVM"
+        },
+        {
+          "客户id": "8156-PCYBM"
+        },
+        {
+          "客户id": "2621-XCLEH"
+        },
+        {
+          "客户id": "8887-NCUZC"
+        },
+        {
+          "客户id": "1080-NDGAE"
+        },
+        {
+          "客户id": "6831-FIODB"
+        },
+        {
+          "客户id": "9014-WENVB"
+        },
+        {
+          "客户id": "1447-YZKCL"
+        },
+        {
+          "客户id": "9323-NDIOV"
+        },
+        {
+          "客户id": "6708-DPYTF"
+        },
+        {
+          "客户id": "4632-QZOKX"
+        },
+        {
+          "客户id": "2125-HJDLA"
+        },
+        {
+          "客户id": "5592-UQXSS"
+        },
+        {
+          "客户id": "5529-TBPGK"
+        },
+        {
+          "客户id": "0688-XNJRO"
+        },
+        {
+          "客户id": "9928-IJYBQ"
+        },
+        {
+          "客户id": "1408-OQZUE"
+        },
+        {
+          "客户id": "3448-OWJOT"
+        },
+        {
+          "客户id": "7841-HROAQ"
+        },
+        {
+          "客户id": "0706-NRGUP"
+        },
+        {
+          "客户id": "0465-DTULQ"
+        },
+        {
+          "客户id": "7228-LEPPM"
+        },
+        {
+          "客户id": "9883-SDWFS"
+        },
+        {
+          "客户id": "5573-KSOIA"
+        },
+        {
+          "客户id": "0709-LZRJV"
+        },
+        {
+          "客户id": "7938-EVASK"
+        },
+        {
+          "客户id": "8102-ABPKQ"
+        },
+        {
+          "客户id": "1604-LIFKX"
+        },
+        {
+          "客户id": "9181-HEKGV"
+        },
+        {
+          "客户id": "7209-MDWKR"
+        },
+        {
+          "客户id": "0783-PEPYR"
+        },
+        {
+          "客户id": "3676-CQAIF"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何按国家分析电子账单用户的逾期率，并筛选出电子账单占比超过52%且平均逾期天数高于3天的国家？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 151,
+        "falcon_db_id": "4",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with country_paperless_stats as (\n    select \n        countrycode,\n        (count(case when paperlessbill = 'Electronic' then 1 end) * 100.0 / count(*)) as electronic_percent,\n        avg(CAST(dayslate AS INTEGER)) as avg_dayslate\n    from \n        finance_factoring_data\n    group by \n        countrycode\n)\nselect\n    countrycode as `countrycode`,\n    electronic_percent as `electronic_ratio`\nfrom \n    country_paperless_stats\nwhere \n    electronic_percent > 52\n    and avg_dayslate > 3",
+      "expected_result": [
+        {
+          "countrycode": "406",
+          "electronic_ratio": "55.61"
+        },
+        {
+          "countrycode": "770",
+          "electronic_ratio": "53.95"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何统计每个客户争议账单的平均结算周期，并筛选出平均结算周期超过45天且总发票金额超过1000美元的客户？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 152,
+        "falcon_db_id": "4",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with disputed_bills as (\n    select\n        customerid,\n        daystosettle,\n        invoiceamount\n    from\n        finance_factoring_data\n    where\n        disputed = 'Yes'\n)\nselect\n    customerid as `客户id`\nfrom\n    disputed_bills\ngroup by\n    customerid\nhaving\n    avg(CAST(daystosettle AS INTEGER)) > 45\n    and sum(CAST(invoiceamount AS REAL)) > 1000",
+      "expected_result": [
+        {
+          "客户id": "4460-ZXNDN"
+        },
+        {
+          "客户id": "8102-ABPKQ"
+        },
+        {
+          "客户id": "9181-HEKGV"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "按国家统计存在争议票据且纸质账单转换周期超过30天的客户数量？纸质账单转换周期指无纸化日期减去发票日期",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 155,
+        "falcon_db_id": "4",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH filtered_disputed AS (\n  SELECT\n    countryCode,\n    customerID,\n    InvoiceDate,\n    PaperlessDate\n  FROM\n    finance_factoring_data\n  WHERE\n    Disputed = 'Yes'\n),\ndate_conversion AS (\n  SELECT\n    countryCode,\n    customerID,\n    -- Parse dates from M/D/YYYY or MM/D/YYYY or MM/DD/YYYY format\n    CASE \n      WHEN InvoiceDate LIKE '%/%/%' THEN\n        date(\n          substr(InvoiceDate, -4) || '-' ||\n          substr('0' || substr(InvoiceDate, 1, instr(InvoiceDate, '/') - 1), -2) || '-' ||\n          substr('0' || substr(substr(InvoiceDate, instr(InvoiceDate, '/') + 1), 1, \n                 instr(substr(InvoiceDate, instr(InvoiceDate, '/') + 1), '/') - 1), -2)\n        )\n      ELSE NULL\n    END AS invoice_date,\n    CASE \n      WHEN PaperlessDate LIKE '%/%/%' THEN\n        date(\n          substr(PaperlessDate, -4) || '-' ||\n          substr('0' || substr(PaperlessDate, 1, instr(PaperlessDate, '/') - 1), -2) || '-' ||\n          substr('0' || substr(substr(PaperlessDate, instr(PaperlessDate, '/') + 1), 1, \n                 instr(substr(PaperlessDate, instr(PaperlessDate, '/') + 1), '/') - 1), -2)\n        )\n      ELSE NULL\n    END AS paperless_date\n  FROM\n    filtered_disputed\n  WHERE\n    InvoiceDate IS NOT NULL\n    AND PaperlessDate IS NOT NULL\n),\ndays_filter AS (\n  SELECT\n    countryCode,\n    customerID,\n    -- Calculate days difference using julianday\n    CAST(julianday(paperless_date) - julianday(invoice_date) AS INTEGER) AS diff_days\n  FROM\n    date_conversion\n  WHERE\n    invoice_date IS NOT NULL\n    AND paperless_date IS NOT NULL\n    AND CAST(julianday(paperless_date) - julianday(invoice_date) AS INTEGER) > 30\n)\nSELECT\n  countryCode AS countrycode,\n  COUNT(DISTINCT customerID) AS customer_count\nFROM\n  days_filter\nGROUP BY\n  countryCode\nORDER BY\n  countryCode",
+      "expected_result": [
+        {
+          "countrycode": "391",
+          "customer_count": "9"
+        },
+        {
+          "countrycode": "406",
+          "customer_count": "15"
+        },
+        {
+          "countrycode": "770",
+          "customer_count": "8"
+        },
+        {
+          "countrycode": "818",
+          "customer_count": "11"
+        },
+        {
+          "countrycode": "897",
+          "customer_count": "11"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "统计逾期超过30天的发票总金额，并按逾期等级（正常逾期:逾期天数0-30天，轻度逾期:逾期天数31-60天，中度逾期:逾期天数61-90天，严重逾期:逾期天数大于90天）分组后筛选总金额超过10美元的组，按国家代码排序",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 160,
+        "falcon_db_id": "4",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with filtered_invoices as (\n    select\n        countrycode,\n        cast(dayslate as int) as dayslate_int,\n        cast(invoiceamount as decimal) as invoice_amount\n    from\n        finance_factoring_data\n    where\n        cast(dayslate as int) > 30\n        and invoiceamount is not null\n),\nlate_level_calculation as (\n    select\n        countrycode,\n        case\n            when dayslate_int between 31 and 60 then '轻度逾期'\n            when dayslate_int between 61 and 90 then '中度逾期'\n            when dayslate_int > 90 then '严重逾期'\n        end as `逾期等级`,\n        sum(invoice_amount) as `总金额`\n    from\n        filtered_invoices\n    group by\n        countrycode,\n        case\n            when dayslate_int between 31 and 60 then '轻度逾期'\n            when dayslate_int between 61 and 90 then '中度逾期'\n            when dayslate_int > 90 then '严重逾期'\n        end\n)\nselect\n    countrycode as `countrycode`,\n    `逾期等级`,\n    `总金额`\nfrom\n    late_level_calculation\nwhere\n    `总金额` > 10\norder by\n    countrycode",
+      "expected_result": [
+        {
+          "countrycode": "406",
+          "逾期等级": "轻度逾期",
+          "总金额": "237.33"
+        },
+        {
+          "countrycode": "770",
+          "逾期等级": "轻度逾期",
+          "总金额": "75.16"
+        },
+        {
+          "countrycode": "818",
+          "逾期等级": "轻度逾期",
+          "总金额": "175.84"
+        },
+        {
+          "countrycode": "897",
+          "逾期等级": "轻度逾期",
+          "总金额": "73.19"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": false,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "统计每个国家客户的逾期天数总和及其对应发票金额的排名？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 181,
+        "falcon_db_id": "4",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH customer_summary AS (\n    SELECT\n        countrycode,\n        customerid,\n        SUM(CAST(dayslate AS INTEGER)) AS total_dayslate,\n        SUM(CAST(invoiceamount AS REAL)) AS total_invoiceamount\n    FROM\n        finance_factoring_data\n    GROUP BY\n        countrycode, customerid\n)\nSELECT\n    countrycode AS `countrycode`,\n    total_dayslate AS `total_dayslate`,\n    RANK() OVER (PARTITION BY countrycode ORDER BY total_invoiceamount DESC) AS `invoice_rank`\nFROM\n    customer_summary\nORDER BY\n    `invoice_rank`",
+      "expected_result": [
+        {
+          "countrycode": "406",
+          "total_dayslate": "123",
+          "invoice_rank": "1"
+        },
+        {
+          "countrycode": "897",
+          "total_dayslate": "0",
+          "invoice_rank": "1"
+        },
+        {
+          "countrycode": "818",
+          "total_dayslate": "58",
+          "invoice_rank": "1"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "103",
+          "invoice_rank": "1"
+        },
+        {
+          "countrycode": "770",
+          "total_dayslate": "344",
+          "invoice_rank": "1"
+        },
+        {
+          "countrycode": "406",
+          "total_dayslate": "2",
+          "invoice_rank": "2"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "233",
+          "invoice_rank": "2"
+        },
+        {
+          "countrycode": "897",
+          "total_dayslate": "229",
+          "invoice_rank": "2"
+        },
+        {
+          "countrycode": "818",
+          "total_dayslate": "8",
+          "invoice_rank": "2"
+        },
+        {
+          "countrycode": "770",
+          "total_dayslate": "163",
+          "invoice_rank": "2"
+        },
+        {
+          "countrycode": "770",
+          "total_dayslate": "19",
+          "invoice_rank": "3"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "2",
+          "invoice_rank": "3"
+        },
+        {
+          "countrycode": "406",
+          "total_dayslate": "5",
+          "invoice_rank": "3"
+        },
+        {
+          "countrycode": "818",
+          "total_dayslate": "9",
+          "invoice_rank": "3"
+        },
+        {
+          "countrycode": "897",
+          "total_dayslate": "10",
+          "invoice_rank": "3"
+        },
+        {
+          "countrycode": "406",
+          "total_dayslate": "76",
+          "invoice_rank": "4"
+        },
+        {
+          "countrycode": "818",
+          "total_dayslate": "59",
+          "invoice_rank": "4"
+        },
+        {
+          "countrycode": "770",
+          "total_dayslate": "20",
+          "invoice_rank": "4"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "66",
+          "invoice_rank": "4"
+        },
+        {
+          "countrycode": "897",
+          "total_dayslate": "491",
+          "invoice_rank": "4"
+        },
+        {
+          "countrycode": "406",
+          "total_dayslate": "78",
+          "invoice_rank": "5"
+        },
+        {
+          "countrycode": "818",
+          "total_dayslate": "284",
+          "invoice_rank": "5"
+        },
+        {
+          "countrycode": "770",
+          "total_dayslate": "0",
+          "invoice_rank": "5"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "0",
+          "invoice_rank": "5"
+        },
+        {
+          "countrycode": "897",
+          "total_dayslate": "27",
+          "invoice_rank": "5"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "49",
+          "invoice_rank": "6"
+        },
+        {
+          "countrycode": "818",
+          "total_dayslate": "394",
+          "invoice_rank": "6"
+        },
+        {
+          "countrycode": "406",
+          "total_dayslate": "99",
+          "invoice_rank": "6"
+        },
+        {
+          "countrycode": "897",
+          "total_dayslate": "194",
+          "invoice_rank": "6"
+        },
+        {
+          "countrycode": "770",
+          "total_dayslate": "12",
+          "invoice_rank": "6"
+        },
+        {
+          "countrycode": "897",
+          "total_dayslate": "237",
+          "invoice_rank": "7"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "0",
+          "invoice_rank": "7"
+        },
+        {
+          "countrycode": "406",
+          "total_dayslate": "7",
+          "invoice_rank": "7"
+        },
+        {
+          "countrycode": "770",
+          "total_dayslate": "7",
+          "invoice_rank": "7"
+        },
+        {
+          "countrycode": "818",
+          "total_dayslate": "60",
+          "invoice_rank": "7"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "0",
+          "invoice_rank": "8"
+        },
+        {
+          "countrycode": "406",
+          "total_dayslate": "216",
+          "invoice_rank": "8"
+        },
+        {
+          "countrycode": "897",
+          "total_dayslate": "0",
+          "invoice_rank": "8"
+        },
+        {
+          "countrycode": "770",
+          "total_dayslate": "131",
+          "invoice_rank": "8"
+        },
+        {
+          "countrycode": "818",
+          "total_dayslate": "43",
+          "invoice_rank": "8"
+        },
+        {
+          "countrycode": "897",
+          "total_dayslate": "3",
+          "invoice_rank": "9"
+        },
+        {
+          "countrycode": "818",
+          "total_dayslate": "127",
+          "invoice_rank": "9"
+        },
+        {
+          "countrycode": "406",
+          "total_dayslate": "189",
+          "invoice_rank": "9"
+        },
+        {
+          "countrycode": "770",
+          "total_dayslate": "273",
+          "invoice_rank": "9"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "5",
+          "invoice_rank": "9"
+        },
+        {
+          "countrycode": "406",
+          "total_dayslate": "35",
+          "invoice_rank": "10"
+        },
+        {
+          "countrycode": "897",
+          "total_dayslate": "0",
+          "invoice_rank": "10"
+        },
+        {
+          "countrycode": "818",
+          "total_dayslate": "84",
+          "invoice_rank": "10"
+        },
+        {
+          "countrycode": "770",
+          "total_dayslate": "138",
+          "invoice_rank": "10"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "24",
+          "invoice_rank": "10"
+        },
+        {
+          "countrycode": "406",
+          "total_dayslate": "116",
+          "invoice_rank": "11"
+        },
+        {
+          "countrycode": "818",
+          "total_dayslate": "278",
+          "invoice_rank": "11"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "6",
+          "invoice_rank": "11"
+        },
+        {
+          "countrycode": "897",
+          "total_dayslate": "45",
+          "invoice_rank": "11"
+        },
+        {
+          "countrycode": "770",
+          "total_dayslate": "11",
+          "invoice_rank": "11"
+        },
+        {
+          "countrycode": "406",
+          "total_dayslate": "15",
+          "invoice_rank": "12"
+        },
+        {
+          "countrycode": "818",
+          "total_dayslate": "282",
+          "invoice_rank": "12"
+        },
+        {
+          "countrycode": "897",
+          "total_dayslate": "26",
+          "invoice_rank": "12"
+        },
+        {
+          "countrycode": "770",
+          "total_dayslate": "262",
+          "invoice_rank": "12"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "17",
+          "invoice_rank": "12"
+        },
+        {
+          "countrycode": "770",
+          "total_dayslate": "47",
+          "invoice_rank": "13"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "3",
+          "invoice_rank": "13"
+        },
+        {
+          "countrycode": "818",
+          "total_dayslate": "178",
+          "invoice_rank": "13"
+        },
+        {
+          "countrycode": "406",
+          "total_dayslate": "99",
+          "invoice_rank": "13"
+        },
+        {
+          "countrycode": "897",
+          "total_dayslate": "153",
+          "invoice_rank": "13"
+        },
+        {
+          "countrycode": "770",
+          "total_dayslate": "93",
+          "invoice_rank": "14"
+        },
+        {
+          "countrycode": "818",
+          "total_dayslate": "0",
+          "invoice_rank": "14"
+        },
+        {
+          "countrycode": "897",
+          "total_dayslate": "1",
+          "invoice_rank": "14"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "0",
+          "invoice_rank": "14"
+        },
+        {
+          "countrycode": "406",
+          "total_dayslate": "0",
+          "invoice_rank": "14"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "91",
+          "invoice_rank": "15"
+        },
+        {
+          "countrycode": "406",
+          "total_dayslate": "60",
+          "invoice_rank": "15"
+        },
+        {
+          "countrycode": "770",
+          "total_dayslate": "1",
+          "invoice_rank": "15"
+        },
+        {
+          "countrycode": "897",
+          "total_dayslate": "0",
+          "invoice_rank": "15"
+        },
+        {
+          "countrycode": "818",
+          "total_dayslate": "0",
+          "invoice_rank": "15"
+        },
+        {
+          "countrycode": "897",
+          "total_dayslate": "13",
+          "invoice_rank": "16"
+        },
+        {
+          "countrycode": "770",
+          "total_dayslate": "5",
+          "invoice_rank": "16"
+        },
+        {
+          "countrycode": "406",
+          "total_dayslate": "157",
+          "invoice_rank": "16"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "50",
+          "invoice_rank": "16"
+        },
+        {
+          "countrycode": "818",
+          "total_dayslate": "0",
+          "invoice_rank": "16"
+        },
+        {
+          "countrycode": "770",
+          "total_dayslate": "142",
+          "invoice_rank": "17"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "35",
+          "invoice_rank": "17"
+        },
+        {
+          "countrycode": "406",
+          "total_dayslate": "214",
+          "invoice_rank": "17"
+        },
+        {
+          "countrycode": "406",
+          "total_dayslate": "28",
+          "invoice_rank": "18"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "94",
+          "invoice_rank": "18"
+        },
+        {
+          "countrycode": "770",
+          "total_dayslate": "3",
+          "invoice_rank": "18"
+        },
+        {
+          "countrycode": "770",
+          "total_dayslate": "103",
+          "invoice_rank": "19"
+        },
+        {
+          "countrycode": "406",
+          "total_dayslate": "0",
+          "invoice_rank": "19"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "56",
+          "invoice_rank": "19"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "30",
+          "invoice_rank": "20"
+        },
+        {
+          "countrycode": "770",
+          "total_dayslate": "69",
+          "invoice_rank": "20"
+        },
+        {
+          "countrycode": "406",
+          "total_dayslate": "248",
+          "invoice_rank": "20"
+        },
+        {
+          "countrycode": "406",
+          "total_dayslate": "0",
+          "invoice_rank": "21"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "0",
+          "invoice_rank": "21"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "102",
+          "invoice_rank": "22"
+        },
+        {
+          "countrycode": "406",
+          "total_dayslate": "294",
+          "invoice_rank": "22"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "0",
+          "invoice_rank": "23"
+        },
+        {
+          "countrycode": "406",
+          "total_dayslate": "150",
+          "invoice_rank": "23"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "163",
+          "invoice_rank": "24"
+        },
+        {
+          "countrycode": "391",
+          "total_dayslate": "13",
+          "invoice_rank": "25"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何分析无纸化账单客户的最大结算天数及其与整体平均值的差异？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 195,
+        "falcon_db_id": "4",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH electronic_customers AS\n(\n    -- 筛选无纸化账单客户并转换结算天数为数值类型\n    SELECT  CAST(daystosettle AS INT) AS days_to_settle\n    FROM    finance_factoring_data\n    WHERE   paperlessbill = 'Electronic'\n),\nmax_settlement AS\n(\n    -- 计算无纸化客户最大结算天数\n    SELECT  MAX(days_to_settle) AS max_days\n    FROM    electronic_customers\n),\noverall_stats AS\n(\n    -- 计算整体客户结算天数平均值\n    SELECT  AVG(CAST(daystosettle AS INT)) AS avg_days\n    FROM    finance_factoring_data\n)\n-- 使用标量子查询代替 CROSS JOIN\nSELECT\n    (SELECT max_days FROM max_settlement) - (SELECT avg_days FROM overall_stats) AS `差异值`",
+      "expected_result": [
+        {
+          "差异值": "48.56"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "存在争议的订单中客户结算时间超过30天的订单金额总和最高的客户是谁？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 212,
+        "falcon_db_id": "4",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH      filtered_data AS (\n          -- 筛选存在争议且结算时间超过30天的记录    \n          SELECT    customerid,\n                    invoiceamount\n          FROM      finance_factoring_data\n          WHERE     disputed = 'Yes'\n          AND       CAST(daystosettle AS INT) > 30\n          ),\n          sum_amount AS ( -- 按客户计算总金额   \n          SELECT    customerid,\n                    SUM(CAST(invoiceamount AS REAL)) AS total_amount\n          FROM      filtered_data\n          GROUP BY  customerid\n          ),\n          ranked_result AS (\n          -- 按总金额降序排名    \n          SELECT    customerid,\n                    total_amount,\n                    ROW_NUMBER() OVER (\n                    ORDER BY  total_amount DESC\n                    ) AS rn\n          FROM      sum_amount\n          )\n          -- 获取金额总和最大的客户\nSELECT    customerid AS `客户ID`\nFROM      ranked_result where rn = 1",
+      "expected_result": [
+        {
+          "客户id": "1080-NDGAE"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何列出每个国家客户的累计逾期金额并按国家排序？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 248,
+        "falcon_db_id": "4",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH      customer_country_amount AS (\n          SELECT    countrycode,\n                    customerid,\n                    SUM(CAST(invoiceamount AS DECIMAL(10, 2))) AS total_amount\n          FROM      finance_factoring_data\n         where dayslate > 0\n          GROUP BY  countrycode,\n                    customerid\n          )\nSELECT    countrycode AS `countrycode`,\n          SUM(total_amount) AS `累计逾期金额`\nFROM      customer_country_amount\nGROUP BY  countrycode\nORDER BY  countrycode",
+      "expected_result": [
+        {
+          "countrycode": "391",
+          "累计逾期金额": "10203.66"
+        },
+        {
+          "countrycode": "406",
+          "累计逾期金额": "16529.24"
+        },
+        {
+          "countrycode": "770",
+          "累计逾期金额": "11144"
+        },
+        {
+          "countrycode": "818",
+          "累计逾期金额": "10220.38"
+        },
+        {
+          "countrycode": "897",
+          "累计逾期金额": "5863.5"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": false,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "列出每个国家内的平均逾期天数排名前十的客户是哪些？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 253,
+        "falcon_db_id": "4",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with customer_avg_dayslate as (\n    -- 计算每个客户在每个国家的平均逾期天数\n    select\n        countrycode,\n        customerid,\n        avg(cast(dayslate as int)) as `平均逾期天数`\n    from\n        finance_factoring_data\n    group by\n        countrycode,\n        customerid\n),\nranked_customers as (\n    -- 为每个国家的客户按平均逾期天数降序排名\n    select\n        countrycode,\n        customerid,\n        `平均逾期天数`,\n        row_number() over (\n            partition by countrycode\n            order by `平均逾期天数` desc\n        ) as `排名`\n    from\n        customer_avg_dayslate\n)\n-- 获取每个国家排名前十的客户\nselect\n    countrycode as `countrycode`,\n    customerid as `customerid`,\n    `平均逾期天数`\nfrom\n    ranked_customers\nwhere\n    `排名` <= 10",
+      "expected_result": [
+        {
+          "countrycode": "391",
+          "customerid": "6708-DPYTF",
+          "平均逾期天数": "7.766666666666667"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "2125-HJDLA",
+          "平均逾期天数": "7.761904761904762"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "5529-TBPGK",
+          "平均逾期天数": "4.086956521739131"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "0709-LZRJV",
+          "平均逾期天数": "4.08"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "7209-MDWKR",
+          "平均逾期天数": "3.7916666666666665"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "1080-NDGAE",
+          "平均逾期天数": "3.3225806451612905"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "9014-WENVB",
+          "平均逾期天数": "2.5454545454545454"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "7841-HROAQ",
+          "平均逾期天数": "2.272727272727273"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "8156-PCYBM",
+          "平均逾期天数": "2.129032258064516"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "9174-IYKOC",
+          "平均逾期天数": "1.6896551724137931"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "2621-XCLEH",
+          "平均逾期天数": "19.6"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "9117-LYRCE",
+          "平均逾期天数": "10.782608695652174"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "0783-PEPYR",
+          "平均逾期天数": "10.19047619047619"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "4632-QZOKX",
+          "平均逾期天数": "8.823529411764707"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "5573-KSOIA",
+          "平均逾期天数": "7.875"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "3448-OWJOT",
+          "平均逾期天数": "7.714285714285714"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "7938-EVASK",
+          "平均逾期天数": "7.476190476190476"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "9322-YCTQO",
+          "平均逾期天数": "6.105263157894737"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "1447-YZKCL",
+          "平均逾期天数": "4.304347826086956"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "4640-FGEJI",
+          "平均逾期天数": "3.5142857142857142"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "4460-ZXNDN",
+          "平均逾期天数": "12.285714285714286"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "7758-WKLVM",
+          "平均逾期天数": "11.869565217391305"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "7228-LEPPM",
+          "平均逾期天数": "10.916666666666666"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "3831-FXWYK",
+          "平均逾期天数": "6.269230769230769"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "6831-FIODB",
+          "平均逾期天数": "5.461538461538462"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "0465-DTULQ",
+          "平均逾期天数": "5.3076923076923075"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "9323-NDIOV",
+          "平均逾期天数": "4.851851851851852"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "9928-IJYBQ",
+          "平均逾期天数": "4.2272727272727275"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "5592-UQXSS",
+          "平均逾期天数": "4.12"
+        },
+        {
+          "countrycode": "770",
+          "customerid": "0706-NRGUP",
+          "平均逾期天数": "3.8333333333333335"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "8102-ABPKQ",
+          "平均逾期天数": "14.592592592592593"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "1604-LIFKX",
+          "平均逾期天数": "13.9"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "5613-UHVMG",
+          "平均逾期天数": "12.818181818181818"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "9181-HEKGV",
+          "平均逾期天数": "12.347826086956522"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "5148-SYKLB",
+          "平均逾期天数": "6.684210526315789"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "8887-NCUZC",
+          "平均逾期天数": "5.085714285714285"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "5875-VZQCZ",
+          "平均逾期天数": "4.0"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "8364-UWVLM",
+          "平均逾期天数": "2.857142857142857"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "6627-ELFBK",
+          "平均逾期天数": "2.185185185185185"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "5924-UOPGH",
+          "平均逾期天数": "2.0"
+        },
+        {
+          "countrycode": "897",
+          "customerid": "0688-XNJRO",
+          "平均逾期天数": "14.441176470588236"
+        },
+        {
+          "countrycode": "897",
+          "customerid": "3676-CQAIF",
+          "平均逾期天数": "9.0"
+        },
+        {
+          "countrycode": "897",
+          "customerid": "1408-OQZUE",
+          "平均逾期天数": "8.434782608695652"
+        },
+        {
+          "countrycode": "897",
+          "customerid": "9883-SDWFS",
+          "平均逾期天数": "7.645161290322581"
+        },
+        {
+          "countrycode": "897",
+          "customerid": "8690-EEBEO",
+          "平均逾期天数": "7.387096774193548"
+        },
+        {
+          "countrycode": "897",
+          "customerid": "3271-YDPUJ",
+          "平均逾期天数": "2.3684210526315788"
+        },
+        {
+          "countrycode": "897",
+          "customerid": "1168-BEASA",
+          "平均逾期天数": "1.173913043478261"
+        },
+        {
+          "countrycode": "897",
+          "customerid": "7654-DOLHO",
+          "平均逾期天数": "1.0833333333333333"
+        },
+        {
+          "countrycode": "897",
+          "customerid": "6391-GBFQJ",
+          "平均逾期天数": "0.6842105263157895"
+        },
+        {
+          "countrycode": "897",
+          "customerid": "9250-VHLWY",
+          "平均逾期天数": "0.38461538461538464"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "筛选存在争议的发票，并按金额取前十个？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 306,
+        "falcon_db_id": "4",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with filtered_data as (\n    select\n        *,\n        CAST(invoiceamount AS REAL) as invoice_amount\n    from\n        finance_factoring_data\n    where\n        disputed = 'Yes'\n)\nselect\n    countrycode as `countrycode`,\n    customerid as `customerid`,\n    dayslate as `dayslate`,\n    daystosettle as `daystosettle`,\n    disputed as `disputed`,\n    duedate as `duedate`,\n    invoiceamount as `invoiceamount`,\n    invoicedate as `invoicedate`,\n    invoicenumber as `invoicenumber`,\n    paperlessbill as `paperlessbill`,\n    paperlessdate as `paperlessdate`,\n    settleddate as `settleddate`\nfrom\n    filtered_data\norder by\n    invoice_amount desc\nlimit 10",
+      "expected_result": [
+        {
+          "countrycode": "391",
+          "customerid": "1080-NDGAE",
+          "dayslate": "15",
+          "daystosettle": "45",
+          "disputed": "Yes",
+          "duedate": "8/8/2012",
+          "invoiceamount": "128.28",
+          "invoicedate": "7/9/2012",
+          "invoicenumber": "9632048192",
+          "paperlessbill": "Paper",
+          "paperlessdate": "9/28/2012",
+          "settleddate": "8/23/2012"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "5164-VMYWJ",
+          "dayslate": "10",
+          "daystosettle": "40",
+          "disputed": "Yes",
+          "duedate": "4/26/2013",
+          "invoiceamount": "126.31",
+          "invoicedate": "3/27/2013",
+          "invoicenumber": "9858844250",
+          "paperlessbill": "Paper",
+          "paperlessdate": "11/27/2013",
+          "settleddate": "5/6/2013"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "9725-EZTEJ",
+          "dayslate": "0",
+          "daystosettle": "28",
+          "disputed": "Yes",
+          "duedate": "11/12/2012",
+          "invoiceamount": "124.38",
+          "invoicedate": "10/13/2012",
+          "invoicenumber": "685917930",
+          "paperlessbill": "Electronic",
+          "paperlessdate": "3/17/2012",
+          "settleddate": "11/10/2012"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "9725-EZTEJ",
+          "dayslate": "0",
+          "daystosettle": "21",
+          "disputed": "Yes",
+          "duedate": "6/1/2012",
+          "invoiceamount": "116.78",
+          "invoicedate": "5/2/2012",
+          "invoicenumber": "555108669",
+          "paperlessbill": "Electronic",
+          "paperlessdate": "3/17/2012",
+          "settleddate": "5/23/2012"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "1447-YZKCL",
+          "dayslate": "10",
+          "daystosettle": "40",
+          "disputed": "Yes",
+          "duedate": "8/18/2013",
+          "invoiceamount": "116.66",
+          "invoicedate": "7/19/2013",
+          "invoicenumber": "8401420623",
+          "paperlessbill": "Electronic",
+          "paperlessdate": "8/10/2012",
+          "settleddate": "8/28/2013"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "5924-UOPGH",
+          "dayslate": "11",
+          "daystosettle": "41",
+          "disputed": "Yes",
+          "duedate": "3/8/2012",
+          "invoiceamount": "113.76",
+          "invoicedate": "2/7/2012",
+          "invoicenumber": "273425635",
+          "paperlessbill": "Paper",
+          "paperlessdate": "6/6/2013",
+          "settleddate": "3/19/2012"
+        },
+        {
+          "countrycode": "818",
+          "customerid": "5924-UOPGH",
+          "dayslate": "0",
+          "daystosettle": "29",
+          "disputed": "Yes",
+          "duedate": "12/23/2013",
+          "invoiceamount": "109.96",
+          "invoicedate": "11/23/2013",
+          "invoicenumber": "4671698071",
+          "paperlessbill": "Electronic",
+          "paperlessdate": "6/6/2013",
+          "settleddate": "12/22/2013"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "9725-EZTEJ",
+          "dayslate": "0",
+          "daystosettle": "24",
+          "disputed": "Yes",
+          "duedate": "6/24/2013",
+          "invoiceamount": "109.81",
+          "invoicedate": "5/25/2013",
+          "invoicenumber": "5493577724",
+          "paperlessbill": "Electronic",
+          "paperlessdate": "3/17/2012",
+          "settleddate": "6/18/2013"
+        },
+        {
+          "countrycode": "406",
+          "customerid": "9758-AIEIK",
+          "dayslate": "4",
+          "daystosettle": "34",
+          "disputed": "Yes",
+          "duedate": "8/12/2013",
+          "invoiceamount": "109.79",
+          "invoicedate": "7/13/2013",
+          "invoicenumber": "8161191244",
+          "paperlessbill": "Electronic",
+          "paperlessdate": "4/23/2012",
+          "settleddate": "8/16/2013"
+        },
+        {
+          "countrycode": "391",
+          "customerid": "1080-NDGAE",
+          "dayslate": "0",
+          "daystosettle": "29",
+          "disputed": "Yes",
+          "duedate": "3/22/2013",
+          "invoiceamount": "107.94",
+          "invoicedate": "2/20/2013",
+          "invoicenumber": "1556974311",
+          "paperlessbill": "Electronic",
+          "paperlessdate": "9/28/2012",
+          "settleddate": "3/21/2013"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    }
+  ]
+}

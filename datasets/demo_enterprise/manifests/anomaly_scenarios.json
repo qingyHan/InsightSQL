@@ -1,0 +1,34 @@
+{
+  "version": "1.0",
+  "description": "复杂演示数据库中的预置经营异常，用于验证主动洞察、追问、归因和结构性变化识别。",
+  "scenarios": [
+    {
+      "scenario_id": "cost_spike_apparel_north",
+      "title": "北区服装品类采购成本突然上升",
+      "affected_domain": ["sales", "inventory", "profit"],
+      "time_window": "2025-11 to 2025-12",
+      "expected_signals": ["增收不增利", "毛利率下降", "品类贡献异常"]
+    },
+    {
+      "scenario_id": "campaign_high_sales_low_margin",
+      "title": "双十一大促带来高营收但毛利率明显下滑",
+      "affected_domain": ["sales", "marketing"],
+      "time_window": "2025-11",
+      "expected_signals": ["高营收低利润", "活动 ROI 偏低", "折扣侵蚀毛利"]
+    },
+    {
+      "scenario_id": "refund_spike_marketplace_channel",
+      "title": "平台渠道退款率明显上升",
+      "affected_domain": ["sales", "service"],
+      "time_window": "2026-01",
+      "expected_signals": ["退款率上升", "投诉率上升", "渠道质量问题"]
+    },
+    {
+      "scenario_id": "inventory_backlog_beauty_west",
+      "title": "西区美妆类库存积压且销量下降",
+      "affected_domain": ["inventory", "sales"],
+      "time_window": "2026-02",
+      "expected_signals": ["库存周转恶化", "滞销风险", "销量下滑"]
+    }
+  ]
+}

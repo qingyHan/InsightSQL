@@ -1,0 +1,21 @@
+task: nl_to_ir_chat
+base_model: HuggingFaceTB/SmolLM2-135M-Instruct
+adapter_type: qlora
+dataset:
+  train_file: modeling/splits/nl_ir_bundle_combined_smoke_dlcv/chat/train.jsonl
+  valid_file: modeling/splits/nl_ir_bundle_combined_smoke_dlcv/chat/valid.jsonl
+  test_file: modeling/splits/nl_ir_bundle_combined_smoke_dlcv/chat/test.jsonl
+  format: chat
+  messages_field: messages
+training:
+  epochs: 3
+  micro_batch_size: 1
+  gradient_accumulation_steps: 16
+  learning_rate: 2.0e-4
+  max_seq_length: 4096
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+evaluation:
+  offline_eval_report: modeling/reports/nl-ir-eval-latest.json
+  compare_report: modeling/reports/nl-ir-compare-latest.json

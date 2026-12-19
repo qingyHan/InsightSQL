@@ -1,0 +1,673 @@
+{
+  "name": "falcon-dev-17",
+  "description": "Falcon benchmark dev split, database 17 (14 questions)",
+  "environment": {
+    "datasource": {
+      "name": "falcon-17",
+      "db_type": "sqlite",
+      "database_name": "datasets/falcon/dev_data/dev_databases/17/17.sqlite"
+    },
+    "semantic_config": {
+      "metrics": [
+        {
+          "name": "price",
+          "expression": "SUM(price)",
+          "source_table": "ecommerce_order_items",
+          "display_name": "price",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "shipping charges",
+          "expression": "SUM(shipping_charges)",
+          "source_table": "ecommerce_order_items",
+          "display_name": "shipping charges",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "payment sequential",
+          "expression": "SUM(payment_sequential)",
+          "source_table": "ecommerce_payments",
+          "display_name": "payment sequential",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "payment installments",
+          "expression": "SUM(payment_installments)",
+          "source_table": "ecommerce_payments",
+          "display_name": "payment installments",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "payment value",
+          "expression": "SUM(payment_value)",
+          "source_table": "ecommerce_payments",
+          "display_name": "payment value",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "product weight g",
+          "expression": "SUM(product_weight_g)",
+          "source_table": "ecommerce_products",
+          "display_name": "product weight g",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "product length cm",
+          "expression": "SUM(product_length_cm)",
+          "source_table": "ecommerce_products",
+          "display_name": "product length cm",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "product height cm",
+          "expression": "SUM(product_height_cm)",
+          "source_table": "ecommerce_products",
+          "display_name": "product height cm",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "product width cm",
+          "expression": "SUM(product_width_cm)",
+          "source_table": "ecommerce_products",
+          "display_name": "product width cm",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "customer zip code prefix",
+          "expression": "SUM(customer_zip_code_prefix)",
+          "source_table": "ecommerce_customers",
+          "display_name": "customer zip code prefix",
+          "synonyms": [],
+          "default_time_column": null
+        }
+      ],
+      "dimensions": [
+        {
+          "name": "payment type",
+          "source_table": "ecommerce_payments",
+          "column": "payment_type",
+          "display_name": "payment type",
+          "synonyms": []
+        },
+        {
+          "name": "product category name",
+          "source_table": "ecommerce_products",
+          "column": "product_category_name",
+          "display_name": "product category name",
+          "synonyms": []
+        },
+        {
+          "name": "order approved at",
+          "source_table": "ecommerce_orders",
+          "column": "order_approved_at",
+          "display_name": "order approved at",
+          "synonyms": []
+        },
+        {
+          "name": "customer city",
+          "source_table": "ecommerce_customers",
+          "column": "customer_city",
+          "display_name": "customer city",
+          "synonyms": []
+        },
+        {
+          "name": "customer state",
+          "source_table": "ecommerce_customers",
+          "column": "customer_state",
+          "display_name": "customer state",
+          "synonyms": []
+        }
+      ],
+      "business_terms": [],
+      "time_rules": [],
+      "sensitive_fields": [],
+      "drilldown_rules": [],
+      "role_policies": [],
+      "default_entity_table": "ecommerce_order_items"
+    }
+  },
+  "cases": [
+    {
+      "question": "查询每个客户所在城市中订单总金额超过该城市平均订单金额的客户及其订单金额",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 13,
+        "falcon_db_id": "17",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH order_payments AS (\n    SELECT \n        order_id,\n        SUM(CAST(payment_value AS DECIMAL)) AS total_payment\n    FROM \n        ecommerce_payments\n    GROUP BY \n        order_id\n),\ncustomer_orders AS (\n    SELECT \n        o.customer_id,\n        c.customer_city,\n        op.total_payment\n    FROM \n        order_payments op\n    JOIN \n        ecommerce_orders o \n        ON op.order_id = o.order_id\n    JOIN \n        ecommerce_customers c \n        ON o.customer_id = c.customer_id\n),\ncity_customer_totals AS (\n    SELECT \n        customer_city,\n        customer_id,\n        SUM(total_payment) AS total_order_amount\n    FROM \n        customer_orders\n    GROUP BY \n        customer_city,\n        customer_id\n),\ncity_averages AS (\n    SELECT \n        customer_city,\n        AVG(total_order_amount) AS avg_city_amount\n    FROM \n        city_customer_totals\n    GROUP BY \n        customer_city\n)\nSELECT \n    cct.customer_id AS `customer_id`,\n    cct.customer_city AS `customer_city`,\n    cct.total_order_amount AS `total_order_amount`\nFROM \n    city_customer_totals cct\nJOIN \n    city_averages ca \n    ON cct.customer_city = ca.customer_city\nWHERE \n    cct.total_order_amount > ca.avg_city_amount",
+      "expected_result": [
+        {
+          "customer_id": "J534NgM03SXi",
+          "customer_city": "guarulhos",
+          "total_order_amount": "159.82"
+        },
+        {
+          "customer_id": "WDjs7f3Yv8Va",
+          "customer_city": "sao paulo",
+          "total_order_amount": "307.86"
+        },
+        {
+          "customer_id": "o3yCAPMIPtLj",
+          "customer_city": "sao paulo",
+          "total_order_amount": "204.4"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "同一订单中运费占比超过15%的商品有哪些，且对应的产品类别是什么？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 31,
+        "falcon_db_id": "17",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with order_total_shipping as (\n    select\n        order_id,\n        sum(CAST(price AS REAL)) as total_price\n    from\n        ecommerce_order_items\n    group by\n        order_id\n),\nitem_shipping_ratio as (\n    select\n        oi.order_id,\n        oi.product_id,\n        (CAST(oi.shipping_charges AS REAL) / ots.total_price) as shipping_ratio\n    from\n        ecommerce_order_items oi\n        inner join order_total_shipping ots \n            on oi.order_id = ots.order_id\n    where\n        ots.total_price > 0\n)\nselect\n    sr.order_id as `order_id`,\n    sr.product_id as `product_id`,\n    p.product_category_name as `product_category_name`\nfrom\n    item_shipping_ratio sr\n    inner join ecommerce_products p\n        on sr.product_id = p.product_id\nwhere\n    sr.shipping_ratio > 0.15",
+      "expected_result": [
+        {
+          "order_id": "u6rPMRAYIGig",
+          "product_id": "1slxdgbgWFax",
+          "product_category_name": "toys"
+        },
+        {
+          "order_id": "ohY8f4FEbX19",
+          "product_id": "77PgsiElQLeB",
+          "product_category_name": "electronics"
+        },
+        {
+          "order_id": "I28liQek73i2",
+          "product_id": "QVlD26X1y7NI",
+          "product_category_name": "furniture_decor"
+        },
+        {
+          "order_id": "bBG1T89mlY8W",
+          "product_id": "yWlFGkKYfrpa",
+          "product_category_name": "toys"
+        },
+        {
+          "order_id": "kUkQCFPtDvrC",
+          "product_id": "CApN1zdCu8Ad",
+          "product_category_name": "toys"
+        },
+        {
+          "order_id": "eV98svHRmPNG",
+          "product_id": "HOJj2KbHY8er",
+          "product_category_name": "toys"
+        },
+        {
+          "order_id": "OoHJ0WBqlxln",
+          "product_id": "EG4wDSpFyTth",
+          "product_category_name": "health_beauty"
+        },
+        {
+          "order_id": "j4hiZpWSGa1T",
+          "product_id": "XnVJHXWoT9t9",
+          "product_category_name": "toys"
+        },
+        {
+          "order_id": "6J3ZtW3UMsR9",
+          "product_id": "cDHQRx6Mr5x7",
+          "product_category_name": "toys"
+        },
+        {
+          "order_id": "bZFqy2PEMhhc",
+          "product_id": "claM69kKTNfa",
+          "product_category_name": "toys"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "体积超过10000立方厘米的商品在哪些订单中被购买，且对应的支付方式是什么？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 36,
+        "falcon_db_id": "17",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH large_products AS (\n    SELECT \n        product_id \n    FROM \n        ecommerce_products \n    WHERE \n        CAST(product_height_cm AS DECIMAL) * CAST(product_length_cm AS DECIMAL) * CAST(product_width_cm AS DECIMAL) > 10000\n),\nrelevant_order_items AS (\n    SELECT \n        order_id \n    FROM \n        ecommerce_order_items \n    WHERE \n        product_id IN (SELECT product_id FROM large_products)\n)\nSELECT \n    p.order_id AS `order_id`,\n    p.payment_type AS `payment_type`\nFROM \n    ecommerce_payments p\nINNER JOIN \n    relevant_order_items r \nON \n    p.order_id = r.order_id",
+      "expected_result": [
+        {
+          "order_id": "bBG1T89mlY8W",
+          "payment_type": "credit_card"
+        },
+        {
+          "order_id": "CYxJJSQS8Lbo",
+          "payment_type": "wallet"
+        },
+        {
+          "order_id": "kUkQCFPtDvrC",
+          "payment_type": "credit_card"
+        },
+        {
+          "order_id": "eV98svHRmPNG",
+          "payment_type": "credit_card"
+        },
+        {
+          "order_id": "b2tsoISX5lnP",
+          "payment_type": "credit_card"
+        },
+        {
+          "order_id": "j4hiZpWSGa1T",
+          "payment_type": "credit_card"
+        },
+        {
+          "order_id": "CKtqZeTFa6Ov",
+          "payment_type": "credit_card"
+        },
+        {
+          "order_id": "bZFqy2PEMhhc",
+          "payment_type": "credit_card"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些产品类别的总销售额超过5000，它们的总利润是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 144,
+        "falcon_db_id": "17",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with order_items_cte as (\n    select\n        product_id,\n        cast(price as DECIMAL(10,2)) as price,\n        cast(shipping_charges as DECIMAL(10,2)) as shipping_charges\n    from\n        ecommerce_order_items\n),\nproducts_cte as (\n    select\n        product_id,\n        product_category_name\n    from\n        ecommerce_products\n),\njoined_data as (\n    select\n        p.product_category_name,\n        oi.price,\n        oi.shipping_charges\n    from\n        order_items_cte oi\n        join products_cte p on oi.product_id = p.product_id\n),\ncategory_totals as (\n    select\n        product_category_name,\n        sum(price) as total_sales,\n        sum(price - shipping_charges) as total_profit\n    from\n        joined_data\n    group by\n        product_category_name\n)\nselect\n    product_category_name as `产品类别`,\n    total_sales as `总销售额`,\n    total_profit as `总利润`\nfrom\n    category_totals\nwhere\n    total_sales > 5000",
+      "expected_result": [
+        {
+          "产品类别": "toys",
+          "总销售额": "6722.83",
+          "总利润": "6085.76"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "玩具类商品在不同城市的月度销售额排名中，2018年销售额超过2017年所有城市平均销售额10%的城市有哪些？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 146,
+        "falcon_db_id": "17",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH filtered_products AS (\n    SELECT product_id\n    FROM ecommerce_products\n    WHERE product_category_name = 'toys'\n),\nsales_data AS (\n    SELECT \n        c.customer_city,\n        oo.order_purchase_timestamp,\n        CAST(oi.price AS REAL) AS price\n    FROM ecommerce_order_items oi\n    JOIN ecommerce_orders oo ON oi.order_id = oo.order_id\n    JOIN ecommerce_customers c ON oo.customer_id = c.customer_id\n    JOIN filtered_products fp ON oi.product_id = fp.product_id\n),\nannual_sales AS (\n    SELECT \n        customer_city,\n        CAST(strftime('%Y', order_purchase_timestamp) AS INTEGER) AS year,\n        SUM(price) AS total_sales\n    FROM sales_data\n    GROUP BY customer_city, year\n),\navg_2017_sales AS (\n    SELECT\n        AVG(CAST(total_sales AS REAL)) AS avg_sales\n    FROM \n        annual_sales\n    WHERE\n        year = 2017  \n)\nSELECT DISTINCT customer_city\nFROM annual_sales\nWHERE annual_sales.total_sales > (SELECT avg_sales FROM avg_2017_sales) * 1.10\nAND annual_sales.year = 2018;",
+      "expected_result": [
+        {
+          "customer_city": "criciuma"
+        },
+        {
+          "customer_city": "sao paulo"
+        },
+        {
+          "customer_city": "anapolis"
+        },
+        {
+          "customer_city": "barueri"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "统计每个产品类别中体积最大的前3个产品的平均运费",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 163,
+        "falcon_db_id": "17",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH product_volume AS (\n    SELECT \n        product_id,\n        product_category_name,\n        CAST(product_length_cm AS REAL) * CAST(product_width_cm AS REAL) * CAST(product_height_cm AS REAL) AS volume\n    FROM \n        ecommerce_products\n),\nranked_products AS (\n    SELECT \n        product_id,\n        product_category_name,\n        ROW_NUMBER() OVER (PARTITION BY product_category_name ORDER BY volume DESC) AS rn\n    FROM \n        product_volume\n),\ntop_products AS (\n    SELECT \n        product_id,\n        product_category_name\n    FROM \n        ranked_products\n    WHERE \n        rn <= 3\n)\nSELECT \n    tp.product_category_name AS `product_category_name`,\n    AVG(CAST(oi.shipping_charges AS REAL)) AS `avg_shipping_charges`\nFROM \n    top_products tp\nJOIN \n    ecommerce_order_items oi \n    ON tp.product_id = oi.product_id\nGROUP BY \n    tp.product_category_name",
+      "expected_result": [
+        {
+          "product_category_name": "baby",
+          "avg_shipping_charges": "47.55"
+        },
+        {
+          "product_category_name": "electronics",
+          "avg_shipping_charges": "12.28"
+        },
+        {
+          "product_category_name": "furniture_decor",
+          "avg_shipping_charges": "67.11"
+        },
+        {
+          "product_category_name": "health_beauty",
+          "avg_shipping_charges": "26.26"
+        },
+        {
+          "product_category_name": "home_appliances",
+          "avg_shipping_charges": "30.66"
+        },
+        {
+          "product_category_name": "toys",
+          "avg_shipping_charges": "43.50333333333333"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "各州客户的总支付金额最高的前三个州是哪些？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 196,
+        "falcon_db_id": "17",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with \norder_customer as (\n    select \n        o.order_id,\n        c.customer_state\n    from \n        ecommerce_orders o\n        join ecommerce_customers c \n        on o.customer_id = c.customer_id\n),\norder_payment as (\n    select \n        order_id,\n        payment_value\n    from \n        ecommerce_payments\n)\nselect \n    oc.customer_state as `customer_state`,\n    sum(CAST(op.payment_value AS REAL)) as `total_payment`\nfrom \n    order_customer oc\n    join order_payment op \n    on oc.order_id = op.order_id\ngroup by \n    oc.customer_state\norder by \n    total_payment desc\nlimit 3",
+      "expected_result": [
+        {
+          "customer_state": "SP",
+          "total_payment": "2520.35"
+        },
+        {
+          "customer_state": "GO",
+          "total_payment": "433.02"
+        },
+        {
+          "customer_state": "MT",
+          "total_payment": "284.09"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "找出使用信用支付且单笔支付金额高于所在州平均支付金额的订单ID",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 204,
+        "falcon_db_id": "17",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with state_avg_payment as (\n    select\n        c.customer_state,\n        avg(CAST(p.payment_value AS REAL)) as avg_value\n    from\n        ecommerce_payments p\n        join ecommerce_orders o on p.order_id = o.order_id\n        join ecommerce_customers c on o.customer_id = c.customer_id\n    where\n        p.payment_type = 'credit_card'\n    group by\n        c.customer_state\n)\nselect\n    o.order_id as `order_id`\nfrom\n    ecommerce_payments p\n    join ecommerce_orders o on p.order_id = o.order_id\n    join ecommerce_customers c on o.customer_id = c.customer_id\n    join state_avg_payment s on c.customer_state = s.customer_state\nwhere\n    p.payment_type = 'credit_card'\n    and CAST(p.payment_value AS REAL) > s.avg_value",
+      "expected_result": [
+        {
+          "order_id": "kUkQCFPtDvrC"
+        },
+        {
+          "order_id": "O0D3th8M88nF"
+        },
+        {
+          "order_id": "y7ICBanZzdHp"
+        },
+        {
+          "order_id": "ub5scd3uMflH"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "找出每个客户所在城市中订单总支付金额超过该城市平均支付金额的客户及其订单数",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 223,
+        "falcon_db_id": "17",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with order_payment_totals as (\n    select\n        order_id,\n        sum(CAST(payment_value AS REAL)) as total_payment\n    from\n        ecommerce_payments\n    group by\n        order_id\n),\ncustomer_orders as (\n    select\n        o.order_id,\n        o.customer_id,\n        c.customer_city\n    from\n        ecommerce_orders o\n        inner join ecommerce_customers c on o.customer_id = c.customer_id\n),\ncustomer_order_payments as (\n    select\n        co.customer_id,\n        co.customer_city,\n        opt.total_payment\n    from\n        customer_orders co\n        inner join order_payment_totals opt on co.order_id = opt.order_id\n),\ncity_avg_payment as (\n    select\n        customer_city,\n        avg(total_payment) as avg_city_payment\n    from\n        customer_order_payments\n    group by\n        customer_city\n),\ncustomer_total_stats as (\n    select\n        cop.customer_id,\n        cop.customer_city,\n        sum(cop.total_payment) as total_payment,\n        count(distinct co.order_id) as order_count,\n        cap.avg_city_payment\n    from\n        customer_order_payments cop\n        inner join city_avg_payment cap on cop.customer_city = cap.customer_city\n        inner join ecommerce_orders co on cop.customer_id = co.customer_id\n    group by\n        cop.customer_id,\n        cop.customer_city,\n        cap.avg_city_payment\n)\nselect\n    customer_id as `customer_id`,\n    order_count as `order_count`\nfrom\n    customer_total_stats\nwhere\n    total_payment > avg_city_payment",
+      "expected_result": [
+        {
+          "customer_id": "J534NgM03SXi",
+          "order_count": "1"
+        },
+        {
+          "customer_id": "WDjs7f3Yv8Va",
+          "order_count": "1"
+        },
+        {
+          "customer_id": "o3yCAPMIPtLj",
+          "order_count": "1"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "各州客户使用信用卡支付且分期次数超过2次的订单平均金额是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 227,
+        "falcon_db_id": "17",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with filtered_payments as (\n    select\n        order_id,\n        sum(CAST(trim(payment_value) AS REAL)) as total_payment\n    from\n        ecommerce_payments\n    where\n        payment_type = 'credit_card'\n        and cast(trim(payment_installments) as int) > 2\n    group by\n        order_id\n)\nselect\n    c.customer_state as `customer_state`,\n    avg(fp.total_payment) as `average_payment`\nfrom\n    filtered_payments fp\njoin\n    ecommerce_orders o\non\n    fp.order_id = o.order_id\njoin\n    ecommerce_customers c\non\n    o.customer_id = c.customer_id\ngroup by\n    c.customer_state",
+      "expected_result": [
+        {
+          "customer_state": "MG",
+          "average_payment": "204.62"
+        },
+        {
+          "customer_state": "SC",
+          "average_payment": "105.665"
+        },
+        {
+          "customer_state": "SP",
+          "average_payment": "338.77"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "使用信用卡支付的客户中，订单总金额最高的前三个城市是什么？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 244,
+        "falcon_db_id": "17",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with credit_payments as (\n    select \n        order_id,\n        payment_value\n    from \n        ecommerce_payments\n    where \n        payment_type = 'credit_card'\n),\n\norder_customer_city as (\n    select \n        o.order_id,\n        c.customer_city\n    from \n        ecommerce_orders o\n    inner join \n        ecommerce_customers c\n    on \n        o.customer_id = c.customer_id\n),\n\npayment_city_agg as (\n    select \n        occ.customer_city,\n        sum(CAST(cp.payment_value AS REAL)) as total_payment\n    from \n        credit_payments cp\n    inner join \n        order_customer_city occ\n    on \n        cp.order_id = occ.order_id\n    group by \n        occ.customer_city\n)\n\nselect \n    customer_city as `customer_city`,\n    total_payment\nfrom \n    payment_city_agg\norder by \n    total_payment desc\nlimit 3",
+      "expected_result": [
+        {
+          "customer_city": "barueri",
+          "total_payment": "997.37"
+        },
+        {
+          "customer_city": "sao jose do rio preto",
+          "total_payment": "342.02"
+        },
+        {
+          "customer_city": "anapolis",
+          "total_payment": "277.25"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": false,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "计算采用分期付款方式客户的各城市订单体积重量平均值",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 278,
+        "falcon_db_id": "17",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with filtered_payments as (\n    select \n        order_id \n    from \n        ecommerce_payments \n    where \n        cast(trim(payment_installments) as int) >= 2\n    group by \n        order_id\n),\nfiltered_orders as (\n    select \n        o.order_id,\n        c.customer_city\n    from \n        ecommerce_orders o \n    join \n        ecommerce_customers c \n        on o.customer_id = c.customer_id\n    join \n        filtered_payments fp \n        on o.order_id = fp.order_id\n),\norder_volumes as (\n    select \n        i.order_id,\n        sum(\n            (CAST(trim(p.product_length_cm) AS REAL) \n            * CAST(trim(p.product_width_cm) AS REAL) \n            * CAST(trim(p.product_height_cm) AS REAL)) \n            / 6000\n        ) as total_volume_weight\n    from \n        ecommerce_order_items i \n    join \n        ecommerce_products p \n        on i.product_id = p.product_id\n    join \n        filtered_orders fo \n        on i.order_id = fo.order_id\n    group by \n        i.order_id\n)\nselect \n    fo.customer_city as `customer_city`,\n    avg(ov.total_volume_weight) as `avg_volume_weight`\nfrom \n    filtered_orders fo \njoin \n    order_volumes ov \n    on fo.order_id = ov.order_id\ngroup by \n    fo.customer_city",
+      "expected_result": [
+        {
+          "customer_city": "santana de parnaiba",
+          "avg_volume_weight": "8.0"
+        },
+        {
+          "customer_city": "sao jose do rio preto",
+          "avg_volume_weight": "2.673"
+        },
+        {
+          "customer_city": "barueri",
+          "avg_volume_weight": "0.23466666666666666"
+        },
+        {
+          "customer_city": "goiania",
+          "avg_volume_weight": "0.14666666666666667"
+        },
+        {
+          "customer_city": "criciuma",
+          "avg_volume_weight": "0.616"
+        },
+        {
+          "customer_city": "sao bento do sul",
+          "avg_volume_weight": "18.816"
+        },
+        {
+          "customer_city": "sao paulo",
+          "avg_volume_weight": "0.66"
+        },
+        {
+          "customer_city": "divinopolis",
+          "avg_volume_weight": "0.6826666666666666"
+        },
+        {
+          "customer_city": "guarulhos",
+          "avg_volume_weight": "4.5"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "统计每个产品类别中运费超过平均运价的商品销量排名",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 284,
+        "falcon_db_id": "17",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH \navg_shipping_charge AS (\n    SELECT \n        AVG(CAST(shipping_charges AS REAL)) AS avg_shipping\n    FROM \n        ecommerce_order_items\n),\nhigh_shipping_orders AS (\n    SELECT \n        order_items.product_id,\n        CAST(order_items.price AS REAL) AS price_val\n    FROM \n        ecommerce_order_items order_items\n    WHERE \n        CAST(order_items.shipping_charges AS REAL) > (SELECT avg_shipping FROM avg_shipping_charge)\n),\nproduct_category_data AS (\n    SELECT \n        products.product_id,\n        products.product_category_name\n    FROM \n        ecommerce_products products\n),\ncategory_sales AS (\n    SELECT \n        pcd.product_category_name AS `产品类别`,\n        SUM(hso.price_val) AS total_sales,\n        COUNT(*) AS sales_count\n    FROM \n        high_shipping_orders hso\n    INNER JOIN \n        product_category_data pcd \n    ON \n        hso.product_id = pcd.product_id\n    GROUP BY \n        pcd.product_category_name\n)\nSELECT \n    `产品类别`,\n    total_sales AS `总销售额`,\n    RANK() OVER (ORDER BY total_sales DESC) AS `销售排名`\nFROM \n    category_sales\nORDER BY \n    `销售排名` ASC",
+      "expected_result": [
+        {
+          "产品类别": "toys",
+          "总销售额": "2963.98",
+          "销售排名": "1"
+        },
+        {
+          "产品类别": "baby",
+          "总销售额": "820.05",
+          "销售排名": "2"
+        },
+        {
+          "产品类别": "furniture_decor",
+          "总销售额": "50.21",
+          "销售排名": "3"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "电子产品类目中每个卖家的总销售额与运费的比例最高的是哪位？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 307,
+        "falcon_db_id": "17",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH electronic_products AS (\n    SELECT product_id\n    FROM ecommerce_products\n    WHERE product_category_name = 'electronics'\n),\nseller_financials AS (\n    SELECT \n        oi.seller_id,\n        SUM(CAST(oi.price AS REAL)) AS total_sales,\n        SUM(CAST(oi.shipping_charges AS REAL)) AS total_shipping\n    FROM ecommerce_order_items oi\n    INNER JOIN electronic_products ep \n        ON oi.product_id = ep.product_id\n    GROUP BY oi.seller_id\n    HAVING total_shipping > 0\n)\nSELECT \n    seller_id as `卖家ID`,\n    total_sales / total_shipping as `销售运费比`\nFROM seller_financials\nORDER BY `销售运费比` DESC\nLIMIT 1",
+      "expected_result": [
+        {
+          "卖家id": "GlLj704QXlDB",
+          "销售运费比": "3.4926710097719873"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    }
+  ]
+}

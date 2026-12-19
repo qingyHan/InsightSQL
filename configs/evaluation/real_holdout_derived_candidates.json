@@ -1,0 +1,12 @@
+{
+  "schema_version": "insightsql-real-holdout-derived-current",
+  "guidance": {
+    "description": "用于登记明确标注为真实派生问题的 real holdout 候选。只有真实 completed session 的显式改写/澄清版问题才允许写入。",
+    "requirements": [
+      "不得直接复制 synthetic、regression 或 demo holdout 题目。",
+      "每条记录至少提供 question、target_ir，以及 metadata.derived_from_session_id / metadata.derived_from_candidate_id / metadata.derived_from_question 三者之一。",
+      "如问题来自真实会话的显式化改写，metadata.derivation_kind 建议写为 explicit_rewrite 或 clarification_backfill。"
+    ]
+  },
+  "candidates": []
+}

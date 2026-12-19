@@ -1,0 +1,71 @@
+# syntax=docker/dockerfile:1.7
+
+# ============================================================
+# InsightSQL Backend — Multi-stage Dockerfile
+# - builder: 解析依赖并预安装（利用层缓存）
+# - runtime: 最终镜像，仅携带运行所需资产
+# ============================================================
+
+FROM python:3.12-slim AS builder
+
+ARG PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_INDEX_URL=${PIP_INDEX_URL} \
+    PIP_DEFAULT_TIMEOUT=120
+
+WORKDIR /build
+
+# 仅拷贝依赖声明，最大化 Docker 层缓存
+COPY apps/api/pyproject.toml /build/pyproject.toml
+COPY README.md /build/README.md
+
+# 预拉取依赖到 /install（稍后整个拷进 runtime）
+RUN pip install --no-cache-dir --prefix=/install "." \
+    && pip install --no-cache-dir --prefix=/install "pytest>=8.3.5" "pytest-cov>=5.0.0" "ruff>=0.6.0" "alembic>=1.13.0"
+
+# ============================================================
+FROM python:3.12-slim AS runtime
+
+LABEL org.opencontainers.image.title="InsightSQL Backend" \
+      org.opencontainers.image.description="对话式 NL2SQL 数据洞察后端服务" \
+      org.opencontainers.image.source="https://github.com/insightsql/insightsql" \
+      org.opencontainers.image.licenses="Internal"
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app:/workspace \
+    INSIGHTSQL_PROJECT_ROOT=/workspace \
+    TZ=Asia/Shanghai
+
+# 非 root 用户降权
+RUN groupadd --system --gid 10001 insightsql \
+    && useradd --system --uid 10001 --gid 10001 --home /app --shell /sbin/nologin insightsql
+
+COPY --from=builder /install /usr/local
+WORKDIR /app
+
+COPY --chown=insightsql:insightsql apps/api/app /app/app
+COPY --chown=insightsql:insightsql apps/api/tests /app/tests
+COPY --chown=insightsql:insightsql apps/api/scripts /app/scripts
+COPY --chown=insightsql:insightsql apps/api/alembic.ini /app/alembic.ini
+COPY --chown=insightsql:insightsql apps/api/migrations /app/migrations
+COPY --chown=insightsql:insightsql configs /workspace/configs
+COPY --chown=insightsql:insightsql datasets /workspace/datasets
+COPY --chown=insightsql:insightsql evaluation /workspace/evaluation
+COPY --chown=insightsql:insightsql modeling /workspace/modeling
+COPY --chown=insightsql:insightsql packages /workspace/packages
+COPY --chown=insightsql:insightsql tools /workspace/tools
+COPY --chown=insightsql:insightsql docs /workspace/docs
+
+USER insightsql
+EXPOSE 8000
+
+# 容器级 HEALTHCHECK（与 compose healthcheck 互补）
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=5 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)" || exit 1
+
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

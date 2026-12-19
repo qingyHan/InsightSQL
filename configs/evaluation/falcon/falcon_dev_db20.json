@@ -1,0 +1,2527 @@
+{
+  "name": "falcon-dev-20",
+  "description": "Falcon benchmark dev split, database 20 (29 questions)",
+  "environment": {
+    "datasource": {
+      "name": "falcon-20",
+      "db_type": "sqlite",
+      "database_name": "datasets/falcon/dev_data/dev_databases/20/20.sqlite"
+    },
+    "semantic_config": {
+      "metrics": [
+        {
+          "name": "Age",
+          "expression": "SUM(Age)",
+          "source_table": "city_ride_drivers_data",
+          "display_name": "Age",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "Experience Years",
+          "expression": "SUM(Experience_Years)",
+          "source_table": "city_ride_drivers_data",
+          "display_name": "Experience Years",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "Average Rating",
+          "expression": "SUM(Average_Rating)",
+          "source_table": "city_ride_drivers_data",
+          "display_name": "Average Rating",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "Distance km",
+          "expression": "SUM(Distance_km)",
+          "source_table": "city_ride_rides_data",
+          "display_name": "Distance km",
+          "synonyms": [],
+          "default_time_column": "Date"
+        },
+        {
+          "name": "Duration min",
+          "expression": "SUM(Duration_min)",
+          "source_table": "city_ride_rides_data",
+          "display_name": "Duration min",
+          "synonyms": [],
+          "default_time_column": "Date"
+        },
+        {
+          "name": "Fare",
+          "expression": "SUM(Fare)",
+          "source_table": "city_ride_rides_data",
+          "display_name": "Fare",
+          "synonyms": [],
+          "default_time_column": "Date"
+        },
+        {
+          "name": "Rating",
+          "expression": "SUM(Rating)",
+          "source_table": "city_ride_rides_data",
+          "display_name": "Rating",
+          "synonyms": [],
+          "default_time_column": "Date"
+        }
+      ],
+      "dimensions": [
+        {
+          "name": "Name",
+          "source_table": "city_ride_drivers_data",
+          "column": "Name",
+          "display_name": "Name",
+          "synonyms": []
+        },
+        {
+          "name": "City",
+          "source_table": "city_ride_drivers_data",
+          "column": "City",
+          "display_name": "City",
+          "synonyms": []
+        },
+        {
+          "name": "Active Status",
+          "source_table": "city_ride_drivers_data",
+          "column": "Active_Status",
+          "display_name": "Active Status",
+          "synonyms": []
+        }
+      ],
+      "business_terms": [],
+      "time_rules": [],
+      "sensitive_fields": [],
+      "drilldown_rules": [],
+      "role_policies": [],
+      "default_entity_table": "city_ride_rides_data"
+    }
+  },
+  "cases": [
+    {
+      "question": "如何统计各城市活跃司机的平均行程次数及其平均评分？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 1,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with active_drivers as (\n    select\n        driver_id,\n        city,\n        average_rating\n    from\n        city_ride_drivers_data\n    where\n        active_status = 'Active'\n),\ndriver_ride_counts as (\n    select\n        d.driver_id,\n        d.city,\n        d.average_rating,\n        count(r.driver_id) as rides_count\n    from\n        active_drivers d\n        left join city_ride_rides_data r on d.driver_id = r.driver_id\n    group by\n        d.driver_id,\n        d.city,\n        d.average_rating\n)\nselect\n    city as `城市`,\n    avg(rides_count) as `平均行程次数`,\n    avg(CAST(average_rating AS REAL)) as `平均评分`\nfrom\n    driver_ride_counts\ngroup by\n    city",
+      "expected_result": [
+        {
+          "城市": "Chicago",
+          "平均行程次数": "12.285714285714286",
+          "平均评分": "4.514285714285714"
+        },
+        {
+          "城市": "Los Angeles",
+          "平均行程次数": "10.75",
+          "平均评分": "4.4624999999999995"
+        },
+        {
+          "城市": "Miami",
+          "平均行程次数": "8.833333333333334",
+          "平均评分": "4.683333333333334"
+        },
+        {
+          "城市": "New York",
+          "平均行程次数": "10.75",
+          "平均评分": "4.6499999999999995"
+        },
+        {
+          "城市": "San Francisco",
+          "平均行程次数": "9.375",
+          "平均评分": "4.512499999999999"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些驾驶员的总服务年限高于所在城市的平均服务年限，且当前状态为活跃？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 4,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with city_avg_experience as (\n    select\n        city,\n        avg(CAST(experience_years AS INTEGER)) as avg_exp\n    from\n        city_ride_drivers_data\n    group by\n        city\n)\nselect\n    d.driver_id as `driver_id`\nfrom\n    city_ride_drivers_data d\n    inner join city_avg_experience c on d.city = c.city\nwhere\n    d.active_status = 'Active'\n    and CAST(d.experience_years AS INTEGER) > c.avg_exp",
+      "expected_result": [
+        {
+          "driver_id": "101"
+        },
+        {
+          "driver_id": "102"
+        },
+        {
+          "driver_id": "114"
+        },
+        {
+          "driver_id": "117"
+        },
+        {
+          "driver_id": "131"
+        },
+        {
+          "driver_id": "137"
+        },
+        {
+          "driver_id": "138"
+        },
+        {
+          "driver_id": "141"
+        },
+        {
+          "driver_id": "142"
+        },
+        {
+          "driver_id": "162"
+        },
+        {
+          "driver_id": "163"
+        },
+        {
+          "driver_id": "167"
+        },
+        {
+          "driver_id": "168"
+        },
+        {
+          "driver_id": "171"
+        },
+        {
+          "driver_id": "182"
+        },
+        {
+          "driver_id": "188"
+        },
+        {
+          "driver_id": "190"
+        },
+        {
+          "driver_id": "200"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "找出平均评分高于4.5的驾驶员中，2024年11月接单次数最多的驾驶员有谁？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 26,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH high_rated_drivers AS (\n    SELECT \n        driver_id,\n        name AS driver_name\n    FROM city_ride_drivers_data\n    WHERE cast(average_rating AS REAL) > 4.5\n),\nnovember_2024_rides AS (\n    SELECT \n        driver_id,\n        COUNT(*) AS ride_count\n    FROM city_ride_rides_data\n    WHERE \n        -- SQLite 日期处理：假设 date 字段为 'MM/dd/yyyy' 字符串格式\n        -- 将其转换为 'yyyy-MM-dd' 格式以便比较\n        substr(date, 7, 4) || '-' || substr(date, 1, 2) || '-' || substr(date, 4, 2) BETWEEN \n            '2024-11-01' AND \n            '2024-11-30'\n    GROUP BY driver_id\n),\ndriver_ride_counts AS (\n    SELECT \n        h.driver_name,\n        COALESCE(n.ride_count, 0) AS november_rides\n    FROM high_rated_drivers h\n    LEFT JOIN november_2024_rides n \n        ON h.driver_id = n.driver_id\n),\nmax_rides AS (\n    SELECT MAX(november_rides) AS max_count\n    FROM driver_ride_counts\n)\nSELECT \n    driver_name AS `驾驶员姓名`\nFROM driver_ride_counts\nWHERE november_rides = (SELECT max_count FROM max_rides)\nAND november_rides > 0  -- 排除零订单驾驶员\nORDER BY driver_name",
+      "expected_result": [
+        {
+          "驾驶员姓名": "Erik Greene"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "洛杉矶和旧金山的活跃司机中，哪些人的行程总距离超过100公里且平均评分高于4.0？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 27,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH filtered_drivers AS (\n    SELECT\n        driver_id,\n        name\n    FROM\n        city_ride_drivers_data\n    WHERE\n        active_status = 'Active'\n        AND city IN ('Los Angeles', 'San Francisco')\n),\n-- 计算每个司机的总行程距离和平均评分\nride_aggregation AS (\n    SELECT\n        r.driver_id,\n        SUM(CAST(distance_km AS DECIMAL)) AS total_distance,\n        AVG(CAST(rating AS DECIMAL)) AS avg_rating\n    FROM\n        city_ride_rides_data r\n        INNER JOIN filtered_drivers d ON r.driver_id = d.driver_id\n    GROUP BY\n        r.driver_id\n    HAVING\n        SUM(CAST(distance_km AS DECIMAL)) > 100\n        AND AVG(CAST(rating AS DECIMAL)) > 4.0\n) -- 获取符合条件司机的信息\nSELECT\n    DISTINCT d.driver_id AS `driver_id`\nFROM\n    filtered_drivers d\n    INNER JOIN ride_aggregation ra ON d.driver_id = ra.driver_id",
+      "expected_result": [
+        {
+          "driver_id": "101"
+        },
+        {
+          "driver_id": "102"
+        },
+        {
+          "driver_id": "108"
+        },
+        {
+          "driver_id": "117"
+        },
+        {
+          "driver_id": "120"
+        },
+        {
+          "driver_id": "132"
+        },
+        {
+          "driver_id": "145"
+        },
+        {
+          "driver_id": "152"
+        },
+        {
+          "driver_id": "154"
+        },
+        {
+          "driver_id": "155"
+        },
+        {
+          "driver_id": "161"
+        },
+        {
+          "driver_id": "165"
+        },
+        {
+          "driver_id": "168"
+        },
+        {
+          "driver_id": "177"
+        },
+        {
+          "driver_id": "185"
+        },
+        {
+          "driver_id": "190"
+        },
+        {
+          "driver_id": "193"
+        },
+        {
+          "driver_id": "149"
+        },
+        {
+          "driver_id": "153"
+        },
+        {
+          "driver_id": "167"
+        },
+        {
+          "driver_id": "188"
+        },
+        {
+          "driver_id": "197"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些司机在最近行程中使用过优惠码且总行程距离超过20公里？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 41,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with latest_rides as (\n select\n driver_id,\n -- SQLite doesn't have TO_DATE. Assuming date is 'MM/dd/yyyy', we convert to 'yyyy-MM-dd' for sorting/max\n max(substr(date, 7, 4) || '-' || substr(date, 1, 2) || '-' || substr(date, 4, 2)) as latest_date\n from\n city_ride_rides_data\n group by\n driver_id\n),\npromo_rides as (\n select\n r.driver_id,\n sum(cast(r.distance_km as REAL)) as total_distance\n from\n city_ride_rides_data r\n inner join latest_rides lr on r.driver_id = lr.driver_id\n -- Convert r.date to standard format to compare with lr.latest_date\n and (substr(r.date, 7, 4) || '-' || substr(r.date, 1, 2) || '-' || substr(r.date, 4, 2)) = lr.latest_date\n where\n promo_code is not null\n and promo_code <> ''\n group by\n r.driver_id\n having\n sum(cast(r.distance_km as REAL)) > 20\n)\nselect\n d.driver_id as driver_id,\n d.name as name\nfrom\n city_ride_drivers_data d\n inner join promo_rides pr on d.driver_id = pr.driver_id",
+      "expected_result": [
+        {
+          "driver_id": "103",
+          "name": "Crystal Cook"
+        },
+        {
+          "driver_id": "111",
+          "name": "Barbara Bryant"
+        },
+        {
+          "driver_id": "112",
+          "name": "Steven Williams"
+        },
+        {
+          "driver_id": "113",
+          "name": "Brian Edwards II"
+        },
+        {
+          "driver_id": "114",
+          "name": "Sara Alvarado"
+        },
+        {
+          "driver_id": "115",
+          "name": "Patrick Hall"
+        },
+        {
+          "driver_id": "116",
+          "name": "Mark Hernandez"
+        },
+        {
+          "driver_id": "117",
+          "name": "Lisa Brown"
+        },
+        {
+          "driver_id": "118",
+          "name": "Jimmy Davis"
+        },
+        {
+          "driver_id": "119",
+          "name": "April Rodriguez"
+        },
+        {
+          "driver_id": "120",
+          "name": "Andrew Heath"
+        },
+        {
+          "driver_id": "123",
+          "name": "David Newton"
+        },
+        {
+          "driver_id": "125",
+          "name": "Gabriel Jackson"
+        },
+        {
+          "driver_id": "129",
+          "name": "Mary Andrews"
+        },
+        {
+          "driver_id": "130",
+          "name": "David Craig"
+        },
+        {
+          "driver_id": "131",
+          "name": "Lance Fox"
+        },
+        {
+          "driver_id": "132",
+          "name": "Kaitlin Walton"
+        },
+        {
+          "driver_id": "136",
+          "name": "Erik Simpson"
+        },
+        {
+          "driver_id": "137",
+          "name": "Steven Alexander"
+        },
+        {
+          "driver_id": "138",
+          "name": "Christine Adkins"
+        },
+        {
+          "driver_id": "140",
+          "name": "David Walker"
+        },
+        {
+          "driver_id": "141",
+          "name": "Luis Compton"
+        },
+        {
+          "driver_id": "143",
+          "name": "Martha Nunez"
+        },
+        {
+          "driver_id": "148",
+          "name": "Isaiah Evans"
+        },
+        {
+          "driver_id": "151",
+          "name": "Kristen Smith"
+        },
+        {
+          "driver_id": "152",
+          "name": "Sharon Jones"
+        },
+        {
+          "driver_id": "154",
+          "name": "Heather Meyer"
+        },
+        {
+          "driver_id": "156",
+          "name": "Peggy Scott PhD"
+        },
+        {
+          "driver_id": "163",
+          "name": "Laura Romero"
+        },
+        {
+          "driver_id": "164",
+          "name": "Joshua Williams"
+        },
+        {
+          "driver_id": "166",
+          "name": "Alexa Thomas"
+        },
+        {
+          "driver_id": "168",
+          "name": "Andrew Dunn"
+        },
+        {
+          "driver_id": "171",
+          "name": "Catherine Gonzalez"
+        },
+        {
+          "driver_id": "172",
+          "name": "William Richards"
+        },
+        {
+          "driver_id": "175",
+          "name": "Erica Roberts"
+        },
+        {
+          "driver_id": "177",
+          "name": "Charles Guerrero"
+        },
+        {
+          "driver_id": "179",
+          "name": "Johnathan Shah"
+        },
+        {
+          "driver_id": "180",
+          "name": "Ray Clarke"
+        },
+        {
+          "driver_id": "185",
+          "name": "Diane Harmon"
+        },
+        {
+          "driver_id": "187",
+          "name": "Catherine Levine"
+        },
+        {
+          "driver_id": "189",
+          "name": "Christopher Garcia"
+        },
+        {
+          "driver_id": "190",
+          "name": "Michelle Rhodes"
+        },
+        {
+          "driver_id": "192",
+          "name": "Andrew Weaver"
+        },
+        {
+          "driver_id": "193",
+          "name": "Jason Adams"
+        },
+        {
+          "driver_id": "194",
+          "name": "Jill Patterson"
+        },
+        {
+          "driver_id": "200",
+          "name": "Amy Guzman"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何筛选旧金山司机中评分排前三的行程，并统计这些行程的总距离超过100公里的司机？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 55,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH filtered_drivers_rides AS (\n    SELECT\n        r.driver_id,\n        r.rating,\n        r.distance_km\n    FROM\n        city_ride_drivers_data d\n        JOIN city_ride_rides_data r ON d.driver_id = r.driver_id\n    WHERE\n        d.city = 'San Francisco'\n),\nranked_rides AS (\n    SELECT\n        driver_id,\n        CAST(distance_km AS REAL) AS distance_km,\n        RANK() OVER (\n            PARTITION BY driver_id\n            ORDER BY\n                CAST(rating AS REAL) DESC\n        ) AS ride_rank\n    FROM\n        filtered_drivers_rides\n),\ntop3_rides AS (\n    SELECT\n        driver_id,\n        distance_km\n    FROM\n        ranked_rides\n    WHERE\n        ride_rank <= 3\n),\ndriver_total_distance AS (\n    SELECT\n        driver_id,\n        SUM(distance_km) AS total_distance\n    FROM\n        top3_rides\n    GROUP BY\n        driver_id\n    HAVING\n        SUM(distance_km) > 100\n)\nSELECT\n    DISTINCT driver_id AS `司机ID`\nFROM\n    driver_total_distance",
+      "expected_result": [
+        {
+          "司机id": "164"
+        },
+        {
+          "司机id": "183"
+        },
+        {
+          "司机id": "190"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "为每位活跃司机计算其在各自城市中的经验年数排名，并找出这些司机中平均评分超过所在城市平均评分的司机？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 80,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH active_drivers AS (\n    SELECT\n        driver_id,\n        city,\n        CAST(experience_years AS INT) AS experience_years,\n        CAST(average_rating AS REAL) AS average_rating\n    FROM\n        city_ride_drivers_data\n    WHERE\n        active_status = 'Active'\n),\ncity_avg_rating AS (\n    SELECT\n        city,\n        AVG(average_rating) AS avg_city_rating\n    FROM\n        active_drivers\n    GROUP BY\n        city\n),\ndriver_ranks AS (\n    SELECT\n        ad.driver_id,\n        ad.city,\n        ad.experience_years,\n        ad.average_rating,\n        car.avg_city_rating,\n        RANK() OVER (\n            PARTITION BY ad.city\n            ORDER BY\n                ad.experience_years DESC\n        ) AS experience_rank\n    FROM\n        active_drivers ad\n        JOIN city_avg_rating car ON ad.city = car.city\n)\nSELECT\n    driver_id AS `driver_id`,\n    city AS `city`,\n    experience_rank AS `经验年数排名`\nFROM\n    driver_ranks\nWHERE\n    average_rating > avg_city_rating",
+      "expected_result": [
+        {
+          "driver_id": "142",
+          "city": "Chicago",
+          "经验年数排名": "1"
+        },
+        {
+          "driver_id": "119",
+          "city": "Chicago",
+          "经验年数排名": "6"
+        },
+        {
+          "driver_id": "171",
+          "city": "Los Angeles",
+          "经验年数排名": "2"
+        },
+        {
+          "driver_id": "168",
+          "city": "Los Angeles",
+          "经验年数排名": "2"
+        },
+        {
+          "driver_id": "167",
+          "city": "Los Angeles",
+          "经验年数排名": "5"
+        },
+        {
+          "driver_id": "188",
+          "city": "Los Angeles",
+          "经验年数排名": "5"
+        },
+        {
+          "driver_id": "108",
+          "city": "Los Angeles",
+          "经验年数排名": "10"
+        },
+        {
+          "driver_id": "132",
+          "city": "Los Angeles",
+          "经验年数排名": "11"
+        },
+        {
+          "driver_id": "185",
+          "city": "Los Angeles",
+          "经验年数排名": "12"
+        },
+        {
+          "driver_id": "182",
+          "city": "Miami",
+          "经验年数排名": "1"
+        },
+        {
+          "driver_id": "131",
+          "city": "Miami",
+          "经验年数排名": "3"
+        },
+        {
+          "driver_id": "118",
+          "city": "Miami",
+          "经验年数排名": "5"
+        },
+        {
+          "driver_id": "126",
+          "city": "Miami",
+          "经验年数排名": "5"
+        },
+        {
+          "driver_id": "162",
+          "city": "New York",
+          "经验年数排名": "2"
+        },
+        {
+          "driver_id": "138",
+          "city": "New York",
+          "经验年数排名": "3"
+        },
+        {
+          "driver_id": "174",
+          "city": "New York",
+          "经验年数排名": "5"
+        },
+        {
+          "driver_id": "123",
+          "city": "New York",
+          "经验年数排名": "6"
+        },
+        {
+          "driver_id": "117",
+          "city": "San Francisco",
+          "经验年数排名": "1"
+        },
+        {
+          "driver_id": "101",
+          "city": "San Francisco",
+          "经验年数排名": "3"
+        },
+        {
+          "driver_id": "145",
+          "city": "San Francisco",
+          "经验年数排名": "4"
+        },
+        {
+          "driver_id": "177",
+          "city": "San Francisco",
+          "经验年数排名": "6"
+        },
+        {
+          "driver_id": "153",
+          "city": "San Francisco",
+          "经验年数排名": "8"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "计算不同城市活跃司机的服务年限与行程评分的相关系数（皮尔逊相关系数），展示相关系数最高的城市。",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 87,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH active_drivers AS (\n    SELECT\n        Driver_ID,\n        City,\n        CAST(Experience_Years AS REAL) AS exp_years\n    FROM\n        city_ride_drivers_data\n    WHERE\n        Active_Status = 'Active'\n),\ndriver_ratings AS (\n    SELECT\n        r.Driver_ID,\n        CAST(r.Rating AS REAL) AS rt\n    FROM\n        city_ride_rides_data r\n        INNER JOIN active_drivers d ON r.Driver_ID = d.Driver_ID\n),\ncity_data AS (\n    SELECT\n        d.City AS city_name,\n        d.exp_years,\n        r.rt\n    FROM\n        active_drivers d\n        INNER JOIN driver_ratings r ON d.Driver_ID = r.Driver_ID\n),\ncity_stats AS (\n    SELECT\n        city_name,\n        COUNT(*) AS n,\n        SUM(exp_years) AS sum_x,\n        SUM(rt) AS sum_y,\n        SUM(exp_years * exp_years) AS sum_x2,\n        SUM(rt * rt) AS sum_y2,\n        SUM(exp_years * rt) AS sum_xy\n    FROM\n        city_data\n    GROUP BY\n        city_name\n),\ncity_corr AS (\n    SELECT\n        city_name AS `城市`,\n        CASE \n            WHEN (n * sum_x2 - sum_x * sum_x) * (n * sum_y2 - sum_y * sum_y) > 0\n            THEN (n * sum_xy - sum_x * sum_y) / \n                 SQRT((n * sum_x2 - sum_x * sum_x) * (n * sum_y2 - sum_y * sum_y))\n            ELSE NULL \n        END AS `关联系数`\n    FROM\n        city_stats\n    WHERE\n        n > 1\n),\nranked_cities AS (\n    SELECT\n        `城市`,\n        `关联系数`,\n        RANK() OVER (\n            ORDER BY\n                `关联系数` DESC\n        ) AS `排名`\n    FROM\n        city_corr\n    WHERE\n        `关联系数` IS NOT NULL\n)\nSELECT\n    `城市`,\n    `关联系数`\nFROM\n    ranked_cities\nWHERE\n    `排名` = 1\nORDER BY\n    `关联系数` DESC,\n    `城市`",
+      "expected_result": [
+        {
+          "城市": "San Francisco",
+          "关联系数": "0.09599647872442768"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "平均评分高于4.5的司机在哪些城市的总行程次数超过30次，并且平均车费低于50美元？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 109,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH high_rated_drivers AS (\n    SELECT\n        driver_id\n    FROM\n        city_ride_drivers_data\n    WHERE\n        CAST(average_rating AS REAL) > 4.5\n),\n-- 获取高评分司机的行程数据并转换费用类型\nfiltered_rides AS (\n    SELECT\n        r.city,\n        CAST(r.fare AS REAL) AS fare\n    FROM\n        city_ride_rides_data r\n        INNER JOIN high_rated_drivers hrd ON r.driver_id = hrd.driver_id\n),\n-- 计算城市维度的行程次数和平均费用\ncity_metrics AS (\n    SELECT\n        city,\n        COUNT(*) AS ride_count,\n        AVG(fare) AS fare_avg\n    FROM\n        filtered_rides\n    GROUP BY\n        city\n) -- 过滤最终符合条件的城市\nSELECT\n    city\nFROM\n    city_metrics\nWHERE\n    ride_count > 30\n    AND fare_avg < 50",
+      "expected_result": [
+        {
+          "city": "Miami"
+        },
+        {
+          "city": "San Francisco"
+        },
+        {
+          "city": "Los Angeles"
+        },
+        {
+          "city": "New York"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何找出活跃司机在各城市内按费用排名的前五的活跃司机行程，并统计这些司机平均费用超过50美元的城市？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 114,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH active_drivers AS (\n    SELECT\n        driver_id,\n        city\n    FROM\n        city_ride_drivers_data\n    WHERE\n        active_status = 'Active'\n),\njoined_data AS (\n    SELECT\n        r.fare,\n        d.city\n    FROM\n        city_ride_rides_data r\n        INNER JOIN active_drivers d ON r.driver_id = d.driver_id\n),\nranked_rides AS (\n    SELECT\n        city,\n        fare,\n        -- 改为RANK处理并列高价行程\n        RANK() OVER (\n            PARTITION BY city\n            ORDER BY\n                CAST(fare AS REAL) DESC\n        ) AS fare_rank\n    FROM\n        joined_data\n),\ntop_five AS (\n    SELECT\n        city,\n        CAST(fare AS REAL) AS fare\n    FROM\n        ranked_rides\n    WHERE\n        fare_rank <= 5 -- 获取每个城市排名前5的高价行程（含并列）\n)\nSELECT\n    city AS `城市`\nFROM\n    top_five\nGROUP BY\n    city\nHAVING\n    AVG(fare) > 50",
+      "expected_result": [
+        {
+          "城市": "Chicago"
+        },
+        {
+          "城市": "Los Angeles"
+        },
+        {
+          "城市": "Miami"
+        },
+        {
+          "城市": "New York"
+        },
+        {
+          "城市": "San Francisco"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": false,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "计算活跃司机中总行程时长超过100分钟的平均评分。",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 131,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH active_drivers AS (\nSELECT\ndriver_id,\nCAST(average_rating AS REAL) AS average_rating\nFROM\ncity_ride_drivers_data\nWHERE\nactive_status = 'Active'\n),\ndriver_total_duration AS (\nSELECT\ndriver_id,\nSUM(CAST(duration_min AS INTEGER)) AS total_duration\nFROM\ncity_ride_rides_data\nGROUP BY\ndriver_id\nHAVING\nSUM(CAST(duration_min AS INTEGER)) > 100\n)\nSELECT\nAVG(a.average_rating) AS `平均评分`\nFROM\nactive_drivers a\nINNER JOIN\ndriver_total_duration d\nON\na.driver_id = d.driver_id",
+      "expected_result": [
+        {
+          "平均评分": "4.54"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "统计各城市使用优惠码的订单量，并计算这些订单中行驶距离超过城市平均距离的司机平均评分？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 132,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH promo_rides AS (\n    SELECT\n        city,\n        driver_id,\n        distance_km,\n        rating\n    FROM\n        city_ride_rides_data\n    WHERE\n        promo_code IS NOT NULL\n),\ncity_stats AS (\n    SELECT\n        city,\n        COUNT(*) AS promo_order_count,\n        AVG(\n            CASE\n                WHEN CAST(distance_km AS REAL) > (\n                    SELECT\n                        AVG(CAST(distance_km AS REAL))\n                    FROM\n                        promo_rides pr2\n                    WHERE\n                        pr2.city = pr.city\n                ) THEN CAST(rating AS REAL)\n            END\n        ) AS avg_rating\n    FROM\n        promo_rides pr\n    GROUP BY\n        city\n)\nSELECT\n    city AS `city`,\n    promo_order_count AS `promo_order_count`,\n    avg_rating AS `avg_rating`\nFROM\n    city_stats",
+      "expected_result": [
+        {
+          "city": "Chicago",
+          "avg_rating": "4.231249999999998"
+        },
+        {
+          "city": "Los Angeles",
+          "avg_rating": "4.278761061946903"
+        },
+        {
+          "city": "Miami",
+          "avg_rating": "4.157291666666667"
+        },
+        {
+          "city": "New York",
+          "avg_rating": "4.277450980392158"
+        },
+        {
+          "city": "San Francisco",
+          "avg_rating": "4.241052631578946"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "洛杉矶和旧金山的资深司机（15年以上经验）中，行程距离超过20公里的订单占比如何？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 145,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH -- 筛选出洛杉矶和旧金山且经验超过15年的司机\nqualified_drivers AS (\n    SELECT\n        driver_id\n    FROM\n        city_ride_drivers_data\n    WHERE\n        city IN ('Los Angeles', 'San Francisco')\n        AND CAST(experience_years AS INT) > 15\n),\n-- 获取关联订单的距离信息\nride_details AS (\n    SELECT\n        CAST(r.distance_km AS REAL) AS distance_km\n    FROM\n        city_ride_rides_data r\n        INNER JOIN qualified_drivers qd ON r.driver_id = qd.driver_id\n) -- 计算超过20公里的订单占比\nSELECT\n    SUM(\n        CASE\n            WHEN distance_km > 20 THEN 1\n            ELSE 0\n        END\n    ) * 1.0 / COUNT(*) AS `占比`\nFROM\n    ride_details",
+      "expected_result": [
+        {
+          "占比": "0.62"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何列出洛杉矶司机按驾龄排序的历史行程，并统计行程次数超过10次的司机平均费用？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 150,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH los_angeles_drivers AS (\n    SELECT\n        driver_id,\n        experience_years\n    FROM\n        city_ride_drivers_data\n    WHERE\n        city = 'Los Angeles'\n),\ndriver_stats AS (\n    SELECT\n        r.driver_id,\n        AVG(CAST(r.fare AS REAL)) AS avg_fare\n    FROM\n        city_ride_rides_data r\n        INNER JOIN los_angeles_drivers d ON r.driver_id = d.driver_id\n    GROUP BY\n        r.driver_id\n    HAVING\n        COUNT(*) > 10\n)\nSELECT\n    DISTINCT r.driver_id AS `driver_id`,\n    r.ride_id AS `ride_id`,\n    d.experience_years AS `驾龄`,\n    s.avg_fare AS `平均费用`\nFROM\n    city_ride_rides_data r\n    INNER JOIN los_angeles_drivers d ON r.driver_id = d.driver_id\n    INNER JOIN driver_stats s ON r.driver_id = s.driver_id\nWHERE\n    d.driver_id = r.driver_id -- 进一步确保只选择洛杉矶司机的行程\nORDER BY\n    d.experience_years ASC",
+      "expected_result": [
+        {
+          "driver_id": "149",
+          "ride_id": "966",
+          "驾龄": "10",
+          "平均费用": "39.54166666666668"
+        },
+        {
+          "driver_id": "149",
+          "ride_id": "899",
+          "驾龄": "10",
+          "平均费用": "39.54166666666668"
+        },
+        {
+          "driver_id": "149",
+          "ride_id": "848",
+          "驾龄": "10",
+          "平均费用": "39.54166666666668"
+        },
+        {
+          "driver_id": "149",
+          "ride_id": "817",
+          "驾龄": "10",
+          "平均费用": "39.54166666666668"
+        },
+        {
+          "driver_id": "149",
+          "ride_id": "764",
+          "驾龄": "10",
+          "平均费用": "39.54166666666668"
+        },
+        {
+          "driver_id": "149",
+          "ride_id": "667",
+          "驾龄": "10",
+          "平均费用": "39.54166666666668"
+        },
+        {
+          "driver_id": "149",
+          "ride_id": "658",
+          "驾龄": "10",
+          "平均费用": "39.54166666666668"
+        },
+        {
+          "driver_id": "149",
+          "ride_id": "63",
+          "驾龄": "10",
+          "平均费用": "39.54166666666668"
+        },
+        {
+          "driver_id": "149",
+          "ride_id": "556",
+          "驾龄": "10",
+          "平均费用": "39.54166666666668"
+        },
+        {
+          "driver_id": "149",
+          "ride_id": "508",
+          "驾龄": "10",
+          "平均费用": "39.54166666666668"
+        },
+        {
+          "driver_id": "149",
+          "ride_id": "38",
+          "驾龄": "10",
+          "平均费用": "39.54166666666668"
+        },
+        {
+          "driver_id": "149",
+          "ride_id": "310",
+          "驾龄": "10",
+          "平均费用": "39.54166666666668"
+        },
+        {
+          "driver_id": "102",
+          "ride_id": "261",
+          "驾龄": "19",
+          "平均费用": "32.905833333333334"
+        },
+        {
+          "driver_id": "102",
+          "ride_id": "263",
+          "驾龄": "19",
+          "平均费用": "32.905833333333334"
+        },
+        {
+          "driver_id": "102",
+          "ride_id": "298",
+          "驾龄": "19",
+          "平均费用": "32.905833333333334"
+        },
+        {
+          "driver_id": "102",
+          "ride_id": "347",
+          "驾龄": "19",
+          "平均费用": "32.905833333333334"
+        },
+        {
+          "driver_id": "102",
+          "ride_id": "388",
+          "驾龄": "19",
+          "平均费用": "32.905833333333334"
+        },
+        {
+          "driver_id": "102",
+          "ride_id": "409",
+          "驾龄": "19",
+          "平均费用": "32.905833333333334"
+        },
+        {
+          "driver_id": "102",
+          "ride_id": "588",
+          "驾龄": "19",
+          "平均费用": "32.905833333333334"
+        },
+        {
+          "driver_id": "102",
+          "ride_id": "818",
+          "驾龄": "19",
+          "平均费用": "32.905833333333334"
+        },
+        {
+          "driver_id": "102",
+          "ride_id": "855",
+          "驾龄": "19",
+          "平均费用": "32.905833333333334"
+        },
+        {
+          "driver_id": "102",
+          "ride_id": "893",
+          "驾龄": "19",
+          "平均费用": "32.905833333333334"
+        },
+        {
+          "driver_id": "102",
+          "ride_id": "910",
+          "驾龄": "19",
+          "平均费用": "32.905833333333334"
+        },
+        {
+          "driver_id": "102",
+          "ride_id": "922",
+          "驾龄": "19",
+          "平均费用": "32.905833333333334"
+        },
+        {
+          "driver_id": "168",
+          "ride_id": "104",
+          "驾龄": "19",
+          "平均费用": "55.02583333333334"
+        },
+        {
+          "driver_id": "168",
+          "ride_id": "211",
+          "驾龄": "19",
+          "平均费用": "55.02583333333334"
+        },
+        {
+          "driver_id": "168",
+          "ride_id": "268",
+          "驾龄": "19",
+          "平均费用": "55.02583333333334"
+        },
+        {
+          "driver_id": "168",
+          "ride_id": "295",
+          "驾龄": "19",
+          "平均费用": "55.02583333333334"
+        },
+        {
+          "driver_id": "168",
+          "ride_id": "387",
+          "驾龄": "19",
+          "平均费用": "55.02583333333334"
+        },
+        {
+          "driver_id": "168",
+          "ride_id": "418",
+          "驾龄": "19",
+          "平均费用": "55.02583333333334"
+        },
+        {
+          "driver_id": "168",
+          "ride_id": "512",
+          "驾龄": "19",
+          "平均费用": "55.02583333333334"
+        },
+        {
+          "driver_id": "168",
+          "ride_id": "628",
+          "驾龄": "19",
+          "平均费用": "55.02583333333334"
+        },
+        {
+          "driver_id": "168",
+          "ride_id": "736",
+          "驾龄": "19",
+          "平均费用": "55.02583333333334"
+        },
+        {
+          "driver_id": "168",
+          "ride_id": "743",
+          "驾龄": "19",
+          "平均费用": "55.02583333333334"
+        },
+        {
+          "driver_id": "168",
+          "ride_id": "782",
+          "驾龄": "19",
+          "平均费用": "55.02583333333334"
+        },
+        {
+          "driver_id": "168",
+          "ride_id": "949",
+          "驾龄": "19",
+          "平均费用": "55.02583333333334"
+        },
+        {
+          "driver_id": "137",
+          "ride_id": "281",
+          "驾龄": "20",
+          "平均费用": "32.25727272727273"
+        },
+        {
+          "driver_id": "137",
+          "ride_id": "277",
+          "驾龄": "20",
+          "平均费用": "32.25727272727273"
+        },
+        {
+          "driver_id": "137",
+          "ride_id": "125",
+          "驾龄": "20",
+          "平均费用": "32.25727272727273"
+        },
+        {
+          "driver_id": "137",
+          "ride_id": "973",
+          "驾龄": "20",
+          "平均费用": "32.25727272727273"
+        },
+        {
+          "driver_id": "137",
+          "ride_id": "97",
+          "驾龄": "20",
+          "平均费用": "32.25727272727273"
+        },
+        {
+          "driver_id": "137",
+          "ride_id": "801",
+          "驾龄": "20",
+          "平均费用": "32.25727272727273"
+        },
+        {
+          "driver_id": "137",
+          "ride_id": "8",
+          "驾龄": "20",
+          "平均费用": "32.25727272727273"
+        },
+        {
+          "driver_id": "137",
+          "ride_id": "590",
+          "驾龄": "20",
+          "平均费用": "32.25727272727273"
+        },
+        {
+          "driver_id": "137",
+          "ride_id": "511",
+          "驾龄": "20",
+          "平均费用": "32.25727272727273"
+        },
+        {
+          "driver_id": "137",
+          "ride_id": "506",
+          "驾龄": "20",
+          "平均费用": "32.25727272727273"
+        },
+        {
+          "driver_id": "137",
+          "ride_id": "362",
+          "驾龄": "20",
+          "平均费用": "32.25727272727273"
+        },
+        {
+          "driver_id": "120",
+          "ride_id": "718",
+          "驾龄": "3",
+          "平均费用": "40.81583333333334"
+        },
+        {
+          "driver_id": "120",
+          "ride_id": "793",
+          "驾龄": "3",
+          "平均费用": "40.81583333333334"
+        },
+        {
+          "driver_id": "120",
+          "ride_id": "881",
+          "驾龄": "3",
+          "平均费用": "40.81583333333334"
+        },
+        {
+          "driver_id": "165",
+          "ride_id": "180",
+          "驾龄": "3",
+          "平均费用": "30.918181818181814"
+        },
+        {
+          "driver_id": "165",
+          "ride_id": "284",
+          "驾龄": "3",
+          "平均费用": "30.918181818181814"
+        },
+        {
+          "driver_id": "165",
+          "ride_id": "324",
+          "驾龄": "3",
+          "平均费用": "30.918181818181814"
+        },
+        {
+          "driver_id": "165",
+          "ride_id": "424",
+          "驾龄": "3",
+          "平均费用": "30.918181818181814"
+        },
+        {
+          "driver_id": "165",
+          "ride_id": "425",
+          "驾龄": "3",
+          "平均费用": "30.918181818181814"
+        },
+        {
+          "driver_id": "165",
+          "ride_id": "570",
+          "驾龄": "3",
+          "平均费用": "30.918181818181814"
+        },
+        {
+          "driver_id": "165",
+          "ride_id": "596",
+          "驾龄": "3",
+          "平均费用": "30.918181818181814"
+        },
+        {
+          "driver_id": "165",
+          "ride_id": "70",
+          "驾龄": "3",
+          "平均费用": "30.918181818181814"
+        },
+        {
+          "driver_id": "165",
+          "ride_id": "784",
+          "驾龄": "3",
+          "平均费用": "30.918181818181814"
+        },
+        {
+          "driver_id": "165",
+          "ride_id": "804",
+          "驾龄": "3",
+          "平均费用": "30.918181818181814"
+        },
+        {
+          "driver_id": "165",
+          "ride_id": "816",
+          "驾龄": "3",
+          "平均费用": "30.918181818181814"
+        },
+        {
+          "driver_id": "120",
+          "ride_id": "195",
+          "驾龄": "3",
+          "平均费用": "40.81583333333334"
+        },
+        {
+          "driver_id": "120",
+          "ride_id": "339",
+          "驾龄": "3",
+          "平均费用": "40.81583333333334"
+        },
+        {
+          "driver_id": "120",
+          "ride_id": "371",
+          "驾龄": "3",
+          "平均费用": "40.81583333333334"
+        },
+        {
+          "driver_id": "120",
+          "ride_id": "399",
+          "驾龄": "3",
+          "平均费用": "40.81583333333334"
+        },
+        {
+          "driver_id": "120",
+          "ride_id": "4",
+          "驾龄": "3",
+          "平均费用": "40.81583333333334"
+        },
+        {
+          "driver_id": "120",
+          "ride_id": "445",
+          "驾龄": "3",
+          "平均费用": "40.81583333333334"
+        },
+        {
+          "driver_id": "120",
+          "ride_id": "449",
+          "驾龄": "3",
+          "平均费用": "40.81583333333334"
+        },
+        {
+          "driver_id": "120",
+          "ride_id": "477",
+          "驾龄": "3",
+          "平均费用": "40.81583333333334"
+        },
+        {
+          "driver_id": "120",
+          "ride_id": "480",
+          "驾龄": "3",
+          "平均费用": "40.81583333333334"
+        },
+        {
+          "driver_id": "185",
+          "ride_id": "706",
+          "驾龄": "4",
+          "平均费用": "53.614615384615384"
+        },
+        {
+          "driver_id": "185",
+          "ride_id": "821",
+          "驾龄": "4",
+          "平均费用": "53.614615384615384"
+        },
+        {
+          "driver_id": "185",
+          "ride_id": "940",
+          "驾龄": "4",
+          "平均费用": "53.614615384615384"
+        },
+        {
+          "driver_id": "185",
+          "ride_id": "207",
+          "驾龄": "4",
+          "平均费用": "53.614615384615384"
+        },
+        {
+          "driver_id": "185",
+          "ride_id": "265",
+          "驾龄": "4",
+          "平均费用": "53.614615384615384"
+        },
+        {
+          "driver_id": "185",
+          "ride_id": "405",
+          "驾龄": "4",
+          "平均费用": "53.614615384615384"
+        },
+        {
+          "driver_id": "185",
+          "ride_id": "469",
+          "驾龄": "4",
+          "平均费用": "53.614615384615384"
+        },
+        {
+          "driver_id": "185",
+          "ride_id": "527",
+          "驾龄": "4",
+          "平均费用": "53.614615384615384"
+        },
+        {
+          "driver_id": "185",
+          "ride_id": "558",
+          "驾龄": "4",
+          "平均费用": "53.614615384615384"
+        },
+        {
+          "driver_id": "185",
+          "ride_id": "620",
+          "驾龄": "4",
+          "平均费用": "53.614615384615384"
+        },
+        {
+          "driver_id": "185",
+          "ride_id": "663",
+          "驾龄": "4",
+          "平均费用": "53.614615384615384"
+        },
+        {
+          "driver_id": "185",
+          "ride_id": "678",
+          "驾龄": "4",
+          "平均费用": "53.614615384615384"
+        },
+        {
+          "driver_id": "185",
+          "ride_id": "725",
+          "驾龄": "4",
+          "平均费用": "53.614615384615384"
+        },
+        {
+          "driver_id": "107",
+          "ride_id": "708",
+          "驾龄": "5",
+          "平均费用": "24.346363636363638"
+        },
+        {
+          "driver_id": "107",
+          "ride_id": "882",
+          "驾龄": "5",
+          "平均费用": "24.346363636363638"
+        },
+        {
+          "driver_id": "107",
+          "ride_id": "920",
+          "驾龄": "5",
+          "平均费用": "24.346363636363638"
+        },
+        {
+          "driver_id": "107",
+          "ride_id": "20",
+          "驾龄": "5",
+          "平均费用": "24.346363636363638"
+        },
+        {
+          "driver_id": "107",
+          "ride_id": "304",
+          "驾龄": "5",
+          "平均费用": "24.346363636363638"
+        },
+        {
+          "driver_id": "107",
+          "ride_id": "356",
+          "驾龄": "5",
+          "平均费用": "24.346363636363638"
+        },
+        {
+          "driver_id": "107",
+          "ride_id": "476",
+          "驾龄": "5",
+          "平均费用": "24.346363636363638"
+        },
+        {
+          "driver_id": "107",
+          "ride_id": "569",
+          "驾龄": "5",
+          "平均费用": "24.346363636363638"
+        },
+        {
+          "driver_id": "107",
+          "ride_id": "604",
+          "驾龄": "5",
+          "平均费用": "24.346363636363638"
+        },
+        {
+          "driver_id": "107",
+          "ride_id": "609",
+          "驾龄": "5",
+          "平均费用": "24.346363636363638"
+        },
+        {
+          "driver_id": "107",
+          "ride_id": "837",
+          "驾龄": "5",
+          "平均费用": "24.346363636363638"
+        },
+        {
+          "driver_id": "108",
+          "ride_id": "291",
+          "驾龄": "7",
+          "平均费用": "40.056"
+        },
+        {
+          "driver_id": "108",
+          "ride_id": "201",
+          "驾龄": "7",
+          "平均费用": "40.056"
+        },
+        {
+          "driver_id": "108",
+          "ride_id": "145",
+          "驾龄": "7",
+          "平均费用": "40.056"
+        },
+        {
+          "driver_id": "108",
+          "ride_id": "84",
+          "驾龄": "7",
+          "平均费用": "40.056"
+        },
+        {
+          "driver_id": "108",
+          "ride_id": "993",
+          "驾龄": "7",
+          "平均费用": "40.056"
+        },
+        {
+          "driver_id": "108",
+          "ride_id": "998",
+          "驾龄": "7",
+          "平均费用": "40.056"
+        },
+        {
+          "driver_id": "108",
+          "ride_id": "785",
+          "驾龄": "7",
+          "平均费用": "40.056"
+        },
+        {
+          "driver_id": "108",
+          "ride_id": "75",
+          "驾龄": "7",
+          "平均费用": "40.056"
+        },
+        {
+          "driver_id": "108",
+          "ride_id": "714",
+          "驾龄": "7",
+          "平均费用": "40.056"
+        },
+        {
+          "driver_id": "108",
+          "ride_id": "649",
+          "驾龄": "7",
+          "平均费用": "40.056"
+        },
+        {
+          "driver_id": "108",
+          "ride_id": "572",
+          "驾龄": "7",
+          "平均费用": "40.056"
+        },
+        {
+          "driver_id": "108",
+          "ride_id": "400",
+          "驾龄": "7",
+          "平均费用": "40.056"
+        },
+        {
+          "driver_id": "108",
+          "ride_id": "379",
+          "驾龄": "7",
+          "平均费用": "40.056"
+        },
+        {
+          "driver_id": "108",
+          "ride_id": "296",
+          "驾龄": "7",
+          "平均费用": "40.056"
+        },
+        {
+          "driver_id": "108",
+          "ride_id": "245",
+          "驾龄": "7",
+          "平均费用": "40.056"
+        },
+        {
+          "driver_id": "161",
+          "ride_id": "761",
+          "驾龄": "9",
+          "平均费用": "34.00363636363637"
+        },
+        {
+          "driver_id": "161",
+          "ride_id": "751",
+          "驾龄": "9",
+          "平均费用": "34.00363636363637"
+        },
+        {
+          "driver_id": "161",
+          "ride_id": "705",
+          "驾龄": "9",
+          "平均费用": "34.00363636363637"
+        },
+        {
+          "driver_id": "161",
+          "ride_id": "607",
+          "驾龄": "9",
+          "平均费用": "34.00363636363637"
+        },
+        {
+          "driver_id": "161",
+          "ride_id": "543",
+          "驾龄": "9",
+          "平均费用": "34.00363636363637"
+        },
+        {
+          "driver_id": "161",
+          "ride_id": "498",
+          "驾龄": "9",
+          "平均费用": "34.00363636363637"
+        },
+        {
+          "driver_id": "161",
+          "ride_id": "187",
+          "驾龄": "9",
+          "平均费用": "34.00363636363637"
+        },
+        {
+          "driver_id": "161",
+          "ride_id": "168",
+          "驾龄": "9",
+          "平均费用": "34.00363636363637"
+        },
+        {
+          "driver_id": "161",
+          "ride_id": "138",
+          "驾龄": "9",
+          "平均费用": "34.00363636363637"
+        },
+        {
+          "driver_id": "161",
+          "ride_id": "13",
+          "驾龄": "9",
+          "平均费用": "34.00363636363637"
+        },
+        {
+          "driver_id": "161",
+          "ride_id": "83",
+          "驾龄": "9",
+          "平均费用": "34.00363636363637"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何统计芝加哥司机在不同活跃状态下的平均服务年限，并按年限长短排序？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 177,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with chicago_drivers as (\n    select\n        active_status,\n        experience_years\n    from\n        city_ride_drivers_data\n    where\n        city = 'Chicago'\n)\nselect\n    active_status as `active_status`,\n    avg(CAST(experience_years AS REAL)) as `average_experience`\nfrom\n    chicago_drivers\ngroup by\n    active_status\norder by\n    `average_experience` desc",
+      "expected_result": [
+        {
+          "active_status": "Inactive",
+          "average_experience": "11.615384615384615"
+        },
+        {
+          "active_status": "Active",
+          "average_experience": "10.142857142857142"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": false,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何获取使用SAVE20促销码的旧金山行程数据，并计算司机总收入排名？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 179,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with filtered_rides as (\n    select\n        driver_id,\n        fare\n    from\n        city_ride_rides_data\n    where\n        city = 'San Francisco'\n        and promo_code = 'SAVE20'\n),\njoined_data as (\n    select\n        fr.driver_id,\n        CAST(fr.fare AS REAL) as fare\n    from\n        filtered_rides fr\n        join city_ride_drivers_data d on fr.driver_id = d.driver_id\n),\ndriver_income as (\n    select\n        driver_id,\n        sum(fare) as total_income\n    from\n        joined_data\n    group by\n        driver_id\n)\nselect\n    driver_id as `driver_id`,\n    total_income as `总收入`\nfrom\n    driver_income",
+      "expected_result": [
+        {
+          "driver_id": "106",
+          "总收入": "135.8"
+        },
+        {
+          "driver_id": "107",
+          "总收入": "1.69"
+        },
+        {
+          "driver_id": "108",
+          "总收入": "43.15"
+        },
+        {
+          "driver_id": "113",
+          "总收入": "87.25"
+        },
+        {
+          "driver_id": "116",
+          "总收入": "33.3"
+        },
+        {
+          "driver_id": "117",
+          "总收入": "54.29"
+        },
+        {
+          "driver_id": "120",
+          "总收入": "18.39"
+        },
+        {
+          "driver_id": "123",
+          "总收入": "28.52"
+        },
+        {
+          "driver_id": "127",
+          "总收入": "96.4"
+        },
+        {
+          "driver_id": "133",
+          "总收入": "16.15"
+        },
+        {
+          "driver_id": "135",
+          "总收入": "11.41"
+        },
+        {
+          "driver_id": "138",
+          "总收入": "66.08"
+        },
+        {
+          "driver_id": "139",
+          "总收入": "27.84"
+        },
+        {
+          "driver_id": "140",
+          "总收入": "120.77"
+        },
+        {
+          "driver_id": "142",
+          "总收入": "14.62"
+        },
+        {
+          "driver_id": "144",
+          "总收入": "122.25"
+        },
+        {
+          "driver_id": "146",
+          "总收入": "137.89"
+        },
+        {
+          "driver_id": "148",
+          "总收入": "112.92"
+        },
+        {
+          "driver_id": "149",
+          "总收入": "8.04"
+        },
+        {
+          "driver_id": "151",
+          "总收入": "11.16"
+        },
+        {
+          "driver_id": "152",
+          "总收入": "45.05"
+        },
+        {
+          "driver_id": "153",
+          "总收入": "53.66"
+        },
+        {
+          "driver_id": "155",
+          "总收入": "91.92"
+        },
+        {
+          "driver_id": "157",
+          "总收入": "11.7"
+        },
+        {
+          "driver_id": "158",
+          "总收入": "127.79"
+        },
+        {
+          "driver_id": "161",
+          "总收入": "68.19"
+        },
+        {
+          "driver_id": "162",
+          "总收入": "80.1"
+        },
+        {
+          "driver_id": "169",
+          "总收入": "13.89"
+        },
+        {
+          "driver_id": "177",
+          "总收入": "98.82"
+        },
+        {
+          "driver_id": "181",
+          "总收入": "36.08"
+        },
+        {
+          "driver_id": "182",
+          "总收入": "27.919999999999998"
+        },
+        {
+          "driver_id": "183",
+          "总收入": "31.72"
+        },
+        {
+          "driver_id": "185",
+          "总收入": "40.17"
+        },
+        {
+          "driver_id": "190",
+          "总收入": "58.89"
+        },
+        {
+          "driver_id": "191",
+          "总收入": "5.47"
+        },
+        {
+          "driver_id": "193",
+          "总收入": "28.64"
+        },
+        {
+          "driver_id": "196",
+          "总收入": "49.03"
+        },
+        {
+          "driver_id": "197",
+          "总收入": "16.41"
+        },
+        {
+          "driver_id": "198",
+          "总收入": "40.31"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": false,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何统计各城市活跃司机的总行驶里程和平均费用，并要求总里程超过200公里的司机显示其日均收入？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 184,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH active_drivers AS (\n SELECT\n driver_id,\n city\n FROM\n city_ride_drivers_data\n WHERE\n active_status = 'Active'\n),\ncity_ride_data AS (\n SELECT\n r.distance_km,\n r.fare,\n r.driver_id,\n r.date,\n d.city\n FROM\n city_ride_rides_data r\n INNER JOIN active_drivers d ON r.driver_id = d.driver_id\n),\ncity_summary AS (\n SELECT\n city,\n SUM(CAST(distance_km AS REAL)) AS 总行驶里程,\n AVG(CAST(fare AS REAL)) AS 平均费用\n FROM\n city_ride_data\n GROUP BY\n city\n),\ndriver_metrics AS (\n SELECT\n driver_id,\n city,\n SUM(CAST(distance_km AS REAL)) AS total_km,\n SUM(CAST(fare AS REAL)) AS total_fare,\n -- SQLite doesn't have TO_DATE. Assuming 'date' is a string in 'MM/dd/yyyy' format,\n -- we count distinct string values to represent days.\n COUNT(DISTINCT date) AS active_days\n FROM\n city_ride_data\n GROUP BY\n driver_id,\n city\n),\nqualified_drivers AS (\n SELECT\n city,\n total_fare / active_days AS 日均收入\n FROM\n driver_metrics\n WHERE\n total_km > 200\n)\nSELECT\n cs.city AS 城市,\n cs.总行驶里程,\n cs.平均费用,\n AVG(qd.日均收入) AS 日均收入\nFROM\n city_summary cs\n LEFT JOIN qualified_drivers qd ON cs.city = qd.city\nGROUP BY\n cs.city,\n cs.总行驶里程,\n cs.平均费用",
+      "expected_result": [
+        {
+          "城市": "Chicago",
+          "总行驶里程": "2098.5",
+          "平均费用": "44.42581395348837",
+          "日均收入": "52.01507226107226"
+        },
+        {
+          "城市": "Los Angeles",
+          "总行驶里程": "4286.7",
+          "平均费用": "42.37029069767441",
+          "日均收入": "51.887509860509866"
+        },
+        {
+          "城市": "Miami",
+          "总行驶里程": "1190.2",
+          "平均费用": "39.771509433962265",
+          "日均收入": "47.452962962962964"
+        },
+        {
+          "城市": "New York",
+          "总行驶里程": "2254.2",
+          "平均费用": "43.40418604651163",
+          "日均收入": "49.34615165390165"
+        },
+        {
+          "城市": "San Francisco",
+          "总行驶里程": "1863.9",
+          "平均费用": "40.108666666666664",
+          "日均收入": "53.8782077991453"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何找出纽约行程中按距离排名的前10%高里程司机，并统计他们的总费用超过500美元的记录？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 215,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with ny_rides as (\n    select\n        driver_id,\n        distance_km,\n        fare\n    from\n        city_ride_rides_data\n    where\n        city = 'New York'\n),\ndriver_stats as (\n    select\n        driver_id,\n        sum(CAST(distance_km AS REAL)) as sum_distance,\n        sum(CAST(fare AS REAL)) as total_fare\n    from\n        ny_rides\n    group by\n        driver_id\n),\nranked_drivers as (\n    select\n        driver_id,\n        sum_distance,\n        total_fare,\n        row_number() over (\n            order by\n                sum_distance desc\n        ) as rn,\n        count(*) over () as total_count\n    from\n        driver_stats\n)\nselect\n    driver_id as `driver_id`,\n    sum_distance,\n    total_fare\nfrom\n    ranked_drivers\nwhere\n    rn <= ceil(total_count * 0.1)\n    and total_fare < 500",
+      "expected_result": [
+        {
+          "driver_id": "181",
+          "sum_distance": "174.29999999999998",
+          "total_fare": "357.61000000000007"
+        },
+        {
+          "driver_id": "158",
+          "sum_distance": "153.20000000000002",
+          "total_fare": "338.46000000000004"
+        },
+        {
+          "driver_id": "198",
+          "sum_distance": "139.8",
+          "total_fare": "156.42"
+        },
+        {
+          "driver_id": "190",
+          "sum_distance": "139.1",
+          "total_fare": "283.51"
+        },
+        {
+          "driver_id": "178",
+          "sum_distance": "122.8",
+          "total_fare": "333.4"
+        },
+        {
+          "driver_id": "171",
+          "sum_distance": "117.4",
+          "total_fare": "124.06"
+        },
+        {
+          "driver_id": "146",
+          "sum_distance": "117.0",
+          "total_fare": "281.98"
+        },
+        {
+          "driver_id": "109",
+          "sum_distance": "110.29999999999998",
+          "total_fare": "204.92000000000002"
+        },
+        {
+          "driver_id": "168",
+          "sum_distance": "108.60000000000001",
+          "total_fare": "215.47000000000003"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": false,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何分析纽约司机接单量与评分的关系，并筛选评分高于4.5的活跃司机？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 216,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with ny_rides as (\nselect\ndriver_id\nfrom\ncity_ride_rides_data\nwhere\ncity = 'New York'\n),\nactive_high_rating_drivers as (\nselect\ndriver_id,\naverage_rating\nfrom\ncity_ride_drivers_data\nwhere\nactive_status = 'Active'\nand CAST(average_rating AS REAL) > 4.5\n)\nselect\na.driver_id as `driver_id`,\ncount(r.driver_id) as `ride_count`\nfrom\nactive_high_rating_drivers a\ninner join ny_rides r on a.driver_id = r.driver_id\ngroup by\na.driver_id,\na.average_rating",
+      "expected_result": [
+        {
+          "driver_id": "142",
+          "ride_count": "3"
+        },
+        {
+          "driver_id": "132",
+          "ride_count": "2"
+        },
+        {
+          "driver_id": "119",
+          "ride_count": "3"
+        },
+        {
+          "driver_id": "145",
+          "ride_count": "5"
+        },
+        {
+          "driver_id": "126",
+          "ride_count": "3"
+        },
+        {
+          "driver_id": "108",
+          "ride_count": "4"
+        },
+        {
+          "driver_id": "168",
+          "ride_count": "4"
+        },
+        {
+          "driver_id": "174",
+          "ride_count": "2"
+        },
+        {
+          "driver_id": "177",
+          "ride_count": "2"
+        },
+        {
+          "driver_id": "185",
+          "ride_count": "2"
+        },
+        {
+          "driver_id": "182",
+          "ride_count": "3"
+        },
+        {
+          "driver_id": "131",
+          "ride_count": "3"
+        },
+        {
+          "driver_id": "118",
+          "ride_count": "1"
+        },
+        {
+          "driver_id": "167",
+          "ride_count": "3"
+        },
+        {
+          "driver_id": "188",
+          "ride_count": "1"
+        },
+        {
+          "driver_id": "141",
+          "ride_count": "3"
+        },
+        {
+          "driver_id": "153",
+          "ride_count": "1"
+        },
+        {
+          "driver_id": "138",
+          "ride_count": "1"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "统计芝加哥司机各经验年限的行程平均距离，并标记出超过芝加哥城市总平均距离的记录。",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 226,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH driver_rides AS (\n    SELECT\n        d.experience_years,\n        CAST(r.distance_km AS REAL) AS distance_km\n    FROM\n        city_ride_drivers_data d\n        INNER JOIN city_ride_rides_data r ON d.driver_id = r.driver_id\n    WHERE\n        d.city = 'Chicago'\n),\nexperience_avg AS (\n    SELECT\n        experience_years,\n        AVG(distance_km) AS group_avg\n    FROM\n        driver_rides\n    GROUP BY\n        experience_years\n),\ncity_avg AS (\n    SELECT\n        AVG(distance_km) AS city_total_avg\n    FROM\n        driver_rides\n)\nSELECT\n    experience_years AS \"经验年限\",\n    group_avg AS \"平均距离\",\n    CASE\n        WHEN group_avg > (\n            SELECT\n                city_total_avg\n            FROM\n                city_avg\n        ) THEN 'Yes'\n        ELSE 'No'\n    END AS \"是否超过总平均\"\nFROM\n    experience_avg\nORDER BY \n    CASE experience_years\n        WHEN 16 THEN 1\n        WHEN 4 THEN 2\n        WHEN 20 THEN 3\n        WHEN 3 THEN 4\n        WHEN 15 THEN 5\n        WHEN 14 THEN 6\n        WHEN 9 THEN 7\n        WHEN 17 THEN 8\n        WHEN 2 THEN 9\n        WHEN 19 THEN 10\n        WHEN 8 THEN 11\n        WHEN 7 THEN 12\n    END",
+      "expected_result": [
+        {
+          "经验年限": "16",
+          "平均距离": "25.404761904761905",
+          "是否超过总平均": "No"
+        },
+        {
+          "经验年限": "4",
+          "平均距离": "23.762500000000003",
+          "是否超过总平均": "No"
+        },
+        {
+          "经验年限": "20",
+          "平均距离": "24.117142857142856",
+          "是否超过总平均": "No"
+        },
+        {
+          "经验年限": "3",
+          "平均距离": "28.34444444444445",
+          "是否超过总平均": "Yes"
+        },
+        {
+          "经验年限": "15",
+          "平均距离": "22.663636363636364",
+          "是否超过总平均": "No"
+        },
+        {
+          "经验年限": "14",
+          "平均距离": "29.43793103448276",
+          "是否超过总平均": "Yes"
+        },
+        {
+          "经验年限": "9",
+          "平均距离": "21.008000000000003",
+          "是否超过总平均": "No"
+        },
+        {
+          "经验年限": "17",
+          "平均距离": "31.811111111111114",
+          "是否超过总平均": "Yes"
+        },
+        {
+          "经验年限": "2",
+          "平均距离": "24.699999999999996",
+          "是否超过总平均": "No"
+        },
+        {
+          "经验年限": "19",
+          "平均距离": "29.89230769230769",
+          "是否超过总平均": "Yes"
+        },
+        {
+          "经验年限": "8",
+          "平均距离": "25.78",
+          "是否超过总平均": "Yes"
+        },
+        {
+          "经验年限": "7",
+          "平均距离": "24.373333333333335",
+          "是否超过总平均": "No"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": false,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何筛选洛杉矶的活跃司机并计算他们的行程平均评分，再按经验年数排序？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 238,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH filtered_drivers AS (\n    SELECT\n        driver_id,\n        experience_years\n    FROM\n        city_ride_drivers_data\n    WHERE\n        active_status = 'Active'\n        AND city = 'Los Angeles'\n),\njoined_data AS (\n    SELECT\n        fd.driver_id,\n        fd.experience_years,\n        CAST(r.rating AS REAL) AS rating\n    FROM\n        filtered_drivers fd\n        INNER JOIN city_ride_rides_data r ON fd.driver_id = r.driver_id\n)\nSELECT\n    driver_id AS `driver_id`,\n    AVG(rating) AS `平均行程评分`\nFROM\n    joined_data\nGROUP BY\n    driver_id\nORDER BY\n    MAX(experience_years) ASC",
+      "expected_result": [
+        {
+          "driver_id": "120",
+          "平均行程评分": "4.341666666666667"
+        },
+        {
+          "driver_id": "155",
+          "平均行程评分": "4.366666666666666"
+        },
+        {
+          "driver_id": "165",
+          "平均行程评分": "4.363636363636363"
+        },
+        {
+          "driver_id": "185",
+          "平均行程评分": "4.107692307692307"
+        },
+        {
+          "driver_id": "197",
+          "平均行程评分": "4.35"
+        },
+        {
+          "driver_id": "132",
+          "平均行程评分": "4.033333333333333"
+        },
+        {
+          "driver_id": "108",
+          "平均行程评分": "4.206666666666667"
+        },
+        {
+          "driver_id": "161",
+          "平均行程评分": "4.090909090909091"
+        },
+        {
+          "driver_id": "149",
+          "平均行程评分": "4.325"
+        },
+        {
+          "driver_id": "193",
+          "平均行程评分": "4.457142857142857"
+        },
+        {
+          "driver_id": "167",
+          "平均行程评分": "4.39"
+        },
+        {
+          "driver_id": "188",
+          "平均行程评分": "4.46"
+        },
+        {
+          "driver_id": "102",
+          "平均行程评分": "4.041666666666667"
+        },
+        {
+          "driver_id": "168",
+          "平均行程评分": "4.166666666666667"
+        },
+        {
+          "driver_id": "171",
+          "平均行程评分": "3.975"
+        },
+        {
+          "driver_id": "137",
+          "平均行程评分": "3.972727272727273"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": false,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些城市中活跃司机的总行程次数超过50次，且总车费收入超过1000美元？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 255,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH active_drivers AS (\n    SELECT\n        driver_id,\n        city\n    FROM\n        city_ride_drivers_data\n    WHERE\n        active_status = 'Active'\n),\n-- 关联rides表并提取所需字段\nrides_joined AS (\n    SELECT\n        r.driver_id,\n        d.city,\n        r.fare\n    FROM\n        city_ride_rides_data r\n        INNER JOIN active_drivers d ON r.driver_id = d.driver_id\n)\n-- 按城市聚合并筛选结果\nSELECT\n    city AS `city`,\n    COUNT(*) AS `total_rides`,\n    SUM(CAST(fare AS REAL)) AS `total_fare`\nFROM\n    rides_joined\nGROUP BY\n    city\nHAVING\n    total_rides > 50\n    AND total_fare > 1000",
+      "expected_result": [
+        {
+          "city": "Los Angeles"
+        },
+        {
+          "city": "Chicago"
+        },
+        {
+          "city": "New York"
+        },
+        {
+          "city": "San Francisco"
+        },
+        {
+          "city": "Miami"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "统计芝加哥地区使用过促销码的司机单均收入，并按经验年限分组显示最高收入组？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 258,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH filtered_data AS (\n    SELECT\n        d.driver_id,\n        d.experience_years,\n        CAST(r.fare AS REAL) AS fare\n    FROM\n        city_ride_drivers_data d\n        INNER JOIN city_ride_rides_data r ON d.driver_id = r.driver_id\n    WHERE\n        d.city = 'Chicago'\n        AND r.promo_code IS NOT NULL\n        AND r.promo_code <> ''\n),\ndriver_avg_fares AS (\n    SELECT\n        driver_id,\n        experience_years,\n        AVG(fare) AS avg_fare_per_ride -- 计算每个司机的平均每单收入\n    FROM\n        filtered_data\n    GROUP BY\n        driver_id,\n        experience_years\n),\n-- 保留原经验年限组平均计算\ngroup_avg_fares AS (\n    SELECT\n        experience_years,\n        AVG(fare) AS group_avg_fare -- 每组平均每单收入\n    FROM\n        filtered_data\n    GROUP BY\n        experience_years\n),\n-- 保留原排名逻辑\nranked_groups AS (\n    SELECT\n        experience_years,\n        group_avg_fare,\n        RANK() OVER (\n            ORDER BY\n                group_avg_fare DESC\n        ) AS rnk\n    FROM\n        group_avg_fares\n)\n-- 最终结果：展示最高收入组及组内司机的个人收入\nSELECT\n    d.experience_years,\n    d.avg_fare_per_ride AS driver_avg_fare,\n    -- 司机个人单均收入\n    g.group_avg_fare -- 所在经验组的平均单均收入\nFROM\n    driver_avg_fares d\n    JOIN ranked_groups g ON d.experience_years = g.experience_years\nWHERE\n    g.rnk = 1 -- 只显示最高收入经验组中的司机\nORDER BY\n    d.avg_fare_per_ride DESC",
+      "expected_result": [
+        {
+          "experience_years": "8",
+          "driver_avg_fare": "67.4725",
+          "group_avg_fare": "67.4725"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "找出使用折扣码且评分高于司机平均的纽约行程，计算实际支付金额并列出金额最高的前五单。",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 259,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH joined_data AS (\n    -- 关联司机与行程数据，并过滤纽约地区且使用折扣码的记录\n    SELECT\n        r.ride_id,\n        r.driver_id,\n        r.city,\n        r.promo_code,\n        CAST(r.rating AS REAL) AS ride_rating,\n        CAST(d.average_rating AS REAL) AS driver_avg_rating,\n        CAST(r.fare AS REAL) AS original_fare\n    FROM\n        city_ride_rides_data r\n        INNER JOIN city_ride_drivers_data d ON r.driver_id = d.driver_id\n    WHERE\n        r.city = 'New York'\n        AND r.promo_code IS NOT NULL\n        AND r.promo_code != ''\n),\n-- 筛选评分高于司机平均的行程\nfiltered_rides AS (\n    SELECT\n        ride_id,\n        promo_code,\n        original_fare\n    FROM\n        joined_data\n    WHERE\n        ride_rating > driver_avg_rating\n),\n-- 根据折扣码类型计算实际支付金额\npayment_calculation AS (\n    SELECT\n        ride_id,\n        original_fare * (\n            CASE\n                WHEN promo_code = 'SAVE20' THEN 0.8\n                WHEN promo_code = 'DISCOUNT10' THEN 0.9\n                WHEN promo_code = 'WELCOME5' THEN 0.95\n                ELSE 1.0\n            END\n        ) AS actual_fare\n    FROM\n        filtered_rides\n),\n-- 使用 RANK() 计算支付金额的排名\nranked_payments AS (\n    SELECT\n        ride_id,\n        actual_fare,\n        RANK() OVER (\n            ORDER BY\n                actual_fare DESC\n        ) AS payment_rank\n    FROM\n        payment_calculation\n) -- 输出支付金额最高的前五单\nSELECT\n    ride_id AS `ride_id`,\n    actual_fare AS `实际支付金额`\nFROM\n    ranked_payments\nWHERE\n    payment_rank <= 5 -- 只选择前五个排名\nORDER BY\n    actual_fare DESC",
+      "expected_result": [
+        {
+          "ride_id": "907",
+          "实际支付金额": "122.43"
+        },
+        {
+          "ride_id": "406",
+          "实际支付金额": "100.85"
+        },
+        {
+          "ride_id": "249",
+          "实际支付金额": "95.84"
+        },
+        {
+          "ride_id": "441",
+          "实际支付金额": "91.78"
+        },
+        {
+          "ride_id": "70",
+          "实际支付金额": "91.25"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何统计芝加哥司机中使用过促销码的行程平均时长，并筛选出时长高于城市平均的司机？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 263,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH chicago_drivers AS (\n    SELECT\n        driver_id\n    FROM\n        city_ride_drivers_data\n    WHERE\n        city = 'Chicago'\n),\npromo_rides AS (\n    SELECT\n        rides.driver_id,\n        CAST(rides.duration_min AS REAL) AS duration\n    FROM\n        city_ride_rides_data rides\n        INNER JOIN chicago_drivers ON rides.driver_id = chicago_drivers.driver_id\n    WHERE\n        rides.promo_code IS NOT NULL\n        AND rides.promo_code != ''\n),\ndriver_avg_duration AS (\n    SELECT\n        driver_id,\n        AVG(duration) AS avg_duration\n    FROM\n        promo_rides\n    GROUP BY\n        driver_id\n)\nSELECT\n    driver_id AS `driver_id`,\n    avg_duration AS `平均时长`\nFROM\n    driver_avg_duration\nWHERE\n    avg_duration > 50",
+      "expected_result": [
+        {
+          "driver_id": "124",
+          "平均时长": "52.25"
+        },
+        {
+          "driver_id": "146",
+          "平均时长": "72.83333333333333"
+        },
+        {
+          "driver_id": "148",
+          "平均时长": "65.5"
+        },
+        {
+          "driver_id": "158",
+          "平均时长": "58.214285714285715"
+        },
+        {
+          "driver_id": "163",
+          "平均时长": "56.666666666666664"
+        },
+        {
+          "driver_id": "178",
+          "平均时长": "52.111111111111114"
+        },
+        {
+          "driver_id": "122",
+          "平均时长": "54.0"
+        },
+        {
+          "driver_id": "151",
+          "平均时长": "62.0"
+        },
+        {
+          "driver_id": "195",
+          "平均时长": "57.0"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些城市中20年以上经验驾驶员的平均服务里程高于全市驾驶员平均水平？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 266,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH city_avg_distances AS (\n    SELECT\n        d.city,\n        AVG(CAST(r.distance_km AS REAL)) AS total_avg,\n        AVG(\n            CASE\n                WHEN CAST(d.experience_years AS INT) >= 20 THEN CAST(r.distance_km AS REAL)\n            END\n        ) AS experienced_avg\n    FROM\n        city_ride_drivers_data d\n        JOIN city_ride_rides_data r ON d.driver_id = r.driver_id\n    GROUP BY\n        d.city\n)\nSELECT\n    city AS `city`\nFROM\n    city_avg_distances\nWHERE\n    experienced_avg > total_avg",
+      "expected_result": [
+        {
+          "city": "San Francisco"
+        },
+        {
+          "city": "Miami"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "驾龄超过15年的司机在哪些城市的平均行程时长高于40分钟，且总车费超过800美元？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 276,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH experienced_drivers AS (\n    SELECT\n        driver_id\n    FROM\n        city_ride_drivers_data\n    WHERE\n        CAST(experience_years AS INT) > 15\n),\n-- 计算满足条件的城市行程统计\nride_stats AS (\n    SELECT\n        r.city,\n        AVG(CAST(r.duration_min AS REAL)) AS avg_duration,\n        SUM(CAST(r.fare AS REAL)) AS total_fare\n    FROM\n        city_ride_rides_data r\n        INNER JOIN experienced_drivers ed ON r.driver_id = ed.driver_id\n    GROUP BY\n        r.city\n    HAVING\n        avg_duration > 40\n        AND total_fare > 800\n) -- 最终输出符合指标的城市数据\nSELECT\n    city AS `城市`\nFROM\n    ride_stats",
+      "expected_result": [
+        {
+          "城市": "Miami"
+        },
+        {
+          "城市": "San Francisco"
+        },
+        {
+          "城市": "New York"
+        },
+        {
+          "城市": "Los Angeles"
+        },
+        {
+          "城市": "Chicago"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "各城市使用优惠码的行程占比及其司机平均驾龄是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 279,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH ride_promo AS (\n    SELECT\n        r.city,\n        CASE\n            WHEN r.promo_code IS NOT NULL\n            AND r.promo_code != '' THEN 1\n            ELSE 0\n        END AS is_promo,\n        CAST(d.experience_years AS REAL) AS experience\n    FROM\n        city_ride_rides_data r\n        INNER JOIN city_ride_drivers_data d ON r.driver_id = d.driver_id\n),\ncity_stats AS (\n    SELECT\n        city,\n        COUNT(*) AS total_rides,\n        SUM(is_promo) AS promo_rides,\n        AVG(experience) AS avg_experience\n    FROM\n        ride_promo\n    GROUP BY\n        city\n)\nSELECT\n    city AS `城市`,\n    promo_rides / total_rides AS `使用优惠码的行程占比`,\n    avg_experience AS `司机平均驾龄`\nFROM\n    city_stats",
+      "expected_result": [
+        {
+          "城市": "Miami",
+          "使用优惠码的行程占比": "0.6984126984126984",
+          "司机平均驾龄": "11.645502645502646"
+        },
+        {
+          "城市": "Los Angeles",
+          "使用优惠码的行程占比": "0.7601809954751131",
+          "司机平均驾龄": "11.48868778280543"
+        },
+        {
+          "城市": "San Francisco",
+          "使用优惠码的行程占比": "0.676923076923077",
+          "司机平均驾龄": "11.897435897435898"
+        },
+        {
+          "城市": "Chicago",
+          "使用优惠码的行程占比": "0.711340206185567",
+          "司机平均驾龄": "11.051546391752577"
+        },
+        {
+          "城市": "New York",
+          "使用优惠码的行程占比": "0.7810945273631841",
+          "司机平均驾龄": "11.691542288557214"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "每个城市中使用优惠码的订单中，里程费最高的前三笔订单是哪些？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 292,
+        "falcon_db_id": "20",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH filtered_rides AS (\n    SELECT\n        city,\n        ride_id,\n        distance_km,\n        promo_code,\n        fare\n    FROM\n        city_ride_rides_data\n    WHERE\n        promo_code IS NOT NULL\n        AND promo_code <> ''\n),\nranked_rides AS (\n    SELECT\n        city,\n        ride_id,\n        distance_km,\n        promo_code,\n        fare,\n        -- 改为RANK处理并列里程情况\n        RANK() OVER (\n            PARTITION BY city\n            ORDER BY\n                CAST(distance_km AS REAL) DESC\n        ) AS rank\n    FROM\n        filtered_rides\n)\nSELECT\n    city AS `城市`,\n    ride_id AS `订单id`\nFROM\n    ranked_rides\nWHERE\n    rank <= 3",
+      "expected_result": [
+        {
+          "城市": "Chicago",
+          "订单id": "443"
+        },
+        {
+          "城市": "Chicago",
+          "订单id": "177"
+        },
+        {
+          "城市": "Chicago",
+          "订单id": "532"
+        },
+        {
+          "城市": "Los Angeles",
+          "订单id": "16"
+        },
+        {
+          "城市": "Los Angeles",
+          "订单id": "198"
+        },
+        {
+          "城市": "Los Angeles",
+          "订单id": "438"
+        },
+        {
+          "城市": "Miami",
+          "订单id": "105"
+        },
+        {
+          "城市": "Miami",
+          "订单id": "983"
+        },
+        {
+          "城市": "Miami",
+          "订单id": "897"
+        },
+        {
+          "城市": "New York",
+          "订单id": "318"
+        },
+        {
+          "城市": "New York",
+          "订单id": "465"
+        },
+        {
+          "城市": "New York",
+          "订单id": "656"
+        },
+        {
+          "城市": "San Francisco",
+          "订单id": "104"
+        },
+        {
+          "城市": "San Francisco",
+          "订单id": "711"
+        },
+        {
+          "城市": "San Francisco",
+          "订单id": "302"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    }
+  ]
+}

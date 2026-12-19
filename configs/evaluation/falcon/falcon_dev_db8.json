@@ -1,0 +1,5202 @@
+{
+  "name": "falcon-dev-8",
+  "description": "Falcon benchmark dev split, database 8 (16 questions)",
+  "environment": {
+    "datasource": {
+      "name": "falcon-8",
+      "db_type": "sqlite",
+      "database_name": "datasets/falcon/dev_data/dev_databases/8/8.sqlite"
+    },
+    "semantic_config": {
+      "metrics": [
+        {
+          "name": "rating",
+          "expression": "SUM(rating)",
+          "source_table": "googleplaystore",
+          "display_name": "rating",
+          "synonyms": [],
+          "default_time_column": "last_updated"
+        }
+      ],
+      "dimensions": [
+        {
+          "name": "app",
+          "source_table": "googleplaystore",
+          "column": "app",
+          "display_name": "app",
+          "synonyms": []
+        },
+        {
+          "name": "category",
+          "source_table": "googleplaystore",
+          "column": "category",
+          "display_name": "category",
+          "synonyms": []
+        },
+        {
+          "name": "reviews",
+          "source_table": "googleplaystore",
+          "column": "reviews",
+          "display_name": "reviews",
+          "synonyms": []
+        },
+        {
+          "name": "size",
+          "source_table": "googleplaystore",
+          "column": "size",
+          "display_name": "size",
+          "synonyms": []
+        },
+        {
+          "name": "installs",
+          "source_table": "googleplaystore",
+          "column": "installs",
+          "display_name": "installs",
+          "synonyms": []
+        },
+        {
+          "name": "type",
+          "source_table": "googleplaystore",
+          "column": "type",
+          "display_name": "type",
+          "synonyms": []
+        },
+        {
+          "name": "price",
+          "source_table": "googleplaystore",
+          "column": "price",
+          "display_name": "price",
+          "synonyms": []
+        },
+        {
+          "name": "content rating",
+          "source_table": "googleplaystore",
+          "column": "content_rating",
+          "display_name": "content rating",
+          "synonyms": []
+        },
+        {
+          "name": "genres",
+          "source_table": "googleplaystore",
+          "column": "genres",
+          "display_name": "genres",
+          "synonyms": []
+        },
+        {
+          "name": "current ver",
+          "source_table": "googleplaystore",
+          "column": "current_ver",
+          "display_name": "current ver",
+          "synonyms": []
+        },
+        {
+          "name": "android ver",
+          "source_table": "googleplaystore",
+          "column": "android_ver",
+          "display_name": "android ver",
+          "synonyms": []
+        }
+      ],
+      "business_terms": [],
+      "time_rules": [],
+      "sensitive_fields": [],
+      "drilldown_rules": [],
+      "role_policies": [],
+      "default_entity_table": "googleplaystore"
+    }
+  },
+  "cases": [
+    {
+      "question": "列出每个类别中价格最高的付费应用，并按应用名称排序",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 7,
+        "falcon_db_id": "8",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH paid_apps AS (\n SELECT\n category,\n app,\n CAST(REPLACE(price, '$', '') AS REAL) AS price_value\n FROM\n googleplaystore\n WHERE\n type = 'Paid'\n AND price IS NOT NULL\n AND price != ''\n),\nranked_apps AS (\n SELECT\n category,\n app,\n price_value,\n DENSE_RANK() OVER (\n PARTITION BY category\n ORDER BY\n price_value DESC\n ) AS price_rank\n FROM\n paid_apps\n)\nSELECT\n category AS 类别,\n app AS 应用名称,\n '$' || price_value AS 价格\nFROM\n ranked_apps\nWHERE\n price_rank = 1\nORDER BY\n app ASC",
+      "expected_result": [
+        {
+          "类别": "DATING",
+          "应用名称": "AMBW Dating App: Asian Men Black Women Interracial",
+          "价格": "$7.99"
+        },
+        {
+          "类别": "PERSONALIZATION",
+          "应用名称": "BIG Launcher",
+          "价格": "$9.99"
+        },
+        {
+          "类别": "EVENTS",
+          "应用名称": "BP Fitness Lead Scanner",
+          "价格": "$109.99"
+        },
+        {
+          "类别": "VIDEO_PLAYERS",
+          "应用名称": "BSPlayer",
+          "价格": "$5.99"
+        },
+        {
+          "类别": "PARENTING",
+          "应用名称": "Baby Connect (activity log)",
+          "价格": "$4.99"
+        },
+        {
+          "类别": "MAPS_AND_NAVIGATION",
+          "应用名称": "BackCountry Navigator TOPO GPS PRO",
+          "价格": "$11.99"
+        },
+        {
+          "类别": "MEDICAL",
+          "应用名称": "EP Cook Book",
+          "价格": "$200.0"
+        },
+        {
+          "类别": "BOOKS_AND_REFERENCE",
+          "应用名称": "FN FAL rifle explained",
+          "价格": "$6.49"
+        },
+        {
+          "类别": "BOOKS_AND_REFERENCE",
+          "应用名称": "FN model 1900 pistol explained",
+          "价格": "$6.49"
+        },
+        {
+          "类别": "BOOKS_AND_REFERENCE",
+          "应用名称": "FN pistol model 1903 explained",
+          "价格": "$6.49"
+        },
+        {
+          "类别": "AUTO_AND_VEHICLES",
+          "应用名称": "FORD V SERIES CALC - NO LIMIT",
+          "价格": "$9.99"
+        },
+        {
+          "类别": "WEATHER",
+          "应用名称": "Florida Tides & Weather",
+          "价格": "$6.99"
+        },
+        {
+          "类别": "EDUCATION",
+          "应用名称": "Fuzzy Numbers: Pre-K Number Foundation",
+          "价格": "$5.99"
+        },
+        {
+          "类别": "TOOLS",
+          "应用名称": "G-NetReport Pro",
+          "价格": "$25.99"
+        },
+        {
+          "类别": "SPORTS",
+          "应用名称": "Golfshot Plus: Golf GPS",
+          "价格": "$29.99"
+        },
+        {
+          "类别": "PHOTOGRAPHY",
+          "应用名称": "Guide to Nikon Df",
+          "价格": "$29.99"
+        },
+        {
+          "类别": "FINANCE",
+          "应用名称": "I AM RICH PRO PLUS",
+          "价格": "$399.99"
+        },
+        {
+          "类别": "FINANCE",
+          "应用名称": "I Am Rich Premium",
+          "价格": "$399.99"
+        },
+        {
+          "类别": "FAMILY",
+          "应用名称": "I Am Rich Pro",
+          "价格": "$399.99"
+        },
+        {
+          "类别": "FINANCE",
+          "应用名称": "I am Rich",
+          "价格": "$399.99"
+        },
+        {
+          "类别": "FAMILY",
+          "应用名称": "I am Rich Plus",
+          "价格": "$399.99"
+        },
+        {
+          "类别": "FINANCE",
+          "应用名称": "I am Rich!",
+          "价格": "$399.99"
+        },
+        {
+          "类别": "FINANCE",
+          "应用名称": "I am rich (Most expensive app)",
+          "价格": "$399.99"
+        },
+        {
+          "类别": "FINANCE",
+          "应用名称": "I am rich(premium)",
+          "价格": "$399.99"
+        },
+        {
+          "类别": "LIFESTYLE",
+          "应用名称": "I'm Rich - Trump Edition",
+          "价格": "$400.0"
+        },
+        {
+          "类别": "BUSINESS",
+          "应用名称": "Lean EQ",
+          "价格": "$89.99"
+        },
+        {
+          "类别": "TRAVEL_AND_LOCAL",
+          "应用名称": "Maps & GPS Navigation OsmAnd+",
+          "价格": "$8.99"
+        },
+        {
+          "类别": "ENTERTAINMENT",
+          "应用名称": "My Talking Pet",
+          "价格": "$4.99"
+        },
+        {
+          "类别": "FOOD_AND_DRINK",
+          "应用名称": "Paprika Recipe Manager",
+          "价格": "$4.99"
+        },
+        {
+          "类别": "SHOPPING",
+          "应用名称": "Penny Finder",
+          "价格": "$2.99"
+        },
+        {
+          "类别": "NEWS_AND_MAGAZINES",
+          "应用名称": "Q Alerts: QAnon Drop Notifications, Research +++",
+          "价格": "$0.99"
+        },
+        {
+          "类别": "LIBRARIES_AND_DEMO",
+          "应用名称": "Socle Commun BO du 23-04-2015",
+          "价格": "$0.99"
+        },
+        {
+          "类别": "BOOKS_AND_REFERENCE",
+          "应用名称": "The FN HP pistol explained",
+          "价格": "$6.49"
+        },
+        {
+          "类别": "GAME",
+          "应用名称": "The World Ends With You",
+          "价格": "$17.99"
+        },
+        {
+          "类别": "HEALTH_AND_FITNESS",
+          "应用名称": "Vital Tones EI Pro",
+          "价格": "$9.99"
+        },
+        {
+          "类别": "SOCIAL",
+          "应用名称": "W-History Standalone",
+          "价格": "$0.99"
+        },
+        {
+          "类别": "SOCIAL",
+          "应用名称": "WhatsFake Pro (Ad free)",
+          "价格": "$0.99"
+        },
+        {
+          "类别": "ART_AND_DESIGN",
+          "应用名称": "X Launcher Prime: With OS Style Theme & No Ads",
+          "价格": "$1.99"
+        },
+        {
+          "类别": "ART_AND_DESIGN",
+          "应用名称": "X Launcher Pro - IOS Style Theme & Control Center",
+          "价格": "$1.99"
+        },
+        {
+          "类别": "ART_AND_DESIGN",
+          "应用名称": "X Launcher Pro: PhoneX Theme, OS11 Control Center",
+          "价格": "$1.99"
+        },
+        {
+          "类别": "COMMUNICATION",
+          "应用名称": "Z PIVOT",
+          "价格": "$19.99"
+        },
+        {
+          "类别": "PRODUCTIVITY",
+          "应用名称": "cronometra-br",
+          "价格": "$154.99"
+        },
+        {
+          "类别": "FAMILY",
+          "应用名称": "most expensive app (H)",
+          "价格": "$399.99"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": false,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "在免费应用中，各内容评级对应的应用总数是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 8,
+        "falcon_db_id": "8",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH free_apps AS (\n    SELECT\n        app,\n        content_rating\n    FROM\n        googleplaystore\n    WHERE\n        type = 'Free'\n)\nSELECT\n    content_rating AS `content_rating`,\n    COUNT(distinct app) AS `app_count`\nFROM\n    free_apps\nGROUP BY\n    content_rating",
+      "expected_result": [
+        {
+          "content_rating": "Adults only 18+",
+          "app_count": "3"
+        },
+        {
+          "content_rating": "Everyone",
+          "app_count": "6855"
+        },
+        {
+          "content_rating": "Everyone 10+",
+          "app_count": "267"
+        },
+        {
+          "content_rating": "Mature 17+",
+          "app_count": "351"
+        },
+        {
+          "content_rating": "Teen",
+          "app_count": "928"
+        },
+        {
+          "content_rating": "Unrated",
+          "app_count": "2"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "显示游戏类应用中下载量最高的前三个APP，并统计它们的平均价格",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 10,
+        "falcon_db_id": "8",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH filtered_apps AS (\n SELECT\n app,\n installs,\n price\n FROM\n googleplaystore\n WHERE\n category = 'GAME'\n GROUP by\n app,\n installs,\n price\n),\ncleaned_data AS (\n SELECT\n app,\n installs,\n CAST(REPLACE(REPLACE(installs, ',', ''), '+', '') AS INTEGER) AS installs_num,\n CAST(REPLACE(price, '$', '') AS REAL) AS price_num\n FROM\n filtered_apps\n WHERE\n price is not null\n AND price != ''\n),\nranked_apps AS (\n SELECT\n app,\n installs,\n price_num,\n ROW_NUMBER() OVER (\n order by\n installs_num DESC\n ) AS rn\n FROM\n cleaned_data\n)\nselect\n app AS APP,\n installs AS 下载量,\n (\n SELECT\n AVG(price_num)\n FROM\n ranked_apps\n WHERE\n rn <= 3\n ) AS 平均价格\nfrom\n ranked_apps\nwhere\n rn <= 3",
+      "expected_result": [
+        {
+          "APP": "Subway Surfers",
+          "下载量": "1,000,000,000+",
+          "平均价格": "0.0"
+        },
+        {
+          "APP": "Candy Crush Saga",
+          "下载量": "500,000,000+",
+          "平均价格": "0.0"
+        },
+        {
+          "APP": "My Talking Tom",
+          "下载量": "500,000,000+",
+          "平均价格": "0.0"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "列出教育类应用中用户评分排名前五的APP名称及其对应的平均安装次数",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 11,
+        "falcon_db_id": "8",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with education_apps as (\n select\n app,\n rating,\n installs\n from\n googleplaystore\n where\n category = 'EDUCATION'\n),\nrating_conversion as (\n select\n app,\n case\n when cast(rating as real) between 0 and 5 then cast(rating as real)\n else null\n end as converted_rating,\n cast(replace(replace(installs, ',', ''), '+', '') as integer) as install_count\n from\n education_apps\n where\n rating is not null\n and installs is not null\n),\nvalid_records as (\n select\n app,\n converted_rating,\n install_count\n from\n rating_conversion\n where\n converted_rating is not null\n and install_count is not null\n),\napp_ranking as (\n select\n app,\n avg(install_count) as avg_installs,\n avg(converted_rating) as avg_rating\n from\n valid_records\n group by\n app\n)\nselect\n app as APP名称,\n avg_installs as 平均安装次数\nfrom\n app_ranking\norder by\n avg_rating desc\nlimit\n 5",
+      "expected_result": [
+        {
+          "APP名称": "Learn Japanese, Korean, Chinese Offline & Free",
+          "平均安装次数": "1000000.0"
+        },
+        {
+          "APP名称": "Sago Mini Hat Maker",
+          "平均安装次数": "1000.0"
+        },
+        {
+          "APP名称": "English Grammar Test",
+          "平均安装次数": "500000.0"
+        },
+        {
+          "APP名称": "SoloLearn: Learn to Code for Free",
+          "平均安装次数": "1000000.0"
+        },
+        {
+          "APP名称": "Duolingo: Learn Languages Free",
+          "平均安装次数": "100000000.0"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "列出安装量超过所属类别中位数安装量一千倍的应用及其安装量倍数？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 29,
+        "falcon_db_id": "8",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH installs_converted AS (\n    SELECT\n        app,\n        category,\n        CAST(REPLACE(REPLACE(installs, ',', ''), '+', '') AS INTEGER) AS install_num\n    FROM\n        googleplaystore\n    WHERE\n        installs IS NOT NULL\n        AND installs != ''\n),\ncategory_median AS (\n    SELECT\n        category,\n        AVG(install_num) AS median_install\n    FROM (\n        SELECT\n            category,\n            install_num,\n            ROW_NUMBER() OVER (PARTITION BY category ORDER BY install_num) AS rn,\n            COUNT(*) OVER (PARTITION BY category) AS cnt\n        FROM\n            installs_converted\n    )\n    WHERE\n        rn IN ((cnt + 1) / 2, (cnt + 2) / 2)\n    GROUP BY\n        category\n)\nSELECT\n    a.app AS `应用`,\n    (a.install_num * 1.0) / cm.median_install AS `倍数`\nFROM\n    installs_converted a\n    JOIN category_median cm ON a.category = cm.category\nWHERE\n    a.install_num > 1000 * cm.median_install",
+      "expected_result": [
+        {
+          "应用": "Amazon Kindle",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Google Play Books",
+          "倍数": "100000.0"
+        },
+        {
+          "应用": "Visual Voicemail by MetroPCS",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Indeed Job Search",
+          "倍数": "50000.0"
+        },
+        {
+          "应用": "Uber Driver",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "ADP Mobile Solutions",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Google My Business",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "OfficeSuite : Free Office + PDF Editor",
+          "倍数": "100000.0"
+        },
+        {
+          "应用": "Google Primer",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Alba Heaven - Alvarez Job Portal Services",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Facebook Pages Manager",
+          "倍数": "50000.0"
+        },
+        {
+          "应用": "OfficeSuite Pro + PDF (Trial)",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Box",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Polaris Office for LG",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Call Blocker",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Jobs in Alabama - Jobs in Alba",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Square Point of Sale - POS",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "ZOOM Cloud Meetings",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Easy Installer - Apps On SD",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "IndiaMART: Search Products, Buy, Sell & Trade",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "MyASUS - Service Center",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Quick PDF Scanner + OCR FREE",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Secure Folder",
+          "倍数": "50000.0"
+        },
+        {
+          "应用": "UPS Mobile",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Tiny Scanner - PDF Scanner App",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Fast Scanner : Free PDF Scan",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Google Ads",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Slack",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Cisco Webex Meetings",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Microsoft Remote Desktop",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Skype for Business for Android",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "WhatsApp Messenger",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Google Chrome: Fast & Secure",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Gmail",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Hangouts",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Viber Messenger",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "imo free video calls and chat",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Google Duo - High Quality Video Calls",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "UC Browser - Fast Download Private & Secure",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Skype - free IM & video calls",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "LINE: Free Calls & Messages",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Ticketmaster Event Tickets",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "StubHub - Tickets to Sports, Concerts & Events",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "PayPal",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Google Pay",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Samsung+",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "ROBLOX",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Minion Rush: Despicable Me Official Game",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Duolingo: Learn Languages Free",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Blood Pressure",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "My Calendar - Period Tracker",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Facebook",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Instagram",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Facebook Lite",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Snapchat",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Google+",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Maps - Navigate & Explore",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Google Street View",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Google",
+          "倍数": "20000.0"
+        },
+        {
+          "应用": "Google Translate",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Cache Cleaner-DU Speed Booster (booster & cleaner)",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Calculator",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Device Help",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Account Manager",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "SHAREit - Transfer & Share",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Samsung Calculator",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Gboard - the Google Keyboard",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Google Korean Input",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Share Music & Transfer Files - Xender",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Tiny Flashlight + LED",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "GO Keyboard - Cute Emojis, Themes and GIFs",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Speedtest by Ookla",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "CM Locker - Security Lockscreen",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Applock",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Nova Launcher",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "CM Launcher 3D - Theme, Wallpapers, Efficient",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "ZenUI Launcher",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "APUS Launcher - Theme, Wallpaper, Hide Apps",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Yandex Browser with Protect",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Hola Launcher- Theme,Wallpaper",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Ringtone Maker",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Backgrounds HD (Wallpapers)",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Koi Free Live Wallpaper",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "GO Keyboard - Emoticon keyboard, Free Theme, GIF",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Microsoft Word",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Google Drive",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Dropbox",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Google Calendar",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Cloud Print",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "YouTube",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Google Play Movies & TV",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Google News",
+          "倍数": "20000.0"
+        },
+        {
+          "应用": "Twitter",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Flipboard: News For Our Time",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Pou",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "My Talking Tom",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Netflix",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "My Talking Angela",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Flow Free",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Bible",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Hay Day",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Clash of Clans",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Clash Royale",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Candy Crush Saga",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Clean Master- Space Cleaner & Antivirus",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Plants vs. Zombies FREE",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Lookout Security & Antivirus",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Talking Tom Cat 2",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Google Now Launcher",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Talking Ben the Dog",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Talking Ginger",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Where's My Water? Free",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Talking Tom Cat",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Cut the Rope FULL FREE",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Tom Loves Angela",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Parallel Space - Multiple accounts & Two face",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "360 Security - Free Antivirus, Booster, Cleaner",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Samsung Smart Switch Mobile",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Tinder",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Vault-Hide SMS,Pics & Videos,App Lock,Cloud backup",
+          "倍数": "50000.0"
+        },
+        {
+          "应用": "Talking Tom & Ben News",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Avast Mobile Security 2018 - Antivirus & App Lock",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "GO Launcher - 3D parallax Themes & HD Wallpapers",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Angry Birds 2",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "AppLock",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Samsung Health",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Audiobooks from Audible",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "AVG AntiVirus 2018 for Android Security",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "AirWatch Agent",
+          "倍数": "5000.0"
+        },
+        {
+          "应用": "Google Play Games",
+          "倍数": "20000.0"
+        },
+        {
+          "应用": "Bubble Witch 2 Saga",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Security Master - Antivirus, VPN, AppLock, Booster",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Battery Doctor-Battery Life Saver & Battery Cooler",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Automatic Call Recorder",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "Anti-virus Dr.Web Light",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "DU Battery Saver - Battery Charger & Battery Life",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "ES Task Manager (Task Killer )",
+          "倍数": "10000.0"
+        },
+        {
+          "应用": "Farm Heroes Saga",
+          "倍数": "2000.0"
+        },
+        {
+          "应用": "File Commander - File Manager/Explorer",
+          "倍数": "100000.0"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "找出游戏类应用中付费和免费应用的平均评分差别是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 60,
+        "falcon_db_id": "8",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH filtered_apps AS (\n    SELECT\n        type,\n        CAST(rating AS REAL) AS numeric_rating\n    FROM\n        googleplaystore\n    WHERE\n        category = 'GAME'\n        AND rating IS NOT NULL\n        AND rating GLOB '[0-9]*[0-9.]*'\n        AND rating NOT GLOB '*[^0-9.]*'\n),\napp_categories AS (\n    SELECT\n        CASE\n            WHEN type = 'Free' THEN 'Free'\n            ELSE 'Paid'\n        END AS `应用类型`,\n        numeric_rating AS `评分`\n    FROM\n        filtered_apps\n)\nSELECT\n    AVG(\n        CASE\n            WHEN `应用类型` = 'Paid' THEN `评分`\n        END\n    ) - AVG(\n        CASE\n            WHEN `应用类型` = 'Free' THEN `评分`\n        END\n    ) AS `评分差异`\nFROM\n    app_categories",
+      "expected_result": [
+        {
+          "评分差异": "0.15"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "查询各应用类别中评分高于4分的付费应用数量？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 96,
+        "falcon_db_id": "8",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with paid_apps as (\n    select\n        category,\n        app\n    from\n        googleplaystore\n    where\n        CAST(trim(substr(price, 2)) AS REAL) > 0\n        and CAST(trim(rating) AS REAL) > 4.0\n)\nselect\n    category as `category`,\n    count(app) as `paid_app_count`\nfrom\n    paid_apps\ngroup by\n    category",
+      "expected_result": [
+        {
+          "category": "ART_AND_DESIGN",
+          "paid_app_count": "3"
+        },
+        {
+          "category": "AUTO_AND_VEHICLES",
+          "paid_app_count": "1"
+        },
+        {
+          "category": "BOOKS_AND_REFERENCE",
+          "paid_app_count": "6"
+        },
+        {
+          "category": "BUSINESS",
+          "paid_app_count": "5"
+        },
+        {
+          "category": "COMMUNICATION",
+          "paid_app_count": "13"
+        },
+        {
+          "category": "DATING",
+          "paid_app_count": "1"
+        },
+        {
+          "category": "EDUCATION",
+          "paid_app_count": "4"
+        },
+        {
+          "category": "ENTERTAINMENT",
+          "paid_app_count": "2"
+        },
+        {
+          "category": "FAMILY",
+          "paid_app_count": "122"
+        },
+        {
+          "category": "FINANCE",
+          "paid_app_count": "7"
+        },
+        {
+          "category": "FOOD_AND_DRINK",
+          "paid_app_count": "2"
+        },
+        {
+          "category": "GAME",
+          "paid_app_count": "59"
+        },
+        {
+          "category": "HEALTH_AND_FITNESS",
+          "paid_app_count": "8"
+        },
+        {
+          "category": "LIFESTYLE",
+          "paid_app_count": "12"
+        },
+        {
+          "category": "MAPS_AND_NAVIGATION",
+          "paid_app_count": "2"
+        },
+        {
+          "category": "MEDICAL",
+          "paid_app_count": "49"
+        },
+        {
+          "category": "NEWS_AND_MAGAZINES",
+          "paid_app_count": "1"
+        },
+        {
+          "category": "PARENTING",
+          "paid_app_count": "1"
+        },
+        {
+          "category": "PERSONALIZATION",
+          "paid_app_count": "56"
+        },
+        {
+          "category": "PHOTOGRAPHY",
+          "paid_app_count": "8"
+        },
+        {
+          "category": "PRODUCTIVITY",
+          "paid_app_count": "13"
+        },
+        {
+          "category": "SHOPPING",
+          "paid_app_count": "2"
+        },
+        {
+          "category": "SOCIAL",
+          "paid_app_count": "1"
+        },
+        {
+          "category": "SPORTS",
+          "paid_app_count": "17"
+        },
+        {
+          "category": "TOOLS",
+          "paid_app_count": "42"
+        },
+        {
+          "category": "TRAVEL_AND_LOCAL",
+          "paid_app_count": "5"
+        },
+        {
+          "category": "VIDEO_PLAYERS",
+          "paid_app_count": "3"
+        },
+        {
+          "category": "WEATHER",
+          "paid_app_count": "5"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "找出各类别安装量排名前5%但评分低于类别中位数的应用有哪些？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 126,
+        "falcon_db_id": "8",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH app_preprocessed AS (\n    SELECT\n        category,\n        app,\n        CAST(REPLACE(REPLACE(installs, '+', ''), ',', '') AS INTEGER) AS install_value,\n        CASE\n            WHEN rating REGEXP '^\\d+(\\.\\d+)?$' THEN CAST(rating AS REAL)\n            ELSE NULL\n        END AS rating_value\n    FROM\n        googleplaystore\n    WHERE\n        installs IS NOT NULL\n        AND rating IS NOT NULL\n        AND REPLACE(REPLACE(installs, '+', ''), ',', '') != ''\n),\ncategory_counts AS (\n    SELECT\n        category,\n        COUNT(*) AS total_apps\n    FROM\n        app_preprocessed\n    GROUP BY\n        category\n),\ncategory_median AS (\n    SELECT\n        category,\n        AVG(rating_value) AS median_rating\n    FROM (\n        SELECT\n            category,\n            rating_value,\n            ROW_NUMBER() OVER (PARTITION BY category ORDER BY rating_value) AS rn,\n            COUNT(*) OVER (PARTITION BY category) AS cnt\n        FROM\n            app_preprocessed\n        WHERE rating_value IS NOT NULL\n    ) t\n    WHERE rn >= cnt / 2.0 AND rn <= cnt / 2.0 + 1\n    GROUP BY\n        category\n),\nranked_apps AS (\n    SELECT\n        category,\n        app,\n        install_value,\n        rating_value,\n        ROW_NUMBER() OVER (\n            PARTITION BY category\n            ORDER BY\n                install_value DESC\n        ) AS install_rank\n    FROM\n        app_preprocessed\n)\nSELECT\n    r.category,\n    r.app\nFROM\n    ranked_apps r\n    JOIN category_counts cc ON r.category = cc.category\n    JOIN category_median cm ON r.category = cm.category\nWHERE\n    r.install_rank <= CAST((cc.total_apps * 0.05) + 0.999999 AS INTEGER)\n    AND r.rating_value < cm.median_rating",
+      "expected_result": [
+        {
+          "category": "ART_AND_DESIGN",
+          "app": "Tattoo Name On My Photo Editor"
+        },
+        {
+          "category": "AUTO_AND_VEHICLES",
+          "app": "Android Auto - Maps, Media, Messaging & Voice"
+        },
+        {
+          "category": "AUTO_AND_VEHICLES",
+          "app": "Used cars for sale - Trovit"
+        },
+        {
+          "category": "BEAUTY",
+          "app": "Beauty Camera - Selfie Camera"
+        },
+        {
+          "category": "BOOKS_AND_REFERENCE",
+          "app": "Amazon Kindle"
+        },
+        {
+          "category": "BOOKS_AND_REFERENCE",
+          "app": "Google Play Books"
+        },
+        {
+          "category": "BOOKS_AND_REFERENCE",
+          "app": "Wikipedia"
+        },
+        {
+          "category": "BUSINESS",
+          "app": "Box"
+        },
+        {
+          "category": "BUSINESS",
+          "app": "Facebook Pages Manager"
+        },
+        {
+          "category": "BUSINESS",
+          "app": "OfficeSuite Pro + PDF (Trial)"
+        },
+        {
+          "category": "BUSINESS",
+          "app": "Secure Folder"
+        },
+        {
+          "category": "BUSINESS",
+          "app": "Visual Voicemail by MetroPCS"
+        },
+        {
+          "category": "COMICS",
+          "app": "comico Popular Original Cartoon Updated Everyday Comico"
+        },
+        {
+          "category": "COMMUNICATION",
+          "app": "Hangouts"
+        },
+        {
+          "category": "COMMUNICATION",
+          "app": "Skype - free IM & video calls"
+        },
+        {
+          "category": "DATING",
+          "app": "Zoosk Dating App: Meet Singles"
+        },
+        {
+          "category": "EDUCATION",
+          "app": "Lumosity: #1 Brain Games & Cognitive Training App"
+        },
+        {
+          "category": "ENTERTAINMENT",
+          "app": "Talking Angela"
+        },
+        {
+          "category": "EVENTS",
+          "app": "Fever"
+        },
+        {
+          "category": "EVENTS",
+          "app": "StubHub - Tickets to Sports, Concerts & Events"
+        },
+        {
+          "category": "EVENTS",
+          "app": "Ticketmaster Event Tickets"
+        },
+        {
+          "category": "FAMILY",
+          "app": "Baby Panda Care"
+        },
+        {
+          "category": "FAMILY",
+          "app": "Barbie Magical Fashion"
+        },
+        {
+          "category": "FAMILY",
+          "app": "Clash of Kings : The King Of Fighters version"
+        },
+        {
+          "category": "FAMILY",
+          "app": "Dumb Ways to Die 2: The Games"
+        },
+        {
+          "category": "FAMILY",
+          "app": "Fart sound pranks"
+        },
+        {
+          "category": "FAMILY",
+          "app": "Flight Simulator: Fly Plane 3D"
+        },
+        {
+          "category": "FAMILY",
+          "app": "Hair Salon - Fun Games"
+        },
+        {
+          "category": "FAMILY",
+          "app": "Hello Kitty Nail Salon"
+        },
+        {
+          "category": "FAMILY",
+          "app": "Ice Cream Jump"
+        },
+        {
+          "category": "FAMILY",
+          "app": "Last Empire - War Z: Strategy"
+        },
+        {
+          "category": "FAMILY",
+          "app": "Love Balls"
+        },
+        {
+          "category": "FAMILY",
+          "app": "Mobile Strike"
+        },
+        {
+          "category": "FAMILY",
+          "app": "My Little Pony: Harmony Quest"
+        },
+        {
+          "category": "FAMILY",
+          "app": "Photo Warp"
+        },
+        {
+          "category": "FAMILY",
+          "app": "School of Dragons"
+        },
+        {
+          "category": "FAMILY",
+          "app": "SpongeBob Diner Dash"
+        },
+        {
+          "category": "FAMILY",
+          "app": "Talking Ginger"
+        },
+        {
+          "category": "FAMILY",
+          "app": "Thomas & Friends: Go Go Thomas"
+        },
+        {
+          "category": "FAMILY",
+          "app": "Tom Loves Angela"
+        },
+        {
+          "category": "FAMILY",
+          "app": "Tom's Love Letters"
+        },
+        {
+          "category": "FAMILY",
+          "app": "Vegas Crime Simulator"
+        },
+        {
+          "category": "FAMILY",
+          "app": "Voice changer with effects"
+        },
+        {
+          "category": "FAMILY",
+          "app": "aa"
+        },
+        {
+          "category": "FINANCE",
+          "app": "CASHIER"
+        },
+        {
+          "category": "FINANCE",
+          "app": "Cash App"
+        },
+        {
+          "category": "FINANCE",
+          "app": "Citibanamex Movil"
+        },
+        {
+          "category": "FINANCE",
+          "app": "Google Pay"
+        },
+        {
+          "category": "FINANCE",
+          "app": "HDFC Bank MobileBanking"
+        },
+        {
+          "category": "FINANCE",
+          "app": "Itau bank"
+        },
+        {
+          "category": "FINANCE",
+          "app": "Mobile Bancomer"
+        },
+        {
+          "category": "FINANCE",
+          "app": "The postal bank"
+        },
+        {
+          "category": "FOOD_AND_DRINK",
+          "app": "McDonald's"
+        },
+        {
+          "category": "FOOD_AND_DRINK",
+          "app": "McDonald's - McDonald's Japan"
+        },
+        {
+          "category": "GAME",
+          "app": "Agar.io"
+        },
+        {
+          "category": "GAME",
+          "app": "Bus Rush: Subway Edition"
+        },
+        {
+          "category": "GAME",
+          "app": "Helix Jump"
+        },
+        {
+          "category": "GAME",
+          "app": "PAC-MAN"
+        },
+        {
+          "category": "GAME",
+          "app": "Super Mario Run"
+        },
+        {
+          "category": "HEALTH_AND_FITNESS",
+          "app": "Fitbit"
+        },
+        {
+          "category": "HEALTH_AND_FITNESS",
+          "app": "LG Health"
+        },
+        {
+          "category": "HEALTH_AND_FITNESS",
+          "app": "Pedometer"
+        },
+        {
+          "category": "HEALTH_AND_FITNESS",
+          "app": "Samsung Health"
+        },
+        {
+          "category": "LIBRARIES_AND_DEMO",
+          "app": "Aviary Stickers: Free Pack"
+        },
+        {
+          "category": "LIFESTYLE",
+          "app": "H&M"
+        },
+        {
+          "category": "LIFESTYLE",
+          "app": "HTC Speak"
+        },
+        {
+          "category": "LIFESTYLE",
+          "app": "Mirror"
+        },
+        {
+          "category": "LIFESTYLE",
+          "app": "OK cashbag [point of pleasure]"
+        },
+        {
+          "category": "LIFESTYLE",
+          "app": "Rate Guide Bill Letter"
+        },
+        {
+          "category": "LIFESTYLE",
+          "app": "Talking Babsy Baby: Baby Games"
+        },
+        {
+          "category": "LIFESTYLE",
+          "app": "Tinder"
+        },
+        {
+          "category": "LIFESTYLE",
+          "app": "metroZONE"
+        },
+        {
+          "category": "MAPS_AND_NAVIGATION",
+          "app": "MapQuest: Directions, Maps, GPS & Navigation"
+        },
+        {
+          "category": "MEDICAL",
+          "app": "Blood Pressure"
+        },
+        {
+          "category": "MEDICAL",
+          "app": "MyChart"
+        },
+        {
+          "category": "NEWS_AND_MAGAZINES",
+          "app": "CNN Breaking US & World News"
+        },
+        {
+          "category": "NEWS_AND_MAGAZINES",
+          "app": "Google News"
+        },
+        {
+          "category": "NEWS_AND_MAGAZINES",
+          "app": "Read- Latest News, Information, Gossip and Politics"
+        },
+        {
+          "category": "NEWS_AND_MAGAZINES",
+          "app": "detikcom - Latest & Most Complete News"
+        },
+        {
+          "category": "PARENTING",
+          "app": "My baby Game (Balloon POP!)"
+        },
+        {
+          "category": "PARENTING",
+          "app": "My baby Piano"
+        },
+        {
+          "category": "PERSONALIZATION",
+          "app": "Diamond Zipper Lock Screen"
+        },
+        {
+          "category": "PERSONALIZATION",
+          "app": "Koi Free Live Wallpaper"
+        },
+        {
+          "category": "PERSONALIZATION",
+          "app": "Ringtone Maker"
+        },
+        {
+          "category": "PRODUCTIVITY",
+          "app": "Cloud Print"
+        },
+        {
+          "category": "PRODUCTIVITY",
+          "app": "Google Calendar"
+        },
+        {
+          "category": "PRODUCTIVITY",
+          "app": "Samsung Notes"
+        },
+        {
+          "category": "SHOPPING",
+          "app": "Lazada - Online Shopping & Deals"
+        },
+        {
+          "category": "SHOPPING",
+          "app": "OLX - Buy and Sell"
+        },
+        {
+          "category": "SOCIAL",
+          "app": "Facebook"
+        },
+        {
+          "category": "SOCIAL",
+          "app": "Google+"
+        },
+        {
+          "category": "SOCIAL",
+          "app": "LinkedIn"
+        },
+        {
+          "category": "SOCIAL",
+          "app": "Snapchat"
+        },
+        {
+          "category": "SPORTS",
+          "app": "3D Bowling"
+        },
+        {
+          "category": "SPORTS",
+          "app": "3D Tennis"
+        },
+        {
+          "category": "SPORTS",
+          "app": "ESPN"
+        },
+        {
+          "category": "SPORTS",
+          "app": "FIFA Soccer"
+        },
+        {
+          "category": "SPORTS",
+          "app": "NFL"
+        },
+        {
+          "category": "TOOLS",
+          "app": "Account Manager"
+        },
+        {
+          "category": "TOOLS",
+          "app": "Google Korean Input"
+        },
+        {
+          "category": "TOOLS",
+          "app": "Motorola Assist"
+        },
+        {
+          "category": "TOOLS",
+          "app": "My Telcel"
+        },
+        {
+          "category": "TRAVEL_AND_LOCAL",
+          "app": "Expedia Hotels, Flights & Car Rental Travel Deals"
+        },
+        {
+          "category": "TRAVEL_AND_LOCAL",
+          "app": "VZ Navigator"
+        },
+        {
+          "category": "VIDEO_PLAYERS",
+          "app": "Google Play Movies & TV"
+        },
+        {
+          "category": "VIDEO_PLAYERS",
+          "app": "Motorola FM Radio"
+        },
+        {
+          "category": "VIDEO_PLAYERS",
+          "app": "Motorola Gallery"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些应用的价格超过其所属类别平均价格的两倍？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 143,
+        "falcon_db_id": "8",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with app_converted_prices as (\n    select\n        app,\n        category,\n        price,\n        cast(replace(trim(price), '$', '') as decimal(10, 2)) as converted_price\n    from\n        googleplaystore\n    where\n        trim(price) != ''\n        and price is not null\n),\ncategory_averages as (\n    select\n        category,\n        avg(converted_price) as avg_price\n    from\n        app_converted_prices\n    group by\n        category\n)\nselect\n    a.app as `app`\nfrom\n    app_converted_prices a\n    inner join category_averages c on a.category = c.category\nwhere\n    a.converted_price > 2 * c.avg_price",
+      "expected_result": [
+        {
+          "app": "TurboScan: scan documents and receipts in PDF"
+        },
+        {
+          "app": "Tiny Scanner Pro: PDF Doc Scan"
+        },
+        {
+          "app": "Puffin Browser Pro"
+        },
+        {
+          "app": "Moco+ - Chat, Meet People"
+        },
+        {
+          "app": "Calculator"
+        },
+        {
+          "app": "Truth or Dare Pro"
+        },
+        {
+          "app": "Private Dating, Hide App- Blue for PrivacyHider"
+        },
+        {
+          "app": "Ad Blocker for SayHi"
+        },
+        {
+          "app": "AMBW Dating App: Asian Men Black Women Interracial"
+        },
+        {
+          "app": "Sago Mini Hat Maker"
+        },
+        {
+          "app": "Fuzzy Numbers: Pre-K Number Foundation"
+        },
+        {
+          "app": "Toca Life: City"
+        },
+        {
+          "app": "Toca Life: Hospital"
+        },
+        {
+          "app": "My Talking Pet"
+        },
+        {
+          "app": "Meme Generator"
+        },
+        {
+          "app": "My CookBook Pro (Ad Free)"
+        },
+        {
+          "app": "Paprika Recipe Manager"
+        },
+        {
+          "app": "Pocket Yoga"
+        },
+        {
+          "app": "Meditation Studio"
+        },
+        {
+          "app": "Relax Melodies P: Sleep Sounds"
+        },
+        {
+          "app": "The Game of Life"
+        },
+        {
+          "app": "Clue"
+        },
+        {
+          "app": "The Room: Old Sins"
+        },
+        {
+          "app": "The Escapists"
+        },
+        {
+          "app": "Farming Simulator 18"
+        },
+        {
+          "app": "Call of Duty:Black Ops Zombies"
+        },
+        {
+          "app": "Monument Valley 2"
+        },
+        {
+          "app": "Toca Mystery House"
+        },
+        {
+          "app": "My Little Princess : Stores"
+        },
+        {
+          "app": "Sago Mini Big City"
+        },
+        {
+          "app": "Pinkalicious Party"
+        },
+        {
+          "app": "Toca Builders"
+        },
+        {
+          "app": "Toca Life: City"
+        },
+        {
+          "app": "Alizay, pirate girl"
+        },
+        {
+          "app": "Children Educational Game Full"
+        },
+        {
+          "app": "Hactar Go"
+        },
+        {
+          "app": "Steam: Rails to Riches"
+        },
+        {
+          "app": "Whoowasit? - Best kids game!"
+        },
+        {
+          "app": "Lanterns: The Harvest Festival"
+        },
+        {
+          "app": "Tsuro - The Game of the Path"
+        },
+        {
+          "app": "THE aMAZEing Labyrinth"
+        },
+        {
+          "app": "Chess and Mate"
+        },
+        {
+          "app": "Avokiddo Emotions"
+        },
+        {
+          "app": "Nighty Night Circus"
+        },
+        {
+          "app": "Sago Mini Babies"
+        },
+        {
+          "app": "Dr. Panda & Toto's Treehouse"
+        },
+        {
+          "app": "Minecraft"
+        },
+        {
+          "app": "Card Wars - Adventure Time"
+        },
+        {
+          "app": "Monash Uni Low FODMAP Diet"
+        },
+        {
+          "app": "Pedi STAT"
+        },
+        {
+          "app": "ASCCP Mobile"
+        },
+        {
+          "app": "Journal Club: Medicine"
+        },
+        {
+          "app": "Paramedic Protocol Provider"
+        },
+        {
+          "app": "Medical ID - In Case of Emergency (ICE)"
+        },
+        {
+          "app": "Human Anatomy Atlas 2018: Complete 3D Human Body"
+        },
+        {
+          "app": "Essential Anatomy 3"
+        },
+        {
+          "app": "Vargo Anesthesia Mega App"
+        },
+        {
+          "app": "EMT Review Plus"
+        },
+        {
+          "app": "2017 EMRA Antibiotic Guide"
+        },
+        {
+          "app": "Diabetes & Diet Tracker"
+        },
+        {
+          "app": "Block Buddy"
+        },
+        {
+          "app": "EMT PASS"
+        },
+        {
+          "app": "Cardiac diagnosis (heart rate, arrhythmia)"
+        },
+        {
+          "app": "AnatomyMapp"
+        },
+        {
+          "app": "OptoDrum"
+        },
+        {
+          "app": "Muscle Premium - Human Anatomy, Kinesiology, Bones"
+        },
+        {
+          "app": "CCHT PREP"
+        },
+        {
+          "app": "Advanced Comprehension Therapy"
+        },
+        {
+          "app": "Recognise Foot"
+        },
+        {
+          "app": "Critical Care Paramedic Review"
+        },
+        {
+          "app": "Acupuncture Assistant"
+        },
+        {
+          "app": "Number Therapy"
+        },
+        {
+          "app": "InfantRisk Center HCP"
+        },
+        {
+          "app": "Hospitalist Handbook"
+        },
+        {
+          "app": "PTA Content Master"
+        },
+        {
+          "app": "Navi Radiography Pro"
+        },
+        {
+          "app": "A Manual of Acupuncture"
+        },
+        {
+          "app": "Language Therapy: Aphasia"
+        },
+        {
+          "app": "LTC AS Legal"
+        },
+        {
+          "app": "OrthoFlow"
+        },
+        {
+          "app": "Facetune - For Free"
+        },
+        {
+          "app": "Camera FV-5"
+        },
+        {
+          "app": "Golfshot Plus: Golf GPS"
+        },
+        {
+          "app": "Beautiful Widgets Pro"
+        },
+        {
+          "app": "HD Widgets"
+        },
+        {
+          "app": "Kairo XP (for HD Widgets)"
+        },
+        {
+          "app": "BIG Launcher"
+        },
+        {
+          "app": "Smart Launcher Pro 3"
+        },
+        {
+          "app": "aCalendar+ Calendar & Tasks"
+        },
+        {
+          "app": "Weather Live Pro"
+        },
+        {
+          "app": "ADS-B Driver"
+        },
+        {
+          "app": "B-17 Flying Fortress WWII LWP"
+        },
+        {
+          "app": "Smart Launcher theme b. gold"
+        },
+        {
+          "app": "Next Launcher 3D Theme Hit-B"
+        },
+        {
+          "app": "B-52 Spirits of Glory Deluxe"
+        },
+        {
+          "app": "B-Grade Renegade"
+        },
+        {
+          "app": "CURSUM B"
+        },
+        {
+          "app": "C4droid - C/C++ compiler & IDE"
+        },
+        {
+          "app": "C Locker Pro"
+        },
+        {
+          "app": "Neon Glow C - Icon Pack"
+        },
+        {
+          "app": "Hitman Sniper"
+        },
+        {
+          "app": "Koi Live Wallpaper"
+        },
+        {
+          "app": "Mind Games Pro"
+        },
+        {
+          "app": "Maps & GPS Navigation OsmAnd+"
+        },
+        {
+          "app": "F-Stop Gallery Pro"
+        },
+        {
+          "app": "Speech Therapy: F"
+        },
+        {
+          "app": "F-Sim Space Shuttle"
+        },
+        {
+          "app": "Weather Live"
+        },
+        {
+          "app": "Norwegian For Kids & Babies F"
+        },
+        {
+          "app": "F-1 watchface by Delta"
+        },
+        {
+          "app": "F Length Sim (no Ads)"
+        },
+        {
+          "app": "Arto: f.infrared photo"
+        },
+        {
+          "app": "G Cloud Apps Backup Key * root"
+        },
+        {
+          "app": "Next Launcher 3D Theme Hit-G"
+        },
+        {
+          "app": "G-Playlists"
+        },
+        {
+          "app": "Ramfer - CNC Lathe G-code Tool"
+        },
+        {
+          "app": "G-Force Driving Assistant"
+        },
+        {
+          "app": "Go"
+        },
+        {
+          "app": "G-NetTrack Pro"
+        },
+        {
+          "app": "G Theme 2 for LG V30, LG G6"
+        },
+        {
+          "app": "G-NetReport Pro"
+        },
+        {
+          "app": "Dialer theme G Black Gold"
+        },
+        {
+          "app": "G-NetWiFi Pro"
+        },
+        {
+          "app": "Deaf - Hearing chat device H"
+        },
+        {
+          "app": "most expensive app (H)"
+        },
+        {
+          "app": "The World Ends With You"
+        },
+        {
+          "app": "Ulysse Speedometer Pro"
+        },
+        {
+          "app": "D+H Reaction Wall"
+        },
+        {
+          "app": "J Alvarej Moji"
+        },
+        {
+          "app": "K-@ Mail Pro - Email App"
+        },
+        {
+          "app": "Fuzzy Numbers: Pre-K Number Foundation"
+        },
+        {
+          "app": "Anna.K Tarot"
+        },
+        {
+          "app": "m>notes notepad"
+        },
+        {
+          "app": "I'm Rich - Trump Edition"
+        },
+        {
+          "app": "N Launcher Pro - Nougat 7.0"
+        },
+        {
+          "app": "Traps n' Gemstones"
+        },
+        {
+          "app": "Guns'n'Glory Zombies Premium"
+        },
+        {
+          "app": "Guns'n'Glory Premium"
+        },
+        {
+          "app": "Ghosts'n Goblins MOBILE"
+        },
+        {
+          "app": "Dark Infusion Substratum Theme for Android N & O"
+        },
+        {
+          "app": "Guns'n'Glory Heroes Premium"
+        },
+        {
+          "app": "Lock 'n' Roll Pro - Ad Free"
+        },
+        {
+          "app": "Age of Conquest: N. America"
+        },
+        {
+          "app": "Guns'n'Glory WW2 Premium"
+        },
+        {
+          "app": "Jump'N'Shoot Attack"
+        },
+        {
+          "app": "Ghouls'n Ghosts MOBILE"
+        },
+        {
+          "app": "Oddworld: New 'n' Tasty"
+        },
+        {
+          "app": "Planet O - Icon Pack"
+        },
+        {
+          "app": "O'Route Orienteering"
+        },
+        {
+          "app": "Prime Key for Nougat Launcher& O Launcher &KitKat"
+        },
+        {
+          "app": "Android P Home KLWP"
+        },
+        {
+          "app": "P-Home for KLWP"
+        },
+        {
+          "app": "[substratum] Vacuum: P"
+        },
+        {
+          "app": "[Sub/EMUI] P Pro - EMUI 8.1/8.0/5.X Theme"
+        },
+        {
+          "app": "Theme Android P Design for LG V30"
+        },
+        {
+          "app": "Pistachio Launcher for Android P 9.0"
+        },
+        {
+          "app": "Theme Android P for LG G7 & V35"
+        },
+        {
+          "app": "Volume Slider Like Android P Volume Control"
+        },
+        {
+          "app": "Popsicle Launcher for Android P 9.0 launcher"
+        },
+        {
+          "app": "Theme Android P Black design for LG V30"
+        },
+        {
+          "app": "Theme Android P Black for LG G7 & V35"
+        },
+        {
+          "app": "Android P Style Icon Pack"
+        },
+        {
+          "app": "Pixel Oreo/P Dark White AMOLED UI - Icon Pack"
+        },
+        {
+          "app": "Q Alerts: QAnon Drop Notifications, Research +++"
+        },
+        {
+          "app": "Q-slope"
+        },
+        {
+          "app": "R Instructor"
+        },
+        {
+          "app": "R-TYPE II"
+        },
+        {
+          "app": "R-TYPE"
+        },
+        {
+          "app": "Day R Premium"
+        },
+        {
+          "app": "Elemental Knights R Platinum"
+        },
+        {
+          "app": "Neon-R (Red)"
+        },
+        {
+          "app": "S Launcher Pro for Galaxy"
+        },
+        {
+          "app": "Shopping List S PRO"
+        },
+        {
+          "app": "I Can't Wake Up!"
+        },
+        {
+          "app": "Don't Starve: Pocket Edition"
+        },
+        {
+          "app": "Please, Don't Touch Anything"
+        },
+        {
+          "app": "Please Don't Touch Anything 3D"
+        },
+        {
+          "app": "Don't Panic with Andrew J."
+        },
+        {
+          "app": "Don't Starve: Shipwrecked"
+        },
+        {
+          "app": "Ludo - Don't get angry"
+        },
+        {
+          "app": "FINAL FANTASY V"
+        },
+        {
+          "app": "FORD V SERIES CALC - NO LIMIT"
+        },
+        {
+          "app": "Mike V: Skateboard Party PRO"
+        },
+        {
+          "app": "Mental Hospital V"
+        },
+        {
+          "app": "DRAGON QUEST V"
+        },
+        {
+          "app": "W Pro - Weather Forecast & Animated Weather Maps"
+        },
+        {
+          "app": "W-History Standalone"
+        },
+        {
+          "app": "weather HD"
+        },
+        {
+          "app": "X Launcher Pro: PhoneX Theme, OS11 Control Center"
+        },
+        {
+          "app": "X Launcher Pro - IOS Style Theme & Control Center"
+        },
+        {
+          "app": "X Launcher Prime: With OS Style Theme & No Ads"
+        },
+        {
+          "app": "Light X - Icon Pack"
+        },
+        {
+          "app": "X-Plane to GPS"
+        },
+        {
+          "app": "iLauncher OS 12 Pro - Phone X"
+        },
+        {
+          "app": "X Back - Icon Pack"
+        },
+        {
+          "app": "Decibel X PRO - Sound Meter dBA, Noise Detector"
+        },
+        {
+          "app": "X Home Bar - Home Bar Gesture Pro"
+        },
+        {
+          "app": "Z Origins - (Z The Game)"
+        },
+        {
+          "app": "Zombie Avengers:(Dreamsky)Stickman War Z"
+        },
+        {
+          "app": "ZArchiver Donate"
+        },
+        {
+          "app": "Cardio Z"
+        },
+        {
+          "app": "Z PIVOT"
+        },
+        {
+          "app": "Daily Ab Workout"
+        },
+        {
+          "app": "Assassin's Creed Identity"
+        },
+        {
+          "app": "Pocket AC"
+        },
+        {
+          "app": "Flud (Ad free)"
+        },
+        {
+          "app": "tTorrent - ad free"
+        },
+        {
+          "app": "cronometer (ad free)"
+        },
+        {
+          "app": "MyRadar NOAA Weather Radar Ad Free"
+        },
+        {
+          "app": "FVD Ad-Free"
+        },
+        {
+          "app": "Weather & Radar Pro - Ad-Free"
+        },
+        {
+          "app": "ONScripter Plus (Ad Free)"
+        },
+        {
+          "app": "Vpn Hosts (ad blocker & no root & support ipv6 )"
+        },
+        {
+          "app": "WhatsFake Pro (Ad free)"
+        },
+        {
+          "app": "Ad Removal: thereisonlywe"
+        },
+        {
+          "app": "RAM Cleanup Ad-Free Option"
+        },
+        {
+          "app": "Easy Hotspot Ad Free"
+        },
+        {
+          "app": "Mupen64Plus AE (N64 Emulator)"
+        },
+        {
+          "app": "NewTek NDI"
+        },
+        {
+          "app": "Gunship III Vietnam People AF"
+        },
+        {
+          "app": "AG Contacts, Premium edition"
+        },
+        {
+          "app": "AH Alarm Panel"
+        },
+        {
+          "app": "AI Draw | Art Filter for Selfie"
+        },
+        {
+          "app": "Message AI - Write Better Messages"
+        },
+        {
+          "app": "AJ Jump: Animal Jam Kangaroos!"
+        },
+        {
+          "app": "Hey AJ! It's Saturday!"
+        },
+        {
+          "app": "Hey AJ! It's Bedtime!"
+        },
+        {
+          "app": "Watch Face Swiss AJ-6"
+        },
+        {
+          "app": "AJ Gray Icon Pack"
+        },
+        {
+          "app": "AJ Gray Dark Icon Pack"
+        },
+        {
+          "app": "AJ Blue Icon Pack"
+        },
+        {
+          "app": "AJ Turquoise Dark Icon Pack"
+        },
+        {
+          "app": "AJ Orange Icon Pack"
+        },
+        {
+          "app": "Al'Quran Bahasa Indonesia PRO"
+        },
+        {
+          "app": "I am rich"
+        },
+        {
+          "app": "I am Rich Plus"
+        },
+        {
+          "app": "I am rich VIP"
+        },
+        {
+          "app": "I Am Rich Premium"
+        },
+        {
+          "app": "I am extremely Rich"
+        },
+        {
+          "app": "I am Rich!"
+        },
+        {
+          "app": "I am rich(premium)"
+        },
+        {
+          "app": "I am Rich Person"
+        },
+        {
+          "app": "I am Rich Premium Plus"
+        },
+        {
+          "app": "I Am Rich Pro"
+        },
+        {
+          "app": "I am rich (Most expensive app)"
+        },
+        {
+          "app": "I Am Rich"
+        },
+        {
+          "app": "I am Bread"
+        },
+        {
+          "app": "I am Rich"
+        },
+        {
+          "app": "I AM RICH PRO PLUS"
+        },
+        {
+          "app": "The Hunt for the Lost Treasure"
+        },
+        {
+          "app": "Attack the Light"
+        },
+        {
+          "app": "AP Government Review"
+        },
+        {
+          "app": "ap,wifi testing,iperf,ping,android,Bluetooth,tcp"
+        },
+        {
+          "app": "500 AP World History Questions"
+        },
+        {
+          "app": "AP Themes for Kustom/KLWP"
+        },
+        {
+          "app": "iScore5 AP Psych"
+        },
+        {
+          "app": "Glanceable Ap Watch Face"
+        },
+        {
+          "app": "meStudying: AP English Lit"
+        },
+        {
+          "app": "AP Art History Flashcards"
+        },
+        {
+          "app": "True Skate"
+        },
+        {
+          "app": "AQ Math Facts"
+        },
+        {
+          "app": "Nightenfell: Shared AR"
+        },
+        {
+          "app": "Lullaby Add-on for Sleep as Android"
+        },
+        {
+          "app": "Five Nights at Freddy's 2"
+        },
+        {
+          "app": "Five Nights at Freddy's"
+        },
+        {
+          "app": "Five Nights at Freddy's: SL"
+        },
+        {
+          "app": "Five Nights at Freddy's 4"
+        },
+        {
+          "app": "Five Nights at Freddy's 3"
+        },
+        {
+          "app": "BringGo AU & NZ"
+        },
+        {
+          "app": "AV Tools Pro"
+        },
+        {
+          "app": "Ai-Ball AV Recorder"
+        },
+        {
+          "app": "AW Toolbox"
+        },
+        {
+          "app": "Analog Clock AW-7 PRO"
+        },
+        {
+          "app": "Analog and Digital Clock AW-7PRO"
+        },
+        {
+          "app": "Ultimate Watch 2 watch face"
+        },
+        {
+          "app": "Pujie Black Watch Face for Android Wear OS"
+        },
+        {
+          "app": "AX Watch for WatchMaker"
+        },
+        {
+          "app": "YAKALA AY"
+        },
+        {
+          "app": "Greater London A-Z 2016"
+        },
+        {
+          "app": "Ra Ga Ba"
+        },
+        {
+          "app": "PROFESSOR SEE-BA LINGUAGENS E SUAS TECNOLOGIAS"
+        },
+        {
+          "app": "Ain Arabic Kids Alif Ba ta"
+        },
+        {
+          "app": "Hunt Buddy BC"
+        },
+        {
+          "app": "iHunter BC"
+        },
+        {
+          "app": "iFish BC"
+        },
+        {
+          "app": "BC MVA Fines"
+        },
+        {
+          "app": "Baby Connect (activity log)"
+        },
+        {
+          "app": "Business Calendar Pro"
+        },
+        {
+          "app": "BackCountry Navigator TOPO GPS PRO"
+        },
+        {
+          "app": "Be Stronger"
+        },
+        {
+          "app": "Wolf of the BF:Commando MOBILE"
+        },
+        {
+          "app": "Droid PRoCon BF3"
+        },
+        {
+          "app": "BeFunky Photo Editor Pro"
+        },
+        {
+          "app": "BG Monitor Diabetes Pro"
+        },
+        {
+          "app": "Es-Bg Offline Voice Translator"
+        },
+        {
+          "app": "Baldur's Gate: Enhanced Edition"
+        },
+        {
+          "app": "Shadow Fight 2 Special Edition"
+        },
+        {
+          "app": "Backgammon NJ for Android"
+        },
+        {
+          "app": "Baldur's Gate II"
+        },
+        {
+          "app": "BusyBox Pro"
+        },
+        {
+          "app": "Battleheart Legacy"
+        },
+        {
+          "app": "Bi-Tank Ads Free"
+        },
+        {
+          "app": "BJ Bridge Pro 2018"
+        },
+        {
+          "app": "Blackjack Verite Drills"
+        },
+        {
+          "app": "Phonics Puzzles"
+        },
+        {
+          "app": "Power Widget"
+        },
+        {
+          "app": "SLANGY-Perfect BK World Theme"
+        },
+        {
+          "app": "Bk Bee Sales Manager"
+        },
+        {
+          "app": "Chess of Blades (BL/Yaoi Game) (No VA)"
+        },
+        {
+          "app": "BL 1-Click Camera"
+        },
+        {
+          "app": "BL File Explorer"
+        },
+        {
+          "app": "BL IP-Camera"
+        },
+        {
+          "app": "BL Holo Theme"
+        },
+        {
+          "app": "MEGA MAN MOBILE"
+        },
+        {
+          "app": "BL PowerPoint Remote"
+        },
+        {
+          "app": "Basket Manager 2018 Pro"
+        },
+        {
+          "app": "BatControl Pro"
+        },
+        {
+          "app": "Basket Manager 2016 Pro"
+        },
+        {
+          "app": "Basket Manager 2017 Pro"
+        },
+        {
+          "app": "Sam.BN Pro"
+        },
+        {
+          "app": "New York Mysteries (Full)"
+        },
+        {
+          "app": "The Legacy (Full)"
+        },
+        {
+          "app": "Beck & Bo: Toddler First Words"
+        },
+        {
+          "app": "Sic Bo"
+        },
+        {
+          "app": "Dr.Dice - Sic bo analyzer"
+        },
+        {
+          "app": "Socle Commun BO du 23-04-2015"
+        },
+        {
+          "app": "Bo's School Day"
+        },
+        {
+          "app": "Monitor My BP"
+        },
+        {
+          "app": "bpresso PRO"
+        },
+        {
+          "app": "BP Fitness Lead Scanner"
+        },
+        {
+          "app": "QR Code Pro"
+        },
+        {
+          "app": "cronometra-br"
+        },
+        {
+          "app": "BSPlayer"
+        },
+        {
+          "app": "BS Match Maker Premium"
+        },
+        {
+          "app": "17th Edition Cable Sizer"
+        },
+        {
+          "app": "Little Magnet BT Pro"
+        },
+        {
+          "app": "Battery Notifier Pro BT"
+        },
+        {
+          "app": "BT Speed"
+        },
+        {
+          "app": "USB BT Wi-Fi Color Terminal Modem"
+        },
+        {
+          "app": "SkyTest BU/GU Lite"
+        },
+        {
+          "app": "BW-Go"
+        },
+        {
+          "app": "Watch Face BW Inter"
+        },
+        {
+          "app": "BlackCam Pro - B&W Camera"
+        },
+        {
+          "app": "Color Changer Pro [root]"
+        },
+        {
+          "app": "Bixby Button Remapper - bxActions Pro / Coffee"
+        },
+        {
+          "app": "Lollipop Launcher Plus"
+        },
+        {
+          "app": "Trinomial Factoring Wizard"
+        },
+        {
+          "app": "BZ Reminder PRO"
+        },
+        {
+          "app": "California Cop Assist CA Cop"
+        },
+        {
+          "app": "CB Frequencies"
+        },
+        {
+          "app": "Antenna Tool Premium"
+        },
+        {
+          "app": "Frequencies"
+        },
+        {
+          "app": "CE Map - Interactive Conan Exiles Map"
+        },
+        {
+          "app": "PAC-MAN CE DX"
+        },
+        {
+          "app": "Theatre of the Absurd CE(Full)"
+        },
+        {
+          "app": "TI-84 CE Graphing Calculator Manual TI 84"
+        },
+        {
+          "app": "Depths of Betrayal CE (Full)"
+        },
+        {
+          "app": "CF-Bench Pro"
+        },
+        {
+          "app": "Next Launcher 3D Bold-CF Theme"
+        },
+        {
+          "app": "Ultimate Public Campgrounds (Over 37,100 in US&CA)"
+        },
+        {
+          "app": "Weather Data CH"
+        },
+        {
+          "app": "Dive-Store.ch"
+        },
+        {
+          "app": "FAV KWGT"
+        },
+        {
+          "app": "Reading Race 1b: sh, ch words"
+        },
+        {
+          "app": "ch-mm Dict"
+        },
+        {
+          "app": "boattheory.ch Full 2018"
+        },
+        {
+          "app": "Threema"
+        },
+        {
+          "app": "Battery HD Pro"
+        },
+        {
+          "app": "DRAGON QUEST IV"
+        },
+        {
+          "app": "Automagic * Automation"
+        },
+        {
+          "app": "FlashLight HD LED Pro"
+        },
+        {
+          "app": "Pixxy KWGT"
+        },
+        {
+          "app": "CI 174 Gray Icon Pack"
+        },
+        {
+          "app": "All-night drugstore CI & Price"
+        },
+        {
+          "app": "Grand Theft Auto: San Andreas"
+        },
+        {
+          "app": "F*ck This Game"
+        },
+        {
+          "app": "211:CK"
+        },
+        {
+          "app": "USMLE Step 2 CK Flashcards"
+        },
+        {
+          "app": "FREE CHATS C.L."
+        },
+        {
+          "app": "Swift Dark CM / CM13 Theme"
+        },
+        {
+          "app": "CM FILE MANAGER Pro"
+        },
+        {
+          "app": "OMEGA Black UI Theme - CM 12+"
+        },
+        {
+          "app": "Teen Titans GO Figure!"
+        },
+        {
+          "app": "CN Superstar Soccer: Goal!!!"
+        },
+        {
+          "app": "Teeny Titans - Teen Titans Go!"
+        },
+        {
+          "app": "Flipped Out! - Powerpuff Girls"
+        },
+        {
+          "app": "Adventure Time Game Wizard"
+        },
+        {
+          "app": "Best Park in the Universe"
+        },
+        {
+          "app": "Formula Cartoon All Stars"
+        },
+        {
+          "app": "Tetrobot and Co."
+        },
+        {
+          "app": "Wuwu & Co."
+        },
+        {
+          "app": "UFO-CQ"
+        },
+        {
+          "app": "10 WPM Amateur ham radio CW Morse code trainer"
+        },
+        {
+          "app": "25WPM Amateur ham radio Koch CW Morse code trainer"
+        },
+        {
+          "app": "DCUO|CR Calculator Pro"
+        },
+        {
+          "app": "Servidor Privado CR y CoC - Royale Servers PRO"
+        },
+        {
+          "app": "Jetting for Honda CR dirt bike"
+        },
+        {
+          "app": "Jeppesen CR Flight Computer"
+        },
+        {
+          "app": "CamScanner (License)"
+        },
+        {
+          "app": "Asiimov Skin - CS GO Icon Pack"
+        },
+        {
+          "app": "CT-REMOTE"
+        },
+        {
+          "app": "Abdominal CT Sectional Walker"
+        },
+        {
+          "app": "Interactive CT and MRI Anatomy"
+        },
+        {
+          "app": "Chest CT Sectional Walker"
+        },
+        {
+          "app": "Radiological Anatomy For FRCR1"
+        },
+        {
+          "app": "Navigator PRO - GPS Navigation with Offline Maps"
+        },
+        {
+          "app": "Super Resume Builder Pro, CV"
+        },
+        {
+          "app": "CV-RECORD Pro"
+        },
+        {
+          "app": "2 Amateur ham radio CW Morse code practice keys TX"
+        },
+        {
+          "app": "CW Beacon for Ham Radio"
+        },
+        {
+          "app": "Morse Decoder for Ham Radio"
+        },
+        {
+          "app": "20WPM Amateur ham radio Koch CW Morse code trainer"
+        },
+        {
+          "app": "Morse Trainer for Ham Radio"
+        },
+        {
+          "app": "Morse Machine for Ham Radio"
+        },
+        {
+          "app": "Pocket RxTx Pro"
+        },
+        {
+          "app": "CW Ringtone (Morse Code generator)"
+        },
+        {
+          "app": "Koch Morse Trainer Pro"
+        },
+        {
+          "app": "TI-Nspire CX Calculator Manual"
+        },
+        {
+          "app": "Absolute RC Heli Simulator"
+        },
+        {
+          "app": "go41cx"
+        },
+        {
+          "app": "Cytus II"
+        },
+        {
+          "app": "CZ-70 (CZ-50) pistol explained"
+        },
+        {
+          "app": "CZ-52 pistol explained"
+        },
+        {
+          "app": "CZ-27 pistol explained"
+        },
+        {
+          "app": "Online TV CZ/SK PRO"
+        },
+        {
+          "app": "CZ-45 pistol explained"
+        },
+        {
+          "app": "CZ-Cyberon Voice Commander"
+        },
+        {
+          "app": "CZ-38 (vz 38) pistol explained"
+        },
+        {
+          "app": "Reksio cz. 1"
+        },
+        {
+          "app": "Tools & Mi Band"
+        },
+        {
+          "app": "The House of Da Vinci"
+        },
+        {
+          "app": "King of Math"
+        },
+        {
+          "app": "Peppa Pig: Party Time"
+        },
+        {
+          "app": "ACCDB MDB DB Manager Pro - Editor for MS Access"
+        },
+        {
+          "app": "Scale Models DB"
+        },
+        {
+          "app": "10,000 Quotes DB (Premium)"
+        },
+        {
+          "app": "ReDNAKET DB Normalization Tool"
+        },
+        {
+          "app": "LC-DB"
+        },
+        {
+          "app": "db Meter - sound level meter with data logging"
+        },
+        {
+          "app": "LEGO Batman: DC Super Heroes"
+        },
+        {
+          "app": "D.C. Driving/Walking Tours"
+        },
+        {
+          "app": "DC Metro Transit"
+        },
+        {
+          "app": "Myth Defense 2: DF Platinum"
+        },
+        {
+          "app": "Guide to Nikon Df"
+        },
+        {
+          "app": "Droidbug BusyBox Advance PRO"
+        },
+        {
+          "app": "Penny Finder"
+        },
+        {
+          "app": "DG Surveyor"
+        },
+        {
+          "app": "Penny Puss"
+        },
+        {
+          "app": "ZombieVital DG"
+        },
+        {
+          "app": "The DG Buddy"
+        },
+        {
+          "app": "Cameringo+ Filters Camera"
+        },
+        {
+          "app": "Fodbold DK Pro"
+        },
+        {
+          "app": "DK Primrose for KLWP"
+        },
+        {
+          "app": "Advanced Download Manager Pro"
+        },
+        {
+          "app": "Dungeons and Dragons DM Tools"
+        },
+        {
+          "app": "DM Die Roller 9000"
+        },
+        {
+          "app": "Basketball Dynasty Manager 16"
+        },
+        {
+          "app": "MultiPicture Live Wallpaper dn"
+        },
+        {
+          "app": "Cossack Dictionary (DN)"
+        },
+        {
+          "app": "Writing Wizard Premium - Handwriting"
+        },
+        {
+          "app": "MC.Fitting"
+        },
+        {
+          "app": "Day Night Live Wallpaper (All)"
+        },
+        {
+          "app": "DRAGON QUEST VIII"
+        },
+        {
+          "app": "DRAGON QUEST III"
+        },
+        {
+          "app": "LightMeter (noAds)"
+        },
+        {
+          "app": "DRAGON QUEST"
+        },
+        {
+          "app": "DRAGON QUEST II"
+        },
+        {
+          "app": "DRAGON QUEST VI"
+        },
+        {
+          "app": "CHRONO TRIGGER (Upgrade Ver.)"
+        },
+        {
+          "app": "FINAL FANTASY DIMENSIONS"
+        },
+        {
+          "app": "myGrow"
+        },
+        {
+          "app": "Dr. Panda Farm"
+        },
+        {
+          "app": "DR.MEEP"
+        },
+        {
+          "app": "Dr. Panda Art Class"
+        },
+        {
+          "app": "Dr. Splorchy Presents Space Heroes"
+        },
+        {
+          "app": "Dr. McDougall Mobile Cookbook"
+        },
+        {
+          "app": "Dr. Seuss's ABC"
+        },
+        {
+          "app": "Dr. Panda Hospital"
+        },
+        {
+          "app": "Dr. Panda Restaurant 2"
+        },
+        {
+          "app": "Dr. Panda Supermarket"
+        },
+        {
+          "app": "DraStic DS Emulator"
+        },
+        {
+          "app": "DS Helpdesk Plus"
+        },
+        {
+          "app": "Ability DS UNO"
+        },
+        {
+          "app": "Deep Sleep Battery Saver Pro"
+        },
+        {
+          "app": "PhotoFrame for Synology DS"
+        },
+        {
+          "app": "Bloons TD 5"
+        },
+        {
+          "app": "Riptide GP: Renegade"
+        },
+        {
+          "app": "Dirt Trackin Sprint Cars"
+        },
+        {
+          "app": "Weather Forecast Pro"
+        },
+        {
+          "app": "Officiel du SCRABBLE LAROUSSE"
+        },
+        {
+          "app": "iCam - Webcam Video Streaming"
+        },
+        {
+          "app": "DW Contacts widget"
+        },
+        {
+          "app": "RETRO Shocked DW-6000"
+        },
+        {
+          "app": "Retro City Rampage DX"
+        },
+        {
+          "app": "PORTABLE SOCCER DX"
+        },
+        {
+          "app": "KeePass DX Pro"
+        },
+        {
+          "app": "Active Soccer 2 DX"
+        },
+        {
+          "app": "Bubble Shooter DX AdFree"
+        },
+        {
+          "app": "Santa's Monster Shootout DX"
+        },
+        {
+          "app": "DX Glow - Clock Widget"
+        },
+        {
+          "app": "iCluster - The DX-Cluster database"
+        },
+        {
+          "app": "Sokoban Land DX"
+        },
+        {
+          "app": "Dz kayas"
+        },
+        {
+          "app": "Lost Journey (Dreamsky)"
+        },
+        {
+          "app": "League of Stickman 2018- Ninja Arena PVP(Dreamsky)"
+        },
+        {
+          "app": "Stickman Legends: Shadow Wars"
+        },
+        {
+          "app": "Schlaumeier"
+        },
+        {
+          "app": "Electrician Calculator Pro"
+        },
+        {
+          "app": "EC music dictionary"
+        },
+        {
+          "app": "EF Lens Simulator"
+        },
+        {
+          "app": "Carrier Landings Pro"
+        },
+        {
+          "app": "E.G. Chess"
+        },
+        {
+          "app": "EG | Explore Folegandros"
+        },
+        {
+          "app": "Inventory & Barcode scanner & WIFI scanner"
+        },
+        {
+          "app": "Vital Tones EI Pro"
+        },
+        {
+          "app": "Silence Premium Do Not Disturb"
+        },
+        {
+          "app": "Farming Simulator 16"
+        },
+        {
+          "app": "WIZARD Card Game"
+        },
+        {
+          "app": "WiFi Tether Router"
+        },
+        {
+          "app": "Monastery of El Escorial"
+        },
+        {
+          "app": "Trazado de tuberia El Tubero"
+        },
+        {
+          "app": "EM Launcher Pro"
+        },
+        {
+          "app": "Poker Equity Calculator Pro for No Limit Hold'em"
+        },
+        {
+          "app": "LocaToWeb - Live GPS tracking"
+        },
+        {
+          "app": "ai.type keyboard Plus + Emoji"
+        },
+        {
+          "app": "The EO Bar"
+        },
+        {
+          "app": "EO Guide"
+        },
+        {
+          "app": "Out There Chronicles - Ep. 1"
+        },
+        {
+          "app": "Out There Chronicles - Ep. 2"
+        },
+        {
+          "app": "Superbrothers Sword & Sworcery"
+        },
+        {
+          "app": "EP Cook Book"
+        },
+        {
+          "app": "Lean EQ"
+        },
+        {
+          "app": "ES File Explorer/Manager PRO"
+        },
+        {
+          "app": "Learn Italian with MosaLingua"
+        },
+        {
+          "app": "YouCamp EU"
+        },
+        {
+          "app": "EU Flags Live Wallpaper"
+        },
+        {
+          "app": "Eu sou Rico"
+        },
+        {
+          "app": "EU RCD Guide"
+        },
+        {
+          "app": "Eu Sou Rico"
+        },
+        {
+          "app": "Campervan.Guide Pro"
+        },
+        {
+          "app": "Tasker"
+        },
+        {
+          "app": "ADWLauncher 1 EX"
+        },
+        {
+          "app": "XE Currency Pro"
+        },
+        {
+          "app": "Device Info Ex Live Wallpaper"
+        },
+        {
+          "app": "Advanced EX for HYUNDAI"
+        },
+        {
+          "app": "Remote EX for NISSAN"
+        },
+        {
+          "app": "Advanced EX for MITSUBISHI"
+        },
+        {
+          "app": "Advanced EX for KIA"
+        },
+        {
+          "app": "Advanced EX for NISSAN"
+        },
+        {
+          "app": "Advanced EX for FIAT"
+        },
+        {
+          "app": "Advanced EX for RENAULT"
+        },
+        {
+          "app": "EX File Explorer File Manage Pro"
+        },
+        {
+          "app": "An Elite Warrior Ex"
+        },
+        {
+          "app": "GO Contacts EX Black & Grey"
+        },
+        {
+          "app": "ExDialer PRO Key"
+        },
+        {
+          "app": "Volume Control Ex"
+        },
+        {
+          "app": "Organizer"
+        },
+        {
+          "app": "Galaxian(FC)"
+        },
+        {
+          "app": "FiSwitch"
+        },
+        {
+          "app": "Smart Wi-Fi Hotspot PRO"
+        },
+        {
+          "app": "Portable Wi-Fi hotspot Premium"
+        },
+        {
+          "app": "Police Field Interview FI Card"
+        },
+        {
+          "app": "Talkie Pro - Wi-Fi Calling, Chats, File Sharing"
+        },
+        {
+          "app": "WiFi Monitor Pro - analyzer of Wi-Fi networks"
+        },
+        {
+          "app": "Wi-Fi Rabbit Unlock Key"
+        },
+        {
+          "app": "FJ Toolkit"
+        },
+        {
+          "app": "FL SW Fishing Regulations"
+        },
+        {
+          "app": "Florida Tides & Weather"
+        },
+        {
+          "app": "FL Racing Manager 2015 Pro"
+        },
+        {
+          "app": "FL Racing Manager 2018 Pro"
+        },
+        {
+          "app": "Football Manager Mobile 2018"
+        },
+        {
+          "app": "FN pistol Model 1906 explained"
+        },
+        {
+          "app": "FN pistol model 1903 explained"
+        },
+        {
+          "app": "The FN \"Baby\" pistol explained"
+        },
+        {
+          "app": "FN FAL rifle explained"
+        },
+        {
+          "app": "The FN HP pistol explained"
+        },
+        {
+          "app": "FN model 1900 pistol explained"
+        },
+        {
+          "app": "Circle Colors Pack-FN Theme"
+        },
+        {
+          "app": "Solitaire+"
+        },
+        {
+          "app": "Fruit Ninja Classic"
+        },
+        {
+          "app": "FO Bixby"
+        },
+        {
+          "app": "Mu.F.O."
+        },
+        {
+          "app": "Fast Tract Diet"
+        },
+        {
+          "app": "Trine 2: Complete Story"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "不同内容分级应用中安装量前十的应用及其评分是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 147,
+        "falcon_db_id": "8",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH split_content_rating AS (\n -- SQLite does not support LATERAL VIEW EXPLODE or SPLIT directly.\n -- Assuming the data is relatively simple or using a recursive CTE to simulate split is too complex for this context,\n -- we will use a recursive CTE to split the semicolon-separated string.\n WITH RECURSIVE split_cte AS (\n SELECT \n app,\n installs,\n rating,\n '' AS content_rating,\n content_rating || ';' AS remain\n FROM googleplaystore\n UNION ALL\n SELECT \n app,\n installs,\n rating,\n substr(remain, 0, instr(remain, ';')) AS content_rating,\n substr(remain, instr(remain, ';') + 1) AS remain\n FROM split_cte\n WHERE remain != ''\n )\n SELECT \n app,\n trim(content_rating) as content_rating,\n installs,\n rating\n FROM split_cte\n WHERE trim(content_rating) != ''\n),\ninstall_converted AS (\n SELECT\n app,\n content_rating,\n -- SQLite does not have regexp_replace by default, but we can assume simple replacement for ',' and '+'\n -- or assume the user has a custom function. For standard SQLite, we often chain replace.\n -- Here we simulate removing non-digits. Since standard SQLite is limited, we assume '1,000+' format.\n CAST(REPLACE(REPLACE(installs, '+', ''), ',', '') AS INTEGER) AS installs_num,\n CAST(rating AS REAL) AS rating_num\n FROM\n split_content_rating\n WHERE\n -- Simulating: regexp_replace(installs, '[^0-9]', '') != ''\n REPLACE(REPLACE(installs, '+', ''), ',', '') != ''\n -- Simulating: rating rlike '^[0-9\\.]+$'. SQLite uses GLOB or LIKE, but ISNUMERIC isn't standard.\n -- We rely on CAST returning valid numbers or NULL/0 if invalid, or use a simple check.\n AND typeof(CAST(rating AS REAL)) IN ('integer', 'real')\n),\nranked_apps AS (\n SELECT\n content_rating,\n app,\n installs_num,\n rating_num,\n ROW_NUMBER() OVER (\n PARTITION BY content_rating\n ORDER BY\n installs_num DESC\n ) AS rank\n FROM\n install_converted\n)\nSELECT\n content_rating AS 内容分级,\n app AS 应用,\n rating_num AS 评分\nFROM\n ranked_apps\nWHERE\n rank <= 10;",
+      "expected_result": [
+        {
+          "内容分级": "Adults only 18+",
+          "应用": "DraftKings - Daily Fantasy Sports",
+          "评分": "4.5"
+        },
+        {
+          "内容分级": "Adults only 18+",
+          "应用": "Manga Master - Best manga & comic reader",
+          "评分": "4.6"
+        },
+        {
+          "内容分级": "Adults only 18+",
+          "应用": "Manga Books",
+          "评分": "3.8"
+        },
+        {
+          "内容分级": "Everyone",
+          "应用": "WhatsApp Messenger",
+          "评分": "4.4"
+        },
+        {
+          "内容分级": "Everyone",
+          "应用": "Google Chrome: Fast & Secure",
+          "评分": "4.3"
+        },
+        {
+          "内容分级": "Everyone",
+          "应用": "Gmail",
+          "评分": "4.3"
+        },
+        {
+          "内容分级": "Everyone",
+          "应用": "Hangouts",
+          "评分": "4.0"
+        },
+        {
+          "内容分级": "Everyone",
+          "应用": "Skype - free IM & video calls",
+          "评分": "4.1"
+        },
+        {
+          "内容分级": "Everyone",
+          "应用": "Google Photos",
+          "评分": "4.5"
+        },
+        {
+          "内容分级": "Everyone",
+          "应用": "Maps - Navigate & Explore",
+          "评分": "4.3"
+        },
+        {
+          "内容分级": "Everyone",
+          "应用": "Google Street View",
+          "评分": "4.2"
+        },
+        {
+          "内容分级": "Everyone",
+          "应用": "Google",
+          "评分": "4.4"
+        },
+        {
+          "内容分级": "Everyone",
+          "应用": "Google Drive",
+          "评分": "4.4"
+        },
+        {
+          "内容分级": "Everyone 10+",
+          "应用": "Subway Surfers",
+          "评分": "4.5"
+        },
+        {
+          "内容分级": "Everyone 10+",
+          "应用": "Flipboard: News For Our Time",
+          "评分": "4.4"
+        },
+        {
+          "内容分级": "Everyone 10+",
+          "应用": "ROBLOX",
+          "评分": "4.5"
+        },
+        {
+          "内容分级": "Everyone 10+",
+          "应用": "Clash Royale",
+          "评分": "4.6"
+        },
+        {
+          "内容分级": "Everyone 10+",
+          "应用": "Plants vs. Zombies FREE",
+          "评分": "4.4"
+        },
+        {
+          "内容分级": "Everyone 10+",
+          "应用": "Clash of Clans",
+          "评分": "4.6"
+        },
+        {
+          "内容分级": "Everyone 10+",
+          "应用": "Zombie Tsunami",
+          "评分": "4.4"
+        },
+        {
+          "内容分级": "Everyone 10+",
+          "应用": "Minion Rush: Despicable Me Official Game",
+          "评分": "4.5"
+        },
+        {
+          "内容分级": "Everyone 10+",
+          "应用": "Shadow Fight 2",
+          "评分": "4.6"
+        },
+        {
+          "内容分级": "Everyone 10+",
+          "应用": "Jetpack Joyride",
+          "评分": "4.4"
+        },
+        {
+          "内容分级": "Mature 17+",
+          "应用": "Twitter",
+          "评分": "4.3"
+        },
+        {
+          "内容分级": "Mature 17+",
+          "应用": "Telegram",
+          "评分": "4.4"
+        },
+        {
+          "内容分级": "Mature 17+",
+          "应用": "Sniper 3D Gun Shooter: Free Shooting Games - FPS",
+          "评分": "4.6"
+        },
+        {
+          "内容分级": "Mature 17+",
+          "应用": "Tumblr",
+          "评分": "4.4"
+        },
+        {
+          "内容分级": "Mature 17+",
+          "应用": "Badoo - Free Chat & Dating App",
+          "评分": "4.3"
+        },
+        {
+          "内容分级": "Mature 17+",
+          "应用": "Tango - Live Video Broadcast",
+          "评分": "4.3"
+        },
+        {
+          "内容分级": "Mature 17+",
+          "应用": "Z Camera - Photo Editor, Beauty Selfie, Collage",
+          "评分": "4.4"
+        },
+        {
+          "内容分级": "Mature 17+",
+          "应用": "Tinder",
+          "评分": "4.0"
+        },
+        {
+          "内容分级": "Mature 17+",
+          "应用": "VK",
+          "评分": "3.8"
+        },
+        {
+          "内容分级": "Mature 17+",
+          "应用": "Modern Combat 5: eSports FPS",
+          "评分": "4.3"
+        },
+        {
+          "内容分级": "Teen",
+          "应用": "Google Play Books",
+          "评分": "3.9"
+        },
+        {
+          "内容分级": "Teen",
+          "应用": "Google Play Games",
+          "评分": "4.3"
+        },
+        {
+          "内容分级": "Teen",
+          "应用": "Facebook",
+          "评分": "4.1"
+        },
+        {
+          "内容分级": "Teen",
+          "应用": "Instagram",
+          "评分": "4.5"
+        },
+        {
+          "内容分级": "Teen",
+          "应用": "Google+",
+          "评分": "4.2"
+        },
+        {
+          "内容分级": "Teen",
+          "应用": "YouTube",
+          "评分": "4.3"
+        },
+        {
+          "内容分级": "Teen",
+          "应用": "Google Play Movies & TV",
+          "评分": "3.7"
+        },
+        {
+          "内容分级": "Teen",
+          "应用": "Google News",
+          "评分": "3.9"
+        },
+        {
+          "内容分级": "Teen",
+          "应用": "Google Play Games",
+          "评分": "4.3"
+        },
+        {
+          "内容分级": "Teen",
+          "应用": "UC Browser - Fast Download Private & Secure",
+          "评分": "4.5"
+        },
+        {
+          "内容分级": "Unrated",
+          "应用": "DC Universe Online Map",
+          "评分": "4.1"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "适配安卓4.1版本及以上的各类别应用数有多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 167,
+        "falcon_db_id": "8",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH filtered_apps AS (\n SELECT\n category,\n android_ver\n FROM\n googleplaystore\n WHERE\n -- SQLite 适配：由于 SQLite 没有原生的 REGEXP_EXTRACT 和 SPLIT 函数\n -- 我们利用 substr, instr 和 CAST 的特性来提取版本号\n CASE\n -- instr 找到 '-' 的位置，substr 截取其后的字符串，TRIM 去除空格\n -- CAST 转换为 REAL 时会自动解析开头的数字部分，忽略后续非数字字符\n WHEN android_ver LIKE '%-%' THEN CAST(\n TRIM(substr(android_ver, instr(android_ver, '-') + 1))\n AS REAL)\n -- 直接 CAST 会解析出 4.03，满足比较需求\n ELSE CAST(android_ver AS REAL)\n END >= 4.1\n)\nSELECT\n category AS 类别,\n COUNT(*) AS 应用数\nFROM\n filtered_apps\nGROUP BY\n category",
+      "expected_result": [
+        {
+          "类别": "ART_AND_DESIGN",
+          "应用数": "29"
+        },
+        {
+          "类别": "AUTO_AND_VEHICLES",
+          "应用数": "43"
+        },
+        {
+          "类别": "BEAUTY",
+          "应用数": "15"
+        },
+        {
+          "类别": "BOOKS_AND_REFERENCE",
+          "应用数": "54"
+        },
+        {
+          "类别": "BUSINESS",
+          "应用数": "200"
+        },
+        {
+          "类别": "COMICS",
+          "应用数": "19"
+        },
+        {
+          "类别": "COMMUNICATION",
+          "应用数": "104"
+        },
+        {
+          "类别": "DATING",
+          "应用数": "80"
+        },
+        {
+          "类别": "EDUCATION",
+          "应用数": "37"
+        },
+        {
+          "类别": "ENTERTAINMENT",
+          "应用数": "53"
+        },
+        {
+          "类别": "EVENTS",
+          "应用数": "37"
+        },
+        {
+          "类别": "FAMILY",
+          "应用数": "751"
+        },
+        {
+          "类别": "FINANCE",
+          "应用数": "181"
+        },
+        {
+          "类别": "FOOD_AND_DRINK",
+          "应用数": "57"
+        },
+        {
+          "类别": "GAME",
+          "应用数": "347"
+        },
+        {
+          "类别": "HEALTH_AND_FITNESS",
+          "应用数": "151"
+        },
+        {
+          "类别": "HOUSE_AND_HOME",
+          "应用数": "26"
+        },
+        {
+          "类别": "LIBRARIES_AND_DEMO",
+          "应用数": "10"
+        },
+        {
+          "类别": "LIFESTYLE",
+          "应用数": "159"
+        },
+        {
+          "类别": "MAPS_AND_NAVIGATION",
+          "应用数": "47"
+        },
+        {
+          "类别": "MEDICAL",
+          "应用数": "187"
+        },
+        {
+          "类别": "NEWS_AND_MAGAZINES",
+          "应用数": "126"
+        },
+        {
+          "类别": "PARENTING",
+          "应用数": "23"
+        },
+        {
+          "类别": "PERSONALIZATION",
+          "应用数": "129"
+        },
+        {
+          "类别": "PHOTOGRAPHY",
+          "应用数": "97"
+        },
+        {
+          "类别": "PRODUCTIVITY",
+          "应用数": "152"
+        },
+        {
+          "类别": "SHOPPING",
+          "应用数": "107"
+        },
+        {
+          "类别": "SOCIAL",
+          "应用数": "104"
+        },
+        {
+          "类别": "SPORTS",
+          "应用数": "172"
+        },
+        {
+          "类别": "TOOLS",
+          "应用数": "319"
+        },
+        {
+          "类别": "TRAVEL_AND_LOCAL",
+          "应用数": "113"
+        },
+        {
+          "类别": "VIDEO_PLAYERS",
+          "应用数": "68"
+        },
+        {
+          "类别": "WEATHER",
+          "应用数": "34"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "找出每个类别中用户评分高于该类别平均分0.9分以上的应用，并显示它们的名称及评分差值？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 178,
+        "falcon_db_id": "8",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH category_avg AS (\n    SELECT\n        category,\n        AVG(CAST(rating AS REAL)) AS avg_rating\n    FROM\n        googleplaystore\n    WHERE\n        rating IS NOT NULL\n        AND rating != ''\n        AND CAST(rating AS REAL) IS NOT NULL\n    GROUP BY\n        category\n),\napp_detail AS (\n    SELECT\n        a.app,\n        a.category,\n        CAST(a.rating AS REAL) AS rating,\n        b.avg_rating\n    FROM\n        googleplaystore a\n        INNER JOIN category_avg b ON a.category = b.category\n    WHERE\n        a.rating IS NOT NULL\n        AND a.rating != ''\n        AND CAST(a.rating AS REAL) IS NOT NULL\n)\nSELECT\n    app AS `应用名称`,\n    category AS `类别`,\n(rating - avg_rating) AS `评分差值`\nFROM\n    app_detail\nWHERE\n    (rating - avg_rating) > 0.9",
+      "expected_result": [
+        {
+          "应用名称": "American Girls Mobile Numbers",
+          "类别": "DATING",
+          "评分差值": "1.02"
+        },
+        {
+          "应用名称": "Awake Dating",
+          "类别": "DATING",
+          "评分差值": "1.02"
+        },
+        {
+          "应用名称": "FREE LIVE TALK",
+          "类别": "DATING",
+          "评分差值": "0.92"
+        },
+        {
+          "应用名称": "Spine- The dating app",
+          "类别": "DATING",
+          "评分差值": "1.02"
+        },
+        {
+          "应用名称": "Girls Live Talk - Free Text and Video Chat",
+          "类别": "DATING",
+          "评分差值": "1.02"
+        },
+        {
+          "应用名称": "Online Girls Chat Group",
+          "类别": "DATING",
+          "评分差值": "1.02"
+        },
+        {
+          "应用名称": "Speeding Joyride & Car Meet App",
+          "类别": "DATING",
+          "评分差值": "1.02"
+        },
+        {
+          "应用名称": "ADS-B Driver",
+          "类别": "TOOLS",
+          "评分差值": "0.96"
+        },
+        {
+          "应用名称": "Easy Hotspot Ad Free",
+          "类别": "TOOLS",
+          "评分差值": "0.96"
+        },
+        {
+          "应用名称": "Tafsiir Quraan MP3 Af Soomaali Quraanka Kariimka",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "Lakeside AG Moultrie",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "AJ Men's Grooming",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "Helping BD",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "ReactNative BG Geolocation",
+          "类别": "TOOLS",
+          "评分差值": "0.96"
+        },
+        {
+          "应用名称": "BG Guide",
+          "类别": "TRAVEL_AND_LOCAL",
+          "评分差值": "0.94"
+        },
+        {
+          "应用名称": "Barbers.BH",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "Read it easy for BK",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "BK Formula Calculator",
+          "类别": "TOOLS",
+          "评分差值": "0.96"
+        },
+        {
+          "应用名称": "Dr Bk Sachin bhai",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "Bk Usha behn",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "BM speed test",
+          "类别": "TOOLS",
+          "评分差值": "0.96"
+        },
+        {
+          "应用名称": "BP Log lite",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "Jabbla BT",
+          "类别": "TOOLS",
+          "评分差值": "0.96"
+        },
+        {
+          "应用名称": "CA Speakers",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "CE Smart",
+          "类别": "TOOLS",
+          "评分差值": "0.96"
+        },
+        {
+          "应用名称": "Unity CF",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "Overcomers CF - GA",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "CJ's Coffee Cafe",
+          "类别": "TRAVEL_AND_LOCAL",
+          "评分差值": "0.94"
+        },
+        {
+          "应用名称": "CL REPL",
+          "类别": "TOOLS",
+          "评分差值": "0.96"
+        },
+        {
+          "应用名称": "CL Keyboard - Myanmar Keyboard (No Ads)",
+          "类别": "TOOLS",
+          "评分差值": "0.96"
+        },
+        {
+          "应用名称": "CL Notifier",
+          "类别": "TOOLS",
+          "评分差值": "0.96"
+        },
+        {
+          "应用名称": "Color CL",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "CR Tracker for Chests",
+          "类别": "TOOLS",
+          "评分差值": "0.96"
+        },
+        {
+          "应用名称": "Cy-Fair Christian Church",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "CZ Kompas",
+          "类别": "TOOLS",
+          "评分差值": "0.96"
+        },
+        {
+          "应用名称": "DB HOME",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "AC DC Power Monitor",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "The Divine Feminine App: the DF App",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "DG-App",
+          "类别": "TOOLS",
+          "评分差值": "0.96"
+        },
+        {
+          "应用名称": "D-H Pharmacy",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "DV Youth",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "DW Timer",
+          "类别": "TOOLS",
+          "评分差值": "0.96"
+        },
+        {
+          "应用名称": "Victoria EC",
+          "类别": "TOOLS",
+          "评分差值": "0.96"
+        },
+        {
+          "应用名称": "EG India",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "ei Calc",
+          "类别": "TOOLS",
+          "评分差值": "0.96"
+        },
+        {
+          "应用名称": "EP Church Annapolis",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "Dr. ES PV Calculator",
+          "类别": "TOOLS",
+          "评分差值": "0.96"
+        },
+        {
+          "应用名称": "EU Exit poll",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "Comunidad De Fe Minitries",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "South Florida AA Meetings",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "Trinity Church Deltona, FL",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "Beacon Baptist Jupiter, FL",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        },
+        {
+          "应用名称": "Florida Beach Wallpapers HD",
+          "类别": "TRAVEL_AND_LOCAL",
+          "评分差值": "0.94"
+        },
+        {
+          "应用名称": "GKPB FP Online Church",
+          "类别": "LIFESTYLE",
+          "评分差值": "0.90"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "查找工具类应用中版本更新日期最近的前十款APP及其用户评分",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 210,
+        "falcon_db_id": "8",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH filtered_apps AS (\n SELECT\n app,\n last_updated,\n rating\n FROM\n googleplaystore\n WHERE\n category = 'TOOLS'\n),\nvalid_records AS (\n SELECT\n app,\n -- SQLite: 假设输入字符串已经是 'yyyy-MM-dd' 格式，直接使用 date() 函数进行标准化\n date(last_updated) AS update_date,\n CAST(rating AS REAL) as rating\n FROM\n filtered_apps\n WHERE\n last_updated IS NOT NULL\n)\nSELECT\n app AS APP,\n rating AS 用户评分,\n update_date AS 最后更新日期\nFROM\n valid_records\nWHERE\n rating IS NOT NULL\n AND update_date IS NOT NULL -- 确保日期有效\nORDER BY\n update_date DESC -- 按日期降序排列（最新在前）\nLIMIT\n 10",
+      "expected_result": [
+        {
+          "APP": "Video Downloader For FB: Save FB Videos 2018",
+          "用户评分": "4.3",
+          "最后更新日期": "2018-08-08"
+        },
+        {
+          "APP": "Emoji keyboard - Cute Emoticons, GIF, Stickers",
+          "用户评分": "4.4",
+          "最后更新日期": "2018-08-07"
+        },
+        {
+          "APP": "Bihar Land Records - RoR and EB Quick Pay",
+          "用户评分": "4.0",
+          "最后更新日期": "2018-08-07"
+        },
+        {
+          "APP": "RAR",
+          "用户评分": "4.4",
+          "最后更新日期": "2018-08-07"
+        },
+        {
+          "APP": "Moto Display",
+          "用户评分": "4.2",
+          "最后更新日期": "2018-08-06"
+        },
+        {
+          "APP": "Clear",
+          "用户评分": "3.1",
+          "最后更新日期": "2018-08-06"
+        },
+        {
+          "APP": "Flashlight",
+          "用户评分": "4.7",
+          "最后更新日期": "2018-08-06"
+        },
+        {
+          "APP": "Hotspot Shield Free VPN Proxy & Wi-Fi Security",
+          "用户评分": "4.2",
+          "最后更新日期": "2018-08-06"
+        },
+        {
+          "APP": "osmino Wi-Fi: free WiFi",
+          "用户评分": "4.2",
+          "最后更新日期": "2018-08-06"
+        },
+        {
+          "APP": "CM AppLock Fingerprint 2018",
+          "用户评分": "4.4",
+          "最后更新日期": "2018-08-06"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "超过所属类别平均分最大的前10个应用是哪些？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 265,
+        "falcon_db_id": "8",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH category_avg AS (\n    SELECT\n        category,\n        AVG(CAST(rating AS REAL)) AS avg_rating\n    FROM\n        googleplaystore\n    WHERE\n        rating is not null\n        AND rating != ''\n    GROUP BY\n        category\n)\nSELECT\n    a.app AS `app`\nfrom\n    googleplaystore a\n    INNER JOIN category_avg c ON a.category = c.category\nwhere\n    CAST(a.rating AS REAL) > c.avg_rating\nORDER BY\n    c.avg_rating DESC\nLIMIT\n    10",
+      "expected_result": [
+        {
+          "app": "Reminder"
+        },
+        {
+          "app": "my4D"
+        },
+        {
+          "app": "Wipe out"
+        },
+        {
+          "app": "SUMMER SONIC app"
+        },
+        {
+          "app": "Gametime - Tickets to Sports, Concerts, Theater"
+        },
+        {
+          "app": "Birdays - Birthday reminder"
+        },
+        {
+          "app": "Mummatikabalkuragi"
+        },
+        {
+          "app": "PTI Flex Maker, Photo Frame Editor & Songs 2018"
+        },
+        {
+          "app": "LBB - Find New & Unique Things To Do Around You"
+        },
+        {
+          "app": "Series Valley of the Wolves full of part"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "在教育类别中，按安装量分组后统计应用数量",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 281,
+        "falcon_db_id": "8",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with filtered_education_apps as (\n    select\n        installs,\n        app\n    from\n        googleplaystore\n    where\n        category = 'EDUCATION'\n)\nselect\n    installs as `安装量`,\n    count(distinct app) as `应用数量`\nfrom\n    filtered_education_apps\ngroup by\n    installs",
+      "expected_result": [
+        {
+          "安装量": "1,000+",
+          "应用数量": "2"
+        },
+        {
+          "安装量": "1,000,000+",
+          "应用数量": "40"
+        },
+        {
+          "安装量": "10,000+",
+          "应用数量": "5"
+        },
+        {
+          "安装量": "10,000,000+",
+          "应用数量": "11"
+        },
+        {
+          "安装量": "100,000+",
+          "应用数量": "21"
+        },
+        {
+          "安装量": "100,000,000+",
+          "应用数量": "1"
+        },
+        {
+          "安装量": "5,000,000+",
+          "应用数量": "13"
+        },
+        {
+          "安装量": "50,000+",
+          "应用数量": "5"
+        },
+        {
+          "安装量": "500,000+",
+          "应用数量": "13"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "找出付费应用营收超过1万美元的应用。",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 286,
+        "falcon_db_id": "8",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH paid_apps AS (\n    SELECT\n        app,\n        price,\n        installs\n    FROM\n        googleplaystore\n    WHERE\n        type = 'Paid'\n        AND TRIM(price) != ''\n),\nprocessed_data AS (\n    SELECT\n        app,\n        CAST(\n            REPLACE(\n                REPLACE(\n                    REPLACE(TRIM(price), '$', ''),\n                    ' ', ''\n                ),\n                ',', ''\n            ) AS REAL\n        ) as price_value,\n        CAST(\n            REPLACE(\n                REPLACE(\n                    REPLACE(TRIM(installs), '+', ''),\n                    ',', ''\n                ),\n                ' ', ''\n            ) AS INTEGER\n        ) as installs_num\n    FROM\n        paid_apps\n    WHERE\n        REPLACE(\n            REPLACE(\n                REPLACE(TRIM(price), '$', ''),\n                ' ', ''\n            ),\n            ',', ''\n        ) GLOB '*[0-9]*[0-9]*'\n        AND REPLACE(\n            REPLACE(\n                REPLACE(TRIM(installs), '+', ''),\n                ',', ''\n            ),\n            ' ', ''\n        ) GLOB '*[0-9]*[0-9]*'\n)\nSELECT\n    DISTINCT app\nFROM\n    processed_data\nWHERE\n    price_value * installs_num > 10000",
+      "expected_result": [
+        {
+          "app": "2017 EMRA Antibiotic Guide"
+        },
+        {
+          "app": "A Manual of Acupuncture"
+        },
+        {
+          "app": "ADWLauncher 1 EX"
+        },
+        {
+          "app": "AJ Jump: Animal Jam Kangaroos!"
+        },
+        {
+          "app": "ASCCP Mobile"
+        },
+        {
+          "app": "Absolute RC Heli Simulator"
+        },
+        {
+          "app": "Acupuncture Assistant"
+        },
+        {
+          "app": "Advanced Download Manager Pro"
+        },
+        {
+          "app": "Advanced EX for FIAT"
+        },
+        {
+          "app": "Advanced EX for HYUNDAI"
+        },
+        {
+          "app": "Advanced EX for KIA"
+        },
+        {
+          "app": "Advanced EX for NISSAN"
+        },
+        {
+          "app": "Advanced EX for RENAULT"
+        },
+        {
+          "app": "Adventure Time Game Wizard"
+        },
+        {
+          "app": "Age of Conquest: N. America"
+        },
+        {
+          "app": "Ai-Ball AV Recorder"
+        },
+        {
+          "app": "Al'Quran Bahasa Indonesia PRO"
+        },
+        {
+          "app": "Alarmy (Sleep If U Can) - Pro"
+        },
+        {
+          "app": "AnatomyMapp"
+        },
+        {
+          "app": "Assassin's Creed Identity"
+        },
+        {
+          "app": "Attack the Light"
+        },
+        {
+          "app": "Automagic * Automation"
+        },
+        {
+          "app": "BIG Launcher"
+        },
+        {
+          "app": "BSPlayer"
+        },
+        {
+          "app": "Baby Connect (activity log)"
+        },
+        {
+          "app": "BackCountry Navigator TOPO GPS PRO"
+        },
+        {
+          "app": "Backgammon NJ for Android"
+        },
+        {
+          "app": "Baldur's Gate II"
+        },
+        {
+          "app": "Baldur's Gate: Enhanced Edition"
+        },
+        {
+          "app": "Battery HD Pro"
+        },
+        {
+          "app": "Battery Notifier Pro BT"
+        },
+        {
+          "app": "Battleheart Legacy"
+        },
+        {
+          "app": "BeFunky Photo Editor Pro"
+        },
+        {
+          "app": "Beautiful Widgets Pro"
+        },
+        {
+          "app": "Best Park in the Universe"
+        },
+        {
+          "app": "Bixby Button Remapper - bxActions Pro / Coffee"
+        },
+        {
+          "app": "BlackCam Pro - B&W Camera"
+        },
+        {
+          "app": "Block Buddy"
+        },
+        {
+          "app": "Bloons TD 5"
+        },
+        {
+          "app": "Board Game Stats: Play tracking for tabletop games"
+        },
+        {
+          "app": "Breathing Zone"
+        },
+        {
+          "app": "Business Calendar Pro"
+        },
+        {
+          "app": "BusyBox Pro"
+        },
+        {
+          "app": "C Locker Pro"
+        },
+        {
+          "app": "C4droid - C/C++ compiler & IDE"
+        },
+        {
+          "app": "CCHT PREP"
+        },
+        {
+          "app": "CHRONO TRIGGER (Upgrade Ver.)"
+        },
+        {
+          "app": "CM FILE MANAGER Pro"
+        },
+        {
+          "app": "CN Superstar Soccer: Goal!!!"
+        },
+        {
+          "app": "Calcium Pro"
+        },
+        {
+          "app": "Call of Duty:Black Ops Zombies"
+        },
+        {
+          "app": "CamScanner (License)"
+        },
+        {
+          "app": "Camera FV-5"
+        },
+        {
+          "app": "Cameringo+ Filters Camera"
+        },
+        {
+          "app": "Campervan.Guide Pro"
+        },
+        {
+          "app": "Card Wars - Adventure Time"
+        },
+        {
+          "app": "Carrier Landings Pro"
+        },
+        {
+          "app": "Chess and Mate"
+        },
+        {
+          "app": "Clue"
+        },
+        {
+          "app": "Cut the Rope GOLD"
+        },
+        {
+          "app": "Cytus II"
+        },
+        {
+          "app": "DC Metro Transit"
+        },
+        {
+          "app": "DRAGON QUEST"
+        },
+        {
+          "app": "DRAGON QUEST II"
+        },
+        {
+          "app": "DRAGON QUEST III"
+        },
+        {
+          "app": "DRAGON QUEST IV"
+        },
+        {
+          "app": "DRAGON QUEST V"
+        },
+        {
+          "app": "DRAGON QUEST VI"
+        },
+        {
+          "app": "DRAGON QUEST VIII"
+        },
+        {
+          "app": "Daily Ab Workout"
+        },
+        {
+          "app": "Day Night Live Wallpaper (All)"
+        },
+        {
+          "app": "Day R Premium"
+        },
+        {
+          "app": "Deep Sleep Battery Saver Pro"
+        },
+        {
+          "app": "Detect-O-Gromit (D.O.G 2)"
+        },
+        {
+          "app": "Deus Ex GO"
+        },
+        {
+          "app": "Device Info Ex Live Wallpaper"
+        },
+        {
+          "app": "Dirt Trackin Sprint Cars"
+        },
+        {
+          "app": "Don't Panic with Andrew J."
+        },
+        {
+          "app": "Don't Starve: Pocket Edition"
+        },
+        {
+          "app": "Don't Starve: Shipwrecked"
+        },
+        {
+          "app": "Dots puzzle"
+        },
+        {
+          "app": "Dr. Panda & Toto's Treehouse"
+        },
+        {
+          "app": "Dr. Panda Art Class"
+        },
+        {
+          "app": "Dr. Panda Farm"
+        },
+        {
+          "app": "Dr. Panda Hospital"
+        },
+        {
+          "app": "Dr. Panda Restaurant 2"
+        },
+        {
+          "app": "Dr. Panda Supermarket"
+        },
+        {
+          "app": "Dr. Panda's Swimming Pool"
+        },
+        {
+          "app": "Dr. Seuss's ABC"
+        },
+        {
+          "app": "DraStic DS Emulator"
+        },
+        {
+          "app": "EMT PASS"
+        },
+        {
+          "app": "EMT Review Plus"
+        },
+        {
+          "app": "EMT Study - NREMT Test Prep"
+        },
+        {
+          "app": "EMT Tutor NREMT-B Study Guide"
+        },
+        {
+          "app": "ES File Explorer/Manager PRO"
+        },
+        {
+          "app": "Electrician Calculator Pro"
+        },
+        {
+          "app": "Elemental Knights R Platinum"
+        },
+        {
+          "app": "Essential Anatomy 3"
+        },
+        {
+          "app": "ExDialer PRO Key"
+        },
+        {
+          "app": "F-Sim Space Shuttle"
+        },
+        {
+          "app": "F-Stop Gallery Pro"
+        },
+        {
+          "app": "FINAL FANTASY DIMENSIONS"
+        },
+        {
+          "app": "FINAL FANTASY V"
+        },
+        {
+          "app": "FVD Ad-Free"
+        },
+        {
+          "app": "Facetune - For Free"
+        },
+        {
+          "app": "Farming Simulator 16"
+        },
+        {
+          "app": "Farming Simulator 18"
+        },
+        {
+          "app": "FiSwitch"
+        },
+        {
+          "app": "Five Nights at Freddy's"
+        },
+        {
+          "app": "Five Nights at Freddy's 2"
+        },
+        {
+          "app": "Five Nights at Freddy's 3"
+        },
+        {
+          "app": "Five Nights at Freddy's 4"
+        },
+        {
+          "app": "Five Nights at Freddy's: SL"
+        },
+        {
+          "app": "FlashLight HD LED Pro"
+        },
+        {
+          "app": "Flipped Out! - Powerpuff Girls"
+        },
+        {
+          "app": "Flud (Ad free)"
+        },
+        {
+          "app": "Football Manager Mobile 2018"
+        },
+        {
+          "app": "Formula Cartoon All Stars"
+        },
+        {
+          "app": "Fruit Ninja Classic"
+        },
+        {
+          "app": "G Cloud Apps Backup Key * root"
+        },
+        {
+          "app": "G-NetTrack Pro"
+        },
+        {
+          "app": "Golfshot Plus: Golf GPS"
+        },
+        {
+          "app": "Grand Theft Auto: San Andreas"
+        },
+        {
+          "app": "Guns'n'Glory Heroes Premium"
+        },
+        {
+          "app": "Guns'n'Glory Premium"
+        },
+        {
+          "app": "Guns'n'Glory WW2 Premium"
+        },
+        {
+          "app": "Guns'n'Glory Zombies Premium"
+        },
+        {
+          "app": "Gunship III Vietnam People AF"
+        },
+        {
+          "app": "HD Widgets"
+        },
+        {
+          "app": "Hitman GO"
+        },
+        {
+          "app": "Hitman Sniper"
+        },
+        {
+          "app": "Hospitalist Handbook"
+        },
+        {
+          "app": "Human Anatomy Atlas 2018: Complete 3D Human Body"
+        },
+        {
+          "app": "Hunt Buddy BC"
+        },
+        {
+          "app": "I AM RICH PRO PLUS"
+        },
+        {
+          "app": "I Am Rich"
+        },
+        {
+          "app": "I Am Rich Premium"
+        },
+        {
+          "app": "I Am Rich Pro"
+        },
+        {
+          "app": "I Can't Wake Up!"
+        },
+        {
+          "app": "I am Bread"
+        },
+        {
+          "app": "I am Millionaire - Richest guy in the town"
+        },
+        {
+          "app": "I am Rich"
+        },
+        {
+          "app": "I am Rich Person"
+        },
+        {
+          "app": "I am Rich Plus"
+        },
+        {
+          "app": "I am Rich Premium Plus"
+        },
+        {
+          "app": "I am Rich!"
+        },
+        {
+          "app": "I am extremely Rich"
+        },
+        {
+          "app": "I am rich"
+        },
+        {
+          "app": "I am rich (Most expensive app)"
+        },
+        {
+          "app": "I am rich VIP"
+        },
+        {
+          "app": "I am rich(premium)"
+        },
+        {
+          "app": "I'm Rich - Trump Edition"
+        },
+        {
+          "app": "IBM Micromedex Drug Info"
+        },
+        {
+          "app": "Infinity Dungeon VIP"
+        },
+        {
+          "app": "Interactive CT and MRI Anatomy"
+        },
+        {
+          "app": "Inventory & Barcode scanner & WIFI scanner"
+        },
+        {
+          "app": "Journal Club: Medicine"
+        },
+        {
+          "app": "K-@ Mail Pro - Email App"
+        },
+        {
+          "app": "Kicker U"
+        },
+        {
+          "app": "King of Math"
+        },
+        {
+          "app": "Koi Live Wallpaper"
+        },
+        {
+          "app": "LEGO Batman: DC Super Heroes"
+        },
+        {
+          "app": "Lab Values + Medical Reference"
+        },
+        {
+          "app": "Language Therapy: Aphasia"
+        },
+        {
+          "app": "League of Stickman 2018- Ninja Arena PVP(Dreamsky)"
+        },
+        {
+          "app": "Learn Italian with MosaLingua"
+        },
+        {
+          "app": "LightMeter (noAds)"
+        },
+        {
+          "app": "Lost Journey (Dreamsky)"
+        },
+        {
+          "app": "Lullaby Add-on for Sleep as Android"
+        },
+        {
+          "app": "MEGA MAN MOBILE"
+        },
+        {
+          "app": "Manage My Pain Pro"
+        },
+        {
+          "app": "Maps & GPS Navigation OsmAnd+"
+        },
+        {
+          "app": "Math games for kids : times tables training"
+        },
+        {
+          "app": "Medical ID - In Case of Emergency (ICE)"
+        },
+        {
+          "app": "Meditation Studio"
+        },
+        {
+          "app": "Meme Generator"
+        },
+        {
+          "app": "Menstrual Calendar Premium"
+        },
+        {
+          "app": "Mental Hospital V"
+        },
+        {
+          "app": "Mike V: Skateboard Party PRO"
+        },
+        {
+          "app": "Mind Games Pro"
+        },
+        {
+          "app": "Minecraft"
+        },
+        {
+          "app": "Moco+ - Chat, Meet People"
+        },
+        {
+          "app": "MommyMeds"
+        },
+        {
+          "app": "Monash Uni Low FODMAP Diet"
+        },
+        {
+          "app": "Monument Valley 2"
+        },
+        {
+          "app": "Morse Decoder for Ham Radio"
+        },
+        {
+          "app": "Morse Trainer for Ham Radio"
+        },
+        {
+          "app": "MultiPicture Live Wallpaper dn"
+        },
+        {
+          "app": "Mupen64Plus AE (N64 Emulator)"
+        },
+        {
+          "app": "Muscle Premium - Human Anatomy, Kinesiology, Bones"
+        },
+        {
+          "app": "Muscle Trigger Point Anatomy"
+        },
+        {
+          "app": "My Budget Book"
+        },
+        {
+          "app": "My CookBook Pro (Ad Free)"
+        },
+        {
+          "app": "My Little Princess : Stores"
+        },
+        {
+          "app": "My Movies Pro - Movie & TV Collection Library"
+        },
+        {
+          "app": "My Talking Pet"
+        },
+        {
+          "app": "MyRadar NOAA Weather Radar Ad Free"
+        },
+        {
+          "app": "Myth Defense 2: DF Platinum"
+        },
+        {
+          "app": "N Launcher Pro - Nougat 7.0"
+        },
+        {
+          "app": "Navigator PRO - GPS Navigation with Offline Maps"
+        },
+        {
+          "app": "New York Mysteries (Full)"
+        },
+        {
+          "app": "NewTek NDI"
+        },
+        {
+          "app": "Nighty Night Circus"
+        },
+        {
+          "app": "Oddworld: New 'n' Tasty"
+        },
+        {
+          "app": "Officiel du SCRABBLE LAROUSSE"
+        },
+        {
+          "app": "Organizer"
+        },
+        {
+          "app": "Out There Chronicles - Ep. 1"
+        },
+        {
+          "app": "PAC-MAN CE DX"
+        },
+        {
+          "app": "PTA Content Master"
+        },
+        {
+          "app": "Paprika Recipe Manager"
+        },
+        {
+          "app": "Paramedic Meds"
+        },
+        {
+          "app": "Paramedic Protocol Provider"
+        },
+        {
+          "app": "Pedi STAT"
+        },
+        {
+          "app": "Penny Finder"
+        },
+        {
+          "app": "Peppa Pig: Party Time"
+        },
+        {
+          "app": "Please Don't Touch Anything 3D"
+        },
+        {
+          "app": "Please, Don't Touch Anything"
+        },
+        {
+          "app": "Pocket Lab Values"
+        },
+        {
+          "app": "Pocket RxTx Pro"
+        },
+        {
+          "app": "Pocket Yoga"
+        },
+        {
+          "app": "Power Widget"
+        },
+        {
+          "app": "Prime Key for Nougat Launcher& O Launcher &KitKat"
+        },
+        {
+          "app": "Puffin Browser Pro"
+        },
+        {
+          "app": "Pujie Black Watch Face for Android Wear OS"
+        },
+        {
+          "app": "QR Code Pro"
+        },
+        {
+          "app": "R-TYPE"
+        },
+        {
+          "app": "R-TYPE II"
+        },
+        {
+          "app": "RAM Cleanup Ad-Free Option"
+        },
+        {
+          "app": "Ray Financial Calculator Pro"
+        },
+        {
+          "app": "Relax Melodies P: Sleep Sounds"
+        },
+        {
+          "app": "Retro City Rampage DX"
+        },
+        {
+          "app": "Riptide GP: Renegade"
+        },
+        {
+          "app": "Rockstars of Ooo"
+        },
+        {
+          "app": "Sago Mini Babies"
+        },
+        {
+          "app": "Shadow Fight 2 Special Edition"
+        },
+        {
+          "app": "Silence Premium Do Not Disturb"
+        },
+        {
+          "app": "Ski Safari: Adventure Time"
+        },
+        {
+          "app": "Sleep as Android Unlock"
+        },
+        {
+          "app": "Smart Launcher Pro 3"
+        },
+        {
+          "app": "Smart Wi-Fi Hotspot PRO"
+        },
+        {
+          "app": "Sokoban Land DX"
+        },
+        {
+          "app": "Solitaire+"
+        },
+        {
+          "app": "Steam: Rails to Riches"
+        },
+        {
+          "app": "Stickman Legends: Shadow Wars"
+        },
+        {
+          "app": "Superbrothers Sword & Sworcery"
+        },
+        {
+          "app": "Swift Dark CM / CM13 Theme"
+        },
+        {
+          "app": "THE aMAZEing Labyrinth"
+        },
+        {
+          "app": "Tasker"
+        },
+        {
+          "app": "Teen Titans GO Figure!"
+        },
+        {
+          "app": "Teeny Titans - Teen Titans Go!"
+        },
+        {
+          "app": "Tetrobot and Co."
+        },
+        {
+          "app": "The EO Bar"
+        },
+        {
+          "app": "The Escapists"
+        },
+        {
+          "app": "The Game of Life"
+        },
+        {
+          "app": "The House of Da Vinci"
+        },
+        {
+          "app": "The Hunt for the Lost Treasure"
+        },
+        {
+          "app": "The Room: Old Sins"
+        },
+        {
+          "app": "The World Ends With You"
+        },
+        {
+          "app": "Theatre of the Absurd CE(Full)"
+        },
+        {
+          "app": "Threema"
+        },
+        {
+          "app": "Tiny Scanner Pro: PDF Doc Scan"
+        },
+        {
+          "app": "Toca Builders"
+        },
+        {
+          "app": "Toca Life: City"
+        },
+        {
+          "app": "Toca Life: Hospital"
+        },
+        {
+          "app": "Toca Mystery House"
+        },
+        {
+          "app": "Tools & Mi Band"
+        },
+        {
+          "app": "Train Sim Pro"
+        },
+        {
+          "app": "Trazado de tuberia El Tubero"
+        },
+        {
+          "app": "Trine 2: Complete Story"
+        },
+        {
+          "app": "True Skate"
+        },
+        {
+          "app": "Tsuro - The Game of the Path"
+        },
+        {
+          "app": "TurboScan: scan documents and receipts in PDF"
+        },
+        {
+          "app": "Ultimate Public Campgrounds (Over 37,100 in US&CA)"
+        },
+        {
+          "app": "Ulysse Speedometer Pro"
+        },
+        {
+          "app": "Vargo Anesthesia Mega App"
+        },
+        {
+          "app": "Visual Anatomy 2"
+        },
+        {
+          "app": "Vpn Hosts (ad blocker & no root & support ipv6 )"
+        },
+        {
+          "app": "Weather & Radar Pro - Ad-Free"
+        },
+        {
+          "app": "Weather Forecast Pro"
+        },
+        {
+          "app": "Weather Live"
+        },
+        {
+          "app": "Weather Live Pro"
+        },
+        {
+          "app": "Where's My Water?"
+        },
+        {
+          "app": "Whoowasit? - Best kids game!"
+        },
+        {
+          "app": "WiFi Tether Router"
+        },
+        {
+          "app": "With Helper Pro Pill Reminder"
+        },
+        {
+          "app": "Writing Wizard Premium - Handwriting"
+        },
+        {
+          "app": "X Construction"
+        },
+        {
+          "app": "X Home Bar - Home Bar Gesture Pro"
+        },
+        {
+          "app": "X Launcher Pro - IOS Style Theme & Control Center"
+        },
+        {
+          "app": "XE Currency Pro"
+        },
+        {
+          "app": "Z Origins - (Z The Game)"
+        },
+        {
+          "app": "ZArchiver Donate"
+        },
+        {
+          "app": "ZOOKEEPER DX TouchEdition"
+        },
+        {
+          "app": "Zombie Avengers:(Dreamsky)Stickman War Z"
+        },
+        {
+          "app": "aCalendar+ Calendar & Tasks"
+        },
+        {
+          "app": "ai.type keyboard Plus + Emoji"
+        },
+        {
+          "app": "boattheory.ch Full 2018"
+        },
+        {
+          "app": "cronometer (ad free)"
+        },
+        {
+          "app": "iCam - Webcam Video Streaming"
+        },
+        {
+          "app": "most expensive app (H)"
+        },
+        {
+          "app": "sugar, sugar"
+        },
+        {
+          "app": "tTorrent - ad free"
+        },
+        {
+          "app": "weather HD"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    }
+  ]
+}

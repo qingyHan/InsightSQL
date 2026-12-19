@@ -1,0 +1,11 @@
+{
+  "review_type": "real",
+  "candidate_count": 9,
+  "pending_count": 0,
+  "approved_marked_count": 5,
+  "needs_concretization_count": 0,
+  "resolved_concretization_count": 9,
+  "clarification_seed_count": 0,
+  "output_csv_path": "datasets/labels/real_holdout/real_holdout_review_workbook.csv",
+  "source_reviewed_path": "configs/evaluation/real_holdout_candidates.reviewed.json"
+}

@@ -1,0 +1,36 @@
+{
+  "understanding": {
+    "llm_adopt_threshold": 0.65,
+    "llm_skip_threshold": 0.3,
+    "heuristic_fallback_threshold": 0.7
+  },
+  "grounding": {
+    "required_table_weight": 8,
+    "business_object_weight": 5,
+    "name_match_weight": 3,
+    "default_entity_weight": 2,
+    "required_field_weight": 7,
+    "keyword_match_weight": 4,
+    "approximate_match_weight": 2,
+    "token_budget": 8192
+  },
+  "insight": {
+    "iqr_multiplier": 1.5,
+    "evidence_strong": 0.85,
+    "evidence_weak": 0.60,
+    "confidence_base": 0.7,
+    "confidence_row_factor": 0.005
+  },
+  "planning": {
+    "suppression_threshold": 0.72
+  },
+  "monitor": {
+    "critical_multiplier": 2.5,
+    "warning_multiplier": 1.5
+  },
+  "complexity": {
+    "l2_threshold": 2,
+    "l3_threshold": 4,
+    "length_penalty": 48
+  }
+}

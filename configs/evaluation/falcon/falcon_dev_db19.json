@@ -1,0 +1,2287 @@
+{
+  "name": "falcon-dev-19",
+  "description": "Falcon benchmark dev split, database 19 (10 questions)",
+  "environment": {
+    "datasource": {
+      "name": "falcon-19",
+      "db_type": "sqlite",
+      "database_name": "datasets/falcon/dev_data/dev_databases/19/19.sqlite"
+    },
+    "semantic_config": {
+      "metrics": [
+        {
+          "name": "index",
+          "expression": "SUM(index)",
+          "source_table": "alcohol_life_expectancy_verbose",
+          "display_name": "index",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "YearCode",
+          "expression": "SUM(YearCode)",
+          "source_table": "alcohol_life_expectancy_verbose",
+          "display_name": "YearCode",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "YearDisplay",
+          "expression": "SUM(YearDisplay)",
+          "source_table": "alcohol_life_expectancy_verbose",
+          "display_name": "YearDisplay",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "DisplayValue",
+          "expression": "SUM(DisplayValue)",
+          "source_table": "alcohol_life_expectancy_verbose",
+          "display_name": "DisplayValue",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "Numeric",
+          "expression": "SUM(Numeric)",
+          "source_table": "alcohol_life_expectancy_verbose",
+          "display_name": "Numeric",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "beer servings",
+          "expression": "SUM(beer_servings)",
+          "source_table": "alcohol_drinks",
+          "display_name": "beer servings",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "spirit servings",
+          "expression": "SUM(spirit_servings)",
+          "source_table": "alcohol_drinks",
+          "display_name": "spirit servings",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "wine servings",
+          "expression": "SUM(wine_servings)",
+          "source_table": "alcohol_drinks",
+          "display_name": "wine servings",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "total litres of pure alcohol",
+          "expression": "SUM(total_litres_of_pure_alcohol)",
+          "source_table": "alcohol_drinks",
+          "display_name": "total litres of pure alcohol",
+          "synonyms": [],
+          "default_time_column": null
+        }
+      ],
+      "dimensions": [
+        {
+          "name": "GhoCode",
+          "source_table": "alcohol_life_expectancy_verbose",
+          "column": "GhoCode",
+          "display_name": "GhoCode",
+          "synonyms": []
+        },
+        {
+          "name": "GhoDisplay",
+          "source_table": "alcohol_life_expectancy_verbose",
+          "column": "GhoDisplay",
+          "display_name": "GhoDisplay",
+          "synonyms": []
+        },
+        {
+          "name": "PublishStateCode",
+          "source_table": "alcohol_life_expectancy_verbose",
+          "column": "PublishStateCode",
+          "display_name": "PublishStateCode",
+          "synonyms": []
+        },
+        {
+          "name": "PublishStateDisplay",
+          "source_table": "alcohol_life_expectancy_verbose",
+          "column": "PublishStateDisplay",
+          "display_name": "PublishStateDisplay",
+          "synonyms": []
+        },
+        {
+          "name": "RegionCode",
+          "source_table": "alcohol_life_expectancy_verbose",
+          "column": "RegionCode",
+          "display_name": "RegionCode",
+          "synonyms": []
+        },
+        {
+          "name": "RegionDisplay",
+          "source_table": "alcohol_life_expectancy_verbose",
+          "column": "RegionDisplay",
+          "display_name": "RegionDisplay",
+          "synonyms": []
+        },
+        {
+          "name": "WorldBankIncomeGroupGroupCode",
+          "source_table": "alcohol_life_expectancy_verbose",
+          "column": "WorldBankIncomeGroupGroupCode",
+          "display_name": "WorldBankIncomeGroupGroupCode",
+          "synonyms": []
+        },
+        {
+          "name": "WorldBankIncomeGroupDisplay",
+          "source_table": "alcohol_life_expectancy_verbose",
+          "column": "WorldBankIncomeGroupDisplay",
+          "display_name": "WorldBankIncomeGroupDisplay",
+          "synonyms": []
+        },
+        {
+          "name": "CountryCode",
+          "source_table": "alcohol_life_expectancy_verbose",
+          "column": "CountryCode",
+          "display_name": "CountryCode",
+          "synonyms": []
+        },
+        {
+          "name": "CountryDisplay",
+          "source_table": "alcohol_life_expectancy_verbose",
+          "column": "CountryDisplay",
+          "display_name": "CountryDisplay",
+          "synonyms": []
+        },
+        {
+          "name": "SexCode",
+          "source_table": "alcohol_life_expectancy_verbose",
+          "column": "SexCode",
+          "display_name": "SexCode",
+          "synonyms": []
+        },
+        {
+          "name": "SexDisplay",
+          "source_table": "alcohol_life_expectancy_verbose",
+          "column": "SexDisplay",
+          "display_name": "SexDisplay",
+          "synonyms": []
+        },
+        {
+          "name": "country",
+          "source_table": "alcohol_drinks",
+          "column": "country",
+          "display_name": "country",
+          "synonyms": []
+        }
+      ],
+      "business_terms": [],
+      "time_rules": [],
+      "sensitive_fields": [],
+      "drilldown_rules": [],
+      "role_policies": [],
+      "default_entity_table": "alcohol_life_expectancy_verbose"
+    }
+  },
+  "cases": [
+    {
+      "question": "欧洲哪些国家的男性预期寿命高于75岁，并展示其啤酒、烈酒和葡萄酒消费量？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 18,
+        "falcon_db_id": "19",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with verbose_europe_male_life as (\n    select\n        countrydisplay,\n        displayvalue\n    from\n        alcohol_life_expectancy_verbose\n    where\n        regiondisplay = 'Europe'\n        and sexdisplay = 'Male'\n        and ghodisplay = 'Life expectancy at birth (years)'\n        and CAST(displayvalue AS REAL) > 75\n)\n-- 步骤2：关联饮酒数据表获取消费量指标\nselect\n    distinct v.countrydisplay as `countrydisplay`,\n    d.beer_servings as `beer_servings`,\n    d.spirit_servings as `spirit_servings`,\n    d.wine_servings as `wine_servings`\nfrom\n    verbose_europe_male_life v\n    inner join alcohol_drinks d on v.countrydisplay = d.country",
+      "expected_result": [
+        {
+          "countrydisplay": "Andorra",
+          "beer_servings": "245",
+          "spirit_servings": "138",
+          "wine_servings": "312"
+        },
+        {
+          "countrydisplay": "Austria",
+          "beer_servings": "279",
+          "spirit_servings": "75",
+          "wine_servings": "191"
+        },
+        {
+          "countrydisplay": "Cyprus",
+          "beer_servings": "192",
+          "spirit_servings": "154",
+          "wine_servings": "113"
+        },
+        {
+          "countrydisplay": "Denmark",
+          "beer_servings": "224",
+          "spirit_servings": "81",
+          "wine_servings": "278"
+        },
+        {
+          "countrydisplay": "Finland",
+          "beer_servings": "263",
+          "spirit_servings": "133",
+          "wine_servings": "97"
+        },
+        {
+          "countrydisplay": "Greece",
+          "beer_servings": "133",
+          "spirit_servings": "112",
+          "wine_servings": "218"
+        },
+        {
+          "countrydisplay": "Luxembourg",
+          "beer_servings": "236",
+          "spirit_servings": "133",
+          "wine_servings": "271"
+        },
+        {
+          "countrydisplay": "Malta",
+          "beer_servings": "149",
+          "spirit_servings": "100",
+          "wine_servings": "120"
+        },
+        {
+          "countrydisplay": "Norway",
+          "beer_servings": "169",
+          "spirit_servings": "71",
+          "wine_servings": "129"
+        },
+        {
+          "countrydisplay": "San Marino",
+          "beer_servings": "0",
+          "spirit_servings": "0",
+          "wine_servings": "0"
+        },
+        {
+          "countrydisplay": "Spain",
+          "beer_servings": "284",
+          "spirit_servings": "157",
+          "wine_servings": "112"
+        },
+        {
+          "countrydisplay": "Switzerland",
+          "beer_servings": "185",
+          "spirit_servings": "100",
+          "wine_servings": "280"
+        },
+        {
+          "countrydisplay": "Belgium",
+          "beer_servings": "295",
+          "spirit_servings": "84",
+          "wine_servings": "212"
+        },
+        {
+          "countrydisplay": "France",
+          "beer_servings": "127",
+          "spirit_servings": "151",
+          "wine_servings": "370"
+        },
+        {
+          "countrydisplay": "Germany",
+          "beer_servings": "346",
+          "spirit_servings": "117",
+          "wine_servings": "175"
+        },
+        {
+          "countrydisplay": "Iceland",
+          "beer_servings": "233",
+          "spirit_servings": "61",
+          "wine_servings": "78"
+        },
+        {
+          "countrydisplay": "Ireland",
+          "beer_servings": "313",
+          "spirit_servings": "118",
+          "wine_servings": "165"
+        },
+        {
+          "countrydisplay": "Israel",
+          "beer_servings": "63",
+          "spirit_servings": "69",
+          "wine_servings": "9"
+        },
+        {
+          "countrydisplay": "Italy",
+          "beer_servings": "85",
+          "spirit_servings": "42",
+          "wine_servings": "237"
+        },
+        {
+          "countrydisplay": "Monaco",
+          "beer_servings": "0",
+          "spirit_servings": "0",
+          "wine_servings": "0"
+        },
+        {
+          "countrydisplay": "Netherlands",
+          "beer_servings": "251",
+          "spirit_servings": "88",
+          "wine_servings": "190"
+        },
+        {
+          "countrydisplay": "Portugal",
+          "beer_servings": "194",
+          "spirit_servings": "67",
+          "wine_servings": "339"
+        },
+        {
+          "countrydisplay": "Slovenia",
+          "beer_servings": "270",
+          "spirit_servings": "51",
+          "wine_servings": "276"
+        },
+        {
+          "countrydisplay": "Sweden",
+          "beer_servings": "152",
+          "spirit_servings": "60",
+          "wine_servings": "186"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "各区域烈酒消费TOP3的国家有哪些? ",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 121,
+        "falcon_db_id": "19",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH av_dedup AS (\n    SELECT\n        countrydisplay,\n        MAX(regiondisplay) AS regiondisplay\n    FROM\n        alcohol_life_expectancy_verbose\n    GROUP BY\n        countrydisplay\n),\ncombined_data as (\n    select\n        av.regiondisplay,\n        ad.country,\n        CAST(ad.spirit_servings AS INTEGER) as spirit_servings\n    from\n        alcohol_drinks ad\n        inner join av_dedup av on ad.country = av.countrydisplay\n),\n-- 对各区域国家按消费量进行排名\nranked_data as (\n    select\n        regiondisplay,\n        country,\n        spirit_servings,\n        row_number() over (\n            partition by regiondisplay\n            order by\n                spirit_servings desc\n        ) as rk\n    from\n        combined_data\n) -- 取各区域消费量前3国家\nselect\n    regiondisplay as `区域`,\n    country as `国家`,\n    spirit_servings as `烈酒消费量`\nfrom\n    ranked_data\nwhere\n    rk <= 3\norder by\n    `区域`,\n    `烈酒消费量` desc",
+      "expected_result": [
+        {
+          "区域": "Africa",
+          "国家": "Liberia",
+          "烈酒消费量": "152"
+        },
+        {
+          "区域": "Africa",
+          "国家": "Gabon",
+          "烈酒消费量": "98"
+        },
+        {
+          "区域": "Africa",
+          "国家": "South Africa",
+          "烈酒消费量": "76"
+        },
+        {
+          "区域": "Americas",
+          "国家": "Grenada",
+          "烈酒消费量": "438"
+        },
+        {
+          "区域": "Americas",
+          "国家": "Haiti",
+          "烈酒消费量": "326"
+        },
+        {
+          "区域": "Americas",
+          "国家": "Guyana",
+          "烈酒消费量": "302"
+        },
+        {
+          "区域": "Eastern Mediterranean",
+          "国家": "United Arab Emirates",
+          "烈酒消费量": "135"
+        },
+        {
+          "区域": "Eastern Mediterranean",
+          "国家": "Bahrain",
+          "烈酒消费量": "63"
+        },
+        {
+          "区域": "Eastern Mediterranean",
+          "国家": "Lebanon",
+          "烈酒消费量": "55"
+        },
+        {
+          "区域": "Europe",
+          "国家": "Belarus",
+          "烈酒消费量": "373"
+        },
+        {
+          "区域": "Europe",
+          "国家": "Russian Federation",
+          "烈酒消费量": "326"
+        },
+        {
+          "区域": "Europe",
+          "国家": "Slovakia",
+          "烈酒消费量": "293"
+        },
+        {
+          "区域": "South_East Asia",
+          "国家": "Thailand",
+          "烈酒消费量": "258"
+        },
+        {
+          "区域": "South_East Asia",
+          "国家": "India",
+          "烈酒消费量": "114"
+        },
+        {
+          "区域": "South_East Asia",
+          "国家": "Sri Lanka",
+          "烈酒消费量": "104"
+        },
+        {
+          "区域": "Western Pacific",
+          "国家": "Cook Islands",
+          "烈酒消费量": "254"
+        },
+        {
+          "区域": "Western Pacific",
+          "国家": "Japan",
+          "烈酒消费量": "202"
+        },
+        {
+          "区域": "Western Pacific",
+          "国家": "Niue",
+          "烈酒消费量": "200"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": false,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "1990年哪些地区的平均预期寿命超过65岁，并计算这些地区纯酒精消费量的平均值？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 124,
+        "falcon_db_id": "19",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with verbose_filtered as (\nselect\nregiondisplay,\ncountrydisplay,\nCAST(displayvalue AS REAL) as life_value\nfrom\nalcohol_life_expectancy_verbose\nwhere\nyeardisplay = '1990'\nand ghodisplay = 'Life expectancy at birth (years)'\n),\n\nregion_avg as (\nselect\nregiondisplay,\navg(life_value) as avg_life\nfrom\nverbose_filtered\ngroup by\nregiondisplay\nhaving\navg_life > 65\n),\n\neligible_countries as (\nselect\nvf.countrydisplay,\nra.regiondisplay\nfrom\nverbose_filtered vf\ninner join\nregion_avg ra\non vf.regiondisplay = ra.regiondisplay\n),\n\njoined_data as (\nselect\nec.regiondisplay,\nd.beer_servings,\nd.spirit_servings,\nd.wine_servings,\nd.total_litres_of_pure_alcohol\nfrom\neligible_countries ec\ninner join\nalcohol_drinks d\non ec.countrydisplay = d.country\n)\n\nselect\nregiondisplay as `地区`,\navg(CAST(beer_servings AS REAL)) as `平均啤酒消费量`,\navg(CAST(spirit_servings AS REAL)) as `平均烈酒消费量`,\navg(CAST(wine_servings AS REAL)) as `平均葡萄酒消费量`,\navg(CAST(total_litres_of_pure_alcohol AS REAL)) as `平均纯酒精消费量`\nfrom\njoined_data\ngroup by\nregiondisplay",
+      "expected_result": [
+        {
+          "地区": "Americas",
+          "平均纯酒精消费量": "5.85"
+        },
+        {
+          "地区": "Europe",
+          "平均纯酒精消费量": "8.00"
+        },
+        {
+          "地区": "Western Pacific",
+          "平均纯酒精消费量": "3.51"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些国家的啤酒消费量高于全球平均值，并统计这些国家的平均纯酒精总消费量？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 188,
+        "falcon_db_id": "19",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with global_avg as (\n    select\n        avg(CAST(beer_servings AS REAL)) as avg_beer\n    from\n        alcohol_drinks\n)\nselect\n    country as `国家`,\n    avg(CAST(total_litres_of_pure_alcohol AS REAL)) as `平均纯酒精总消费量`\nfrom\n    alcohol_drinks\nwhere\n    CAST(beer_servings AS REAL) > (\n        select\n            avg_beer\n        from\n            global_avg\n    )\ngroup by\n    country",
+      "expected_result": [
+        {
+          "国家": "Andorra",
+          "平均纯酒精总消费量": "12.4"
+        },
+        {
+          "国家": "Angola",
+          "平均纯酒精总消费量": "5.9"
+        },
+        {
+          "国家": "Argentina",
+          "平均纯酒精总消费量": "8.3"
+        },
+        {
+          "国家": "Australia",
+          "平均纯酒精总消费量": "10.4"
+        },
+        {
+          "国家": "Austria",
+          "平均纯酒精总消费量": "9.7"
+        },
+        {
+          "国家": "Bahamas",
+          "平均纯酒精总消费量": "6.3"
+        },
+        {
+          "国家": "Barbados",
+          "平均纯酒精总消费量": "6.3"
+        },
+        {
+          "国家": "Belarus",
+          "平均纯酒精总消费量": "14.4"
+        },
+        {
+          "国家": "Belgium",
+          "平均纯酒精总消费量": "10.5"
+        },
+        {
+          "国家": "Belize",
+          "平均纯酒精总消费量": "6.8"
+        },
+        {
+          "国家": "Bolivia",
+          "平均纯酒精总消费量": "3.8"
+        },
+        {
+          "国家": "Botswana",
+          "平均纯酒精总消费量": "5.4"
+        },
+        {
+          "国家": "Brazil",
+          "平均纯酒精总消费量": "7.2"
+        },
+        {
+          "国家": "Bulgaria",
+          "平均纯酒精总消费量": "10.3"
+        },
+        {
+          "国家": "Cabo Verde",
+          "平均纯酒精总消费量": "4.0"
+        },
+        {
+          "国家": "Cameroon",
+          "平均纯酒精总消费量": "5.8"
+        },
+        {
+          "国家": "Canada",
+          "平均纯酒精总消费量": "8.2"
+        },
+        {
+          "国家": "Chile",
+          "平均纯酒精总消费量": "7.6"
+        },
+        {
+          "国家": "Colombia",
+          "平均纯酒精总消费量": "4.2"
+        },
+        {
+          "国家": "Costa Rica",
+          "平均纯酒精总消费量": "4.4"
+        },
+        {
+          "国家": "Croatia",
+          "平均纯酒精总消费量": "10.2"
+        },
+        {
+          "国家": "Cyprus",
+          "平均纯酒精总消费量": "8.2"
+        },
+        {
+          "国家": "Czech Republic",
+          "平均纯酒精总消费量": "11.8"
+        },
+        {
+          "国家": "Denmark",
+          "平均纯酒精总消费量": "10.4"
+        },
+        {
+          "国家": "Dominican Republic",
+          "平均纯酒精总消费量": "6.2"
+        },
+        {
+          "国家": "Ecuador",
+          "平均纯酒精总消费量": "4.2"
+        },
+        {
+          "国家": "Estonia",
+          "平均纯酒精总消费量": "9.5"
+        },
+        {
+          "国家": "Finland",
+          "平均纯酒精总消费量": "10.0"
+        },
+        {
+          "国家": "France",
+          "平均纯酒精总消费量": "11.8"
+        },
+        {
+          "国家": "Gabon",
+          "平均纯酒精总消费量": "8.9"
+        },
+        {
+          "国家": "Germany",
+          "平均纯酒精总消费量": "11.3"
+        },
+        {
+          "国家": "Greece",
+          "平均纯酒精总消费量": "8.3"
+        },
+        {
+          "国家": "Grenada",
+          "平均纯酒精总消费量": "11.9"
+        },
+        {
+          "国家": "Hungary",
+          "平均纯酒精总消费量": "11.3"
+        },
+        {
+          "国家": "Iceland",
+          "平均纯酒精总消费量": "6.6"
+        },
+        {
+          "国家": "Ireland",
+          "平均纯酒精总消费量": "11.4"
+        },
+        {
+          "国家": "Kazakhstan",
+          "平均纯酒精总消费量": "6.8"
+        },
+        {
+          "国家": "Latvia",
+          "平均纯酒精总消费量": "10.5"
+        },
+        {
+          "国家": "Lithuania",
+          "平均纯酒精总消费量": "12.9"
+        },
+        {
+          "国家": "Luxembourg",
+          "平均纯酒精总消费量": "11.4"
+        },
+        {
+          "国家": "Malta",
+          "平均纯酒精总消费量": "6.6"
+        },
+        {
+          "国家": "Mexico",
+          "平均纯酒精总消费量": "5.5"
+        },
+        {
+          "国家": "Moldova",
+          "平均纯酒精总消费量": "6.3"
+        },
+        {
+          "国家": "Namibia",
+          "平均纯酒精总消费量": "6.8"
+        },
+        {
+          "国家": "Netherlands",
+          "平均纯酒精总消费量": "9.4"
+        },
+        {
+          "国家": "New Zealand",
+          "平均纯酒精总消费量": "9.3"
+        },
+        {
+          "国家": "Niue",
+          "平均纯酒精总消费量": "7.0"
+        },
+        {
+          "国家": "Norway",
+          "平均纯酒精总消费量": "6.7"
+        },
+        {
+          "国家": "Palau",
+          "平均纯酒精总消费量": "6.9"
+        },
+        {
+          "国家": "Panama",
+          "平均纯酒精总消费量": "7.2"
+        },
+        {
+          "国家": "Paraguay",
+          "平均纯酒精总消费量": "7.3"
+        },
+        {
+          "国家": "Peru",
+          "平均纯酒精总消费量": "6.1"
+        },
+        {
+          "国家": "Poland",
+          "平均纯酒精总消费量": "10.9"
+        },
+        {
+          "国家": "Portugal",
+          "平均纯酒精总消费量": "11.0"
+        },
+        {
+          "国家": "Romania",
+          "平均纯酒精总消费量": "10.4"
+        },
+        {
+          "国家": "Russian Federation",
+          "平均纯酒精总消费量": "11.5"
+        },
+        {
+          "国家": "Serbia",
+          "平均纯酒精总消费量": "9.6"
+        },
+        {
+          "国家": "Seychelles",
+          "平均纯酒精总消费量": "4.1"
+        },
+        {
+          "国家": "Slovakia",
+          "平均纯酒精总消费量": "11.4"
+        },
+        {
+          "国家": "Slovenia",
+          "平均纯酒精总消费量": "10.6"
+        },
+        {
+          "国家": "South Africa",
+          "平均纯酒精总消费量": "8.2"
+        },
+        {
+          "国家": "South Korea",
+          "平均纯酒精总消费量": "9.8"
+        },
+        {
+          "国家": "Spain",
+          "平均纯酒精总消费量": "10.0"
+        },
+        {
+          "国家": "St. Kitts & Nevis",
+          "平均纯酒精总消费量": "7.7"
+        },
+        {
+          "国家": "St. Lucia",
+          "平均纯酒精总消费量": "10.1"
+        },
+        {
+          "国家": "St. Vincent & the Grenadines",
+          "平均纯酒精总消费量": "6.3"
+        },
+        {
+          "国家": "Suriname",
+          "平均纯酒精总消费量": "5.6"
+        },
+        {
+          "国家": "Sweden",
+          "平均纯酒精总消费量": "7.2"
+        },
+        {
+          "国家": "Switzerland",
+          "平均纯酒精总消费量": "10.2"
+        },
+        {
+          "国家": "Trinidad & Tobago",
+          "平均纯酒精总消费量": "6.4"
+        },
+        {
+          "国家": "USA",
+          "平均纯酒精总消费量": "8.7"
+        },
+        {
+          "国家": "Ukraine",
+          "平均纯酒精总消费量": "8.9"
+        },
+        {
+          "国家": "United Kingdom",
+          "平均纯酒精总消费量": "10.4"
+        },
+        {
+          "国家": "Uruguay",
+          "平均纯酒精总消费量": "6.6"
+        },
+        {
+          "国家": "Venezuela",
+          "平均纯酒精总消费量": "7.7"
+        },
+        {
+          "国家": "Vietnam",
+          "平均纯酒精总消费量": "2.0"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "找出欧洲地区平均纯酒精消耗量超过总平均值的高收入国家",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 198,
+        "falcon_db_id": "19",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH overall_avg AS (\n    SELECT\n        AVG(CAST(total_litres_of_pure_alcohol AS REAL)) AS avg_alcohol\n    FROM\n        alcohol_drinks\n),\n-- 计算欧洲高收入国家平均纯酒精消耗量\neurope_high_income AS (\n    SELECT\n        v.countrydisplay,\n        AVG(CAST(d.total_litres_of_pure_alcohol AS REAL)) AS country_avg\n    FROM\n        alcohol_life_expectancy_verbose v\n        JOIN alcohol_drinks d ON v.countrydisplay = d.country\n    WHERE\n        v.regiondisplay = 'Europe'\n        AND v.worldbankincomegroupdisplay = 'High_income'\n    GROUP BY\n        v.countrydisplay\n)\n-- 筛选出超过总平均值的国家\nSELECT\n    countrydisplay AS `国家`\nFROM\n    europe_high_income\nWHERE\n    country_avg > (\n        SELECT\n            avg_alcohol\n        FROM\n            overall_avg\n    )",
+      "expected_result": [
+        {
+          "国家": "Andorra"
+        },
+        {
+          "国家": "Austria"
+        },
+        {
+          "国家": "Belgium"
+        },
+        {
+          "国家": "Croatia"
+        },
+        {
+          "国家": "Cyprus"
+        },
+        {
+          "国家": "Czech Republic"
+        },
+        {
+          "国家": "Denmark"
+        },
+        {
+          "国家": "Estonia"
+        },
+        {
+          "国家": "Finland"
+        },
+        {
+          "国家": "France"
+        },
+        {
+          "国家": "Germany"
+        },
+        {
+          "国家": "Greece"
+        },
+        {
+          "国家": "Hungary"
+        },
+        {
+          "国家": "Iceland"
+        },
+        {
+          "国家": "Ireland"
+        },
+        {
+          "国家": "Italy"
+        },
+        {
+          "国家": "Luxembourg"
+        },
+        {
+          "国家": "Malta"
+        },
+        {
+          "国家": "Netherlands"
+        },
+        {
+          "国家": "Norway"
+        },
+        {
+          "国家": "Portugal"
+        },
+        {
+          "国家": "Slovakia"
+        },
+        {
+          "国家": "Slovenia"
+        },
+        {
+          "国家": "Spain"
+        },
+        {
+          "国家": "Sweden"
+        },
+        {
+          "国家": "Switzerland"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "欧洲地区中啤酒和烈酒消费总和最高的国家，其葡萄酒消费占上述总和的百分比是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 202,
+        "falcon_db_id": "19",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH europe_data AS (\n    SELECT\n        verbose.countrydisplay,\n        drinks.beer_servings,\n        drinks.spirit_servings,\n        drinks.wine_servings\n    FROM\n        alcohol_life_expectancy_verbose verbose\n        JOIN alcohol_drinks drinks ON verbose.countrydisplay = drinks.country\n    WHERE\n        verbose.regiondisplay = 'Europe'\n),\nconverted_values AS (\n    SELECT\n        countrydisplay,\n        CAST(beer_servings AS REAL) AS beer,\n        CAST(spirit_servings AS REAL) AS spirit,\n        CAST(wine_servings AS REAL) AS wine\n    FROM\n        europe_data\n),\ncountry_totals AS (\n    SELECT\n        countrydisplay,\n        beer + spirit AS total_alcohol,\n        wine\n    FROM\n        converted_values\n),\n-- 找到啤酒和烈酒消费总和最高的国家\nmax_country AS (\n    SELECT\n        countrydisplay,\n        total_alcohol,\n        wine,\n        ROW_NUMBER() OVER (\n            ORDER BY\n                total_alcohol DESC\n        ) AS rk\n    FROM\n        country_totals\n)\nSELECT\n    (wine / total_alcohol) * 100 AS `百分比`\nFROM\n    max_country\nWHERE\n    rk = 1",
+      "expected_result": [
+        {
+          "百分比": "9.54"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": false,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "1990年哪些高收入国家的啤酒消费量超过其所属地区的平均水平？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 213,
+        "falcon_db_id": "19",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with verbose_filtered as (\n    select\n        countrydisplay,\n        regiondisplay\n    from\n        alcohol_life_expectancy_verbose\n    where\n        worldbankincomegroupdisplay = 'High_income'\n        and yearcode = '1990'\n),\nregion_avg as (\n    select\n        v.regiondisplay,\n        avg(CAST(d.beer_servings AS REAL)) as avg_beer\n    from\n        verbose_filtered v\n        inner join alcohol_drinks d on v.countrydisplay = d.country\n    group by\n        v.regiondisplay\n)\nselect\n    distinct v.countrydisplay as `国家`\nfrom\n    verbose_filtered v\n    inner join alcohol_drinks d on v.countrydisplay = d.country\n    inner join region_avg r on v.regiondisplay = r.regiondisplay\nwhere\n    CAST(d.beer_servings AS REAL) > r.avg_beer",
+      "expected_result": [
+        {
+          "国家": "Andorra"
+        },
+        {
+          "国家": "Australia"
+        },
+        {
+          "国家": "Austria"
+        },
+        {
+          "国家": "Bahrain"
+        },
+        {
+          "国家": "Belgium"
+        },
+        {
+          "国家": "Canada"
+        },
+        {
+          "国家": "Croatia"
+        },
+        {
+          "国家": "Czech Republic"
+        },
+        {
+          "国家": "Denmark"
+        },
+        {
+          "国家": "Estonia"
+        },
+        {
+          "国家": "Finland"
+        },
+        {
+          "国家": "Germany"
+        },
+        {
+          "国家": "Hungary"
+        },
+        {
+          "国家": "Iceland"
+        },
+        {
+          "国家": "Ireland"
+        },
+        {
+          "国家": "Luxembourg"
+        },
+        {
+          "国家": "Netherlands"
+        },
+        {
+          "国家": "New Zealand"
+        },
+        {
+          "国家": "Oman"
+        },
+        {
+          "国家": "Slovenia"
+        },
+        {
+          "国家": "Spain"
+        },
+        {
+          "国家": "United Arab Emirates"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪个美洲国家烈酒消费量的平均值高于全区域平均水平？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 229,
+        "falcon_db_id": "19",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with americas_spirit as (\n    select\n        a.countrydisplay as `国家`,\n        CAST(b.spirit_servings AS REAL) as spirit_val\n    from\n        alcohol_life_expectancy_verbose a\n        join alcohol_drinks b on a.countrydisplay = b.country\n    where\n        a.regiondisplay = 'Americas'\n),\ncountry_avg as (\n    select\n        `国家`,\n        avg(spirit_val) as avg_spirit_val\n    from\n        americas_spirit\n    group by\n        `国家`\n),\nregion_avg as (\n    select\n        avg(avg_spirit_val) as avg_val\n    from\n        country_avg\n)\nselect\n    distinct c.`国家`\nfrom\n    country_avg c\nwhere\n    c.avg_spirit_val > (\n        select\n            avg_val\n        from\n            region_avg\n    )",
+      "expected_result": [
+        {
+          "国家": "Barbados"
+        },
+        {
+          "国家": "Brazil"
+        },
+        {
+          "国家": "Dominican Republic"
+        },
+        {
+          "国家": "Suriname"
+        },
+        {
+          "国家": "Bahamas"
+        },
+        {
+          "国家": "Dominica"
+        },
+        {
+          "国家": "Grenada"
+        },
+        {
+          "国家": "Guyana"
+        },
+        {
+          "国家": "Haiti"
+        },
+        {
+          "国家": "Peru"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "全球平均啤酒消费量是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 260,
+        "falcon_db_id": "19",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with -- 从饮品表中获取啤酒消费数据\ndrinks as (\n    select\n        beer_servings\n    from\n        alcohol_drinks\n) -- 计算全局平均值\nselect\n    avg(CAST(beer_servings AS REAL)) as `全球平均啤酒消费量`\nfrom\n    drinks",
+      "expected_result": [
+        {
+          "全球平均啤酒消费量": "106.16"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "各国家的啤酒、烈酒和葡萄酒消费总量分别是多少，并且这些国家属于哪个地区？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 277,
+        "falcon_db_id": "19",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with cte as (\n    select\n        a.country as `country`,\n        a.beer_servings as `beer_servings`,\n        a.spirit_servings as `spirit_servings`,\n        a.wine_servings as `wine_servings`,\n        b.regiondisplay as `regiondisplay`\n    from\n        alcohol_drinks a\n        join alcohol_life_expectancy_verbose b on a.country = b.countrydisplay\n)\nselect\n    distinct `country`,\n    `beer_servings`,\n    `spirit_servings`,\n    `wine_servings`,\n    `regiondisplay`\nfrom\n    cte",
+      "expected_result": [
+        {
+          "country": "Afghanistan",
+          "beer_servings": "0",
+          "spirit_servings": "0",
+          "wine_servings": "0",
+          "regiondisplay": "Eastern Mediterranean"
+        },
+        {
+          "country": "Albania",
+          "beer_servings": "89",
+          "spirit_servings": "132",
+          "wine_servings": "54",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Algeria",
+          "beer_servings": "25",
+          "spirit_servings": "0",
+          "wine_servings": "14",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Andorra",
+          "beer_servings": "245",
+          "spirit_servings": "138",
+          "wine_servings": "312",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Angola",
+          "beer_servings": "217",
+          "spirit_servings": "57",
+          "wine_servings": "45",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Argentina",
+          "beer_servings": "193",
+          "spirit_servings": "25",
+          "wine_servings": "221",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Armenia",
+          "beer_servings": "21",
+          "spirit_servings": "179",
+          "wine_servings": "11",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Australia",
+          "beer_servings": "261",
+          "spirit_servings": "72",
+          "wine_servings": "212",
+          "regiondisplay": "Western Pacific"
+        },
+        {
+          "country": "Austria",
+          "beer_servings": "279",
+          "spirit_servings": "75",
+          "wine_servings": "191",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Azerbaijan",
+          "beer_servings": "21",
+          "spirit_servings": "46",
+          "wine_servings": "5",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Bahamas",
+          "beer_servings": "122",
+          "spirit_servings": "176",
+          "wine_servings": "51",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Bahrain",
+          "beer_servings": "42",
+          "spirit_servings": "63",
+          "wine_servings": "7",
+          "regiondisplay": "Eastern Mediterranean"
+        },
+        {
+          "country": "Bangladesh",
+          "beer_servings": "0",
+          "spirit_servings": "0",
+          "wine_servings": "0",
+          "regiondisplay": "South_East Asia"
+        },
+        {
+          "country": "Barbados",
+          "beer_servings": "143",
+          "spirit_servings": "173",
+          "wine_servings": "36",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Belarus",
+          "beer_servings": "142",
+          "spirit_servings": "373",
+          "wine_servings": "42",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Belgium",
+          "beer_servings": "295",
+          "spirit_servings": "84",
+          "wine_servings": "212",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Belize",
+          "beer_servings": "263",
+          "spirit_servings": "114",
+          "wine_servings": "8",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Benin",
+          "beer_servings": "34",
+          "spirit_servings": "4",
+          "wine_servings": "13",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Bhutan",
+          "beer_servings": "23",
+          "spirit_servings": "0",
+          "wine_servings": "0",
+          "regiondisplay": "South_East Asia"
+        },
+        {
+          "country": "Botswana",
+          "beer_servings": "173",
+          "spirit_servings": "35",
+          "wine_servings": "35",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Brazil",
+          "beer_servings": "245",
+          "spirit_servings": "145",
+          "wine_servings": "16",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Bulgaria",
+          "beer_servings": "231",
+          "spirit_servings": "252",
+          "wine_servings": "94",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Burkina Faso",
+          "beer_servings": "25",
+          "spirit_servings": "7",
+          "wine_servings": "7",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Burundi",
+          "beer_servings": "88",
+          "spirit_servings": "0",
+          "wine_servings": "0",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Cabo Verde",
+          "beer_servings": "144",
+          "spirit_servings": "56",
+          "wine_servings": "16",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Cambodia",
+          "beer_servings": "57",
+          "spirit_servings": "65",
+          "wine_servings": "1",
+          "regiondisplay": "Western Pacific"
+        },
+        {
+          "country": "Cameroon",
+          "beer_servings": "147",
+          "spirit_servings": "1",
+          "wine_servings": "4",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Canada",
+          "beer_servings": "240",
+          "spirit_servings": "122",
+          "wine_servings": "100",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Central African Republic",
+          "beer_servings": "17",
+          "spirit_servings": "2",
+          "wine_servings": "1",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Chad",
+          "beer_servings": "15",
+          "spirit_servings": "1",
+          "wine_servings": "1",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Chile",
+          "beer_servings": "130",
+          "spirit_servings": "124",
+          "wine_servings": "172",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "China",
+          "beer_servings": "79",
+          "spirit_servings": "192",
+          "wine_servings": "8",
+          "regiondisplay": "Western Pacific"
+        },
+        {
+          "country": "Colombia",
+          "beer_servings": "159",
+          "spirit_servings": "76",
+          "wine_servings": "3",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Comoros",
+          "beer_servings": "1",
+          "spirit_servings": "3",
+          "wine_servings": "1",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Congo",
+          "beer_servings": "76",
+          "spirit_servings": "1",
+          "wine_servings": "9",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Cook Islands",
+          "beer_servings": "0",
+          "spirit_servings": "254",
+          "wine_servings": "74",
+          "regiondisplay": "Western Pacific"
+        },
+        {
+          "country": "Costa Rica",
+          "beer_servings": "149",
+          "spirit_servings": "87",
+          "wine_servings": "11",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Croatia",
+          "beer_servings": "230",
+          "spirit_servings": "87",
+          "wine_servings": "254",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Cuba",
+          "beer_servings": "93",
+          "spirit_servings": "137",
+          "wine_servings": "5",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Cyprus",
+          "beer_servings": "192",
+          "spirit_servings": "154",
+          "wine_servings": "113",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Czech Republic",
+          "beer_servings": "361",
+          "spirit_servings": "170",
+          "wine_servings": "134",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Denmark",
+          "beer_servings": "224",
+          "spirit_servings": "81",
+          "wine_servings": "278",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Djibouti",
+          "beer_servings": "15",
+          "spirit_servings": "44",
+          "wine_servings": "3",
+          "regiondisplay": "Eastern Mediterranean"
+        },
+        {
+          "country": "Dominica",
+          "beer_servings": "52",
+          "spirit_servings": "286",
+          "wine_servings": "26",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Dominican Republic",
+          "beer_servings": "193",
+          "spirit_servings": "147",
+          "wine_servings": "9",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Ecuador",
+          "beer_servings": "162",
+          "spirit_servings": "74",
+          "wine_servings": "3",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Egypt",
+          "beer_servings": "6",
+          "spirit_servings": "4",
+          "wine_servings": "1",
+          "regiondisplay": "Eastern Mediterranean"
+        },
+        {
+          "country": "El Salvador",
+          "beer_servings": "52",
+          "spirit_servings": "69",
+          "wine_servings": "2",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Equatorial Guinea",
+          "beer_servings": "92",
+          "spirit_servings": "0",
+          "wine_servings": "233",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Eritrea",
+          "beer_servings": "18",
+          "spirit_servings": "0",
+          "wine_servings": "0",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Estonia",
+          "beer_servings": "224",
+          "spirit_servings": "194",
+          "wine_servings": "59",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Ethiopia",
+          "beer_servings": "20",
+          "spirit_servings": "3",
+          "wine_servings": "0",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Fiji",
+          "beer_servings": "77",
+          "spirit_servings": "35",
+          "wine_servings": "1",
+          "regiondisplay": "Western Pacific"
+        },
+        {
+          "country": "Finland",
+          "beer_servings": "263",
+          "spirit_servings": "133",
+          "wine_servings": "97",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "France",
+          "beer_servings": "127",
+          "spirit_servings": "151",
+          "wine_servings": "370",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Gabon",
+          "beer_servings": "347",
+          "spirit_servings": "98",
+          "wine_servings": "59",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Gambia",
+          "beer_servings": "8",
+          "spirit_servings": "0",
+          "wine_servings": "1",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Georgia",
+          "beer_servings": "52",
+          "spirit_servings": "100",
+          "wine_servings": "149",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Germany",
+          "beer_servings": "346",
+          "spirit_servings": "117",
+          "wine_servings": "175",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Ghana",
+          "beer_servings": "31",
+          "spirit_servings": "3",
+          "wine_servings": "10",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Greece",
+          "beer_servings": "133",
+          "spirit_servings": "112",
+          "wine_servings": "218",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Grenada",
+          "beer_servings": "199",
+          "spirit_servings": "438",
+          "wine_servings": "28",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Guatemala",
+          "beer_servings": "53",
+          "spirit_servings": "69",
+          "wine_servings": "2",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Guinea",
+          "beer_servings": "9",
+          "spirit_servings": "0",
+          "wine_servings": "2",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Guyana",
+          "beer_servings": "93",
+          "spirit_servings": "302",
+          "wine_servings": "1",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Haiti",
+          "beer_servings": "1",
+          "spirit_servings": "326",
+          "wine_servings": "1",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Honduras",
+          "beer_servings": "69",
+          "spirit_servings": "98",
+          "wine_servings": "2",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Hungary",
+          "beer_servings": "234",
+          "spirit_servings": "215",
+          "wine_servings": "185",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Iceland",
+          "beer_servings": "233",
+          "spirit_servings": "61",
+          "wine_servings": "78",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "India",
+          "beer_servings": "9",
+          "spirit_servings": "114",
+          "wine_servings": "0",
+          "regiondisplay": "South_East Asia"
+        },
+        {
+          "country": "Indonesia",
+          "beer_servings": "5",
+          "spirit_servings": "1",
+          "wine_servings": "0",
+          "regiondisplay": "South_East Asia"
+        },
+        {
+          "country": "Iraq",
+          "beer_servings": "9",
+          "spirit_servings": "3",
+          "wine_servings": "0",
+          "regiondisplay": "Eastern Mediterranean"
+        },
+        {
+          "country": "Ireland",
+          "beer_servings": "313",
+          "spirit_servings": "118",
+          "wine_servings": "165",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Israel",
+          "beer_servings": "63",
+          "spirit_servings": "69",
+          "wine_servings": "9",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Italy",
+          "beer_servings": "85",
+          "spirit_servings": "42",
+          "wine_servings": "237",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Jamaica",
+          "beer_servings": "82",
+          "spirit_servings": "97",
+          "wine_servings": "9",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Japan",
+          "beer_servings": "77",
+          "spirit_servings": "202",
+          "wine_servings": "16",
+          "regiondisplay": "Western Pacific"
+        },
+        {
+          "country": "Jordan",
+          "beer_servings": "6",
+          "spirit_servings": "21",
+          "wine_servings": "1",
+          "regiondisplay": "Eastern Mediterranean"
+        },
+        {
+          "country": "Kazakhstan",
+          "beer_servings": "124",
+          "spirit_servings": "246",
+          "wine_servings": "12",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Kenya",
+          "beer_servings": "58",
+          "spirit_servings": "22",
+          "wine_servings": "2",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Kiribati",
+          "beer_servings": "21",
+          "spirit_servings": "34",
+          "wine_servings": "1",
+          "regiondisplay": "Western Pacific"
+        },
+        {
+          "country": "Kuwait",
+          "beer_servings": "0",
+          "spirit_servings": "0",
+          "wine_servings": "0",
+          "regiondisplay": "Eastern Mediterranean"
+        },
+        {
+          "country": "Kyrgyzstan",
+          "beer_servings": "31",
+          "spirit_servings": "97",
+          "wine_servings": "6",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Latvia",
+          "beer_servings": "281",
+          "spirit_servings": "216",
+          "wine_servings": "62",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Lebanon",
+          "beer_servings": "20",
+          "spirit_servings": "55",
+          "wine_servings": "31",
+          "regiondisplay": "Eastern Mediterranean"
+        },
+        {
+          "country": "Lesotho",
+          "beer_servings": "82",
+          "spirit_servings": "29",
+          "wine_servings": "0",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Liberia",
+          "beer_servings": "19",
+          "spirit_servings": "152",
+          "wine_servings": "2",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Libya",
+          "beer_servings": "0",
+          "spirit_servings": "0",
+          "wine_servings": "0",
+          "regiondisplay": "Eastern Mediterranean"
+        },
+        {
+          "country": "Lithuania",
+          "beer_servings": "343",
+          "spirit_servings": "244",
+          "wine_servings": "56",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Luxembourg",
+          "beer_servings": "236",
+          "spirit_servings": "133",
+          "wine_servings": "271",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Madagascar",
+          "beer_servings": "26",
+          "spirit_servings": "15",
+          "wine_servings": "4",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Malawi",
+          "beer_servings": "8",
+          "spirit_servings": "11",
+          "wine_servings": "1",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Malaysia",
+          "beer_servings": "13",
+          "spirit_servings": "4",
+          "wine_servings": "0",
+          "regiondisplay": "Western Pacific"
+        },
+        {
+          "country": "Maldives",
+          "beer_servings": "0",
+          "spirit_servings": "0",
+          "wine_servings": "0",
+          "regiondisplay": "South_East Asia"
+        },
+        {
+          "country": "Mali",
+          "beer_servings": "5",
+          "spirit_servings": "1",
+          "wine_servings": "1",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Malta",
+          "beer_servings": "149",
+          "spirit_servings": "100",
+          "wine_servings": "120",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Marshall Islands",
+          "beer_servings": "0",
+          "spirit_servings": "0",
+          "wine_servings": "0",
+          "regiondisplay": "Western Pacific"
+        },
+        {
+          "country": "Mauritania",
+          "beer_servings": "0",
+          "spirit_servings": "0",
+          "wine_servings": "0",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Mauritius",
+          "beer_servings": "98",
+          "spirit_servings": "31",
+          "wine_servings": "18",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Mexico",
+          "beer_servings": "238",
+          "spirit_servings": "68",
+          "wine_servings": "5",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Monaco",
+          "beer_servings": "0",
+          "spirit_servings": "0",
+          "wine_servings": "0",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Mongolia",
+          "beer_servings": "77",
+          "spirit_servings": "189",
+          "wine_servings": "8",
+          "regiondisplay": "Western Pacific"
+        },
+        {
+          "country": "Montenegro",
+          "beer_servings": "31",
+          "spirit_servings": "114",
+          "wine_servings": "128",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Morocco",
+          "beer_servings": "12",
+          "spirit_servings": "6",
+          "wine_servings": "10",
+          "regiondisplay": "Eastern Mediterranean"
+        },
+        {
+          "country": "Mozambique",
+          "beer_servings": "47",
+          "spirit_servings": "18",
+          "wine_servings": "5",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Myanmar",
+          "beer_servings": "5",
+          "spirit_servings": "1",
+          "wine_servings": "0",
+          "regiondisplay": "South_East Asia"
+        },
+        {
+          "country": "Namibia",
+          "beer_servings": "376",
+          "spirit_servings": "3",
+          "wine_servings": "1",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Nauru",
+          "beer_servings": "49",
+          "spirit_servings": "0",
+          "wine_servings": "8",
+          "regiondisplay": "Western Pacific"
+        },
+        {
+          "country": "Nepal",
+          "beer_servings": "5",
+          "spirit_servings": "6",
+          "wine_servings": "0",
+          "regiondisplay": "South_East Asia"
+        },
+        {
+          "country": "Netherlands",
+          "beer_servings": "251",
+          "spirit_servings": "88",
+          "wine_servings": "190",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "New Zealand",
+          "beer_servings": "203",
+          "spirit_servings": "79",
+          "wine_servings": "175",
+          "regiondisplay": "Western Pacific"
+        },
+        {
+          "country": "Nicaragua",
+          "beer_servings": "78",
+          "spirit_servings": "118",
+          "wine_servings": "1",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Niger",
+          "beer_servings": "3",
+          "spirit_servings": "2",
+          "wine_servings": "1",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Nigeria",
+          "beer_servings": "42",
+          "spirit_servings": "5",
+          "wine_servings": "2",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Niue",
+          "beer_servings": "188",
+          "spirit_servings": "200",
+          "wine_servings": "7",
+          "regiondisplay": "Western Pacific"
+        },
+        {
+          "country": "Norway",
+          "beer_servings": "169",
+          "spirit_servings": "71",
+          "wine_servings": "129",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Oman",
+          "beer_servings": "22",
+          "spirit_servings": "16",
+          "wine_servings": "1",
+          "regiondisplay": "Eastern Mediterranean"
+        },
+        {
+          "country": "Pakistan",
+          "beer_servings": "0",
+          "spirit_servings": "0",
+          "wine_servings": "0",
+          "regiondisplay": "Eastern Mediterranean"
+        },
+        {
+          "country": "Palau",
+          "beer_servings": "306",
+          "spirit_servings": "63",
+          "wine_servings": "23",
+          "regiondisplay": "Western Pacific"
+        },
+        {
+          "country": "Panama",
+          "beer_servings": "285",
+          "spirit_servings": "104",
+          "wine_servings": "18",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Papua New Guinea",
+          "beer_servings": "44",
+          "spirit_servings": "39",
+          "wine_servings": "1",
+          "regiondisplay": "Western Pacific"
+        },
+        {
+          "country": "Paraguay",
+          "beer_servings": "213",
+          "spirit_servings": "117",
+          "wine_servings": "74",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Peru",
+          "beer_servings": "163",
+          "spirit_servings": "160",
+          "wine_servings": "21",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Philippines",
+          "beer_servings": "71",
+          "spirit_servings": "186",
+          "wine_servings": "1",
+          "regiondisplay": "Western Pacific"
+        },
+        {
+          "country": "Poland",
+          "beer_servings": "343",
+          "spirit_servings": "215",
+          "wine_servings": "56",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Portugal",
+          "beer_servings": "194",
+          "spirit_servings": "67",
+          "wine_servings": "339",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Qatar",
+          "beer_servings": "1",
+          "spirit_servings": "42",
+          "wine_servings": "7",
+          "regiondisplay": "Eastern Mediterranean"
+        },
+        {
+          "country": "Romania",
+          "beer_servings": "297",
+          "spirit_servings": "122",
+          "wine_servings": "167",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Russian Federation",
+          "beer_servings": "247",
+          "spirit_servings": "326",
+          "wine_servings": "73",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Rwanda",
+          "beer_servings": "43",
+          "spirit_servings": "2",
+          "wine_servings": "0",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Samoa",
+          "beer_servings": "105",
+          "spirit_servings": "18",
+          "wine_servings": "24",
+          "regiondisplay": "Western Pacific"
+        },
+        {
+          "country": "San Marino",
+          "beer_servings": "0",
+          "spirit_servings": "0",
+          "wine_servings": "0",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Saudi Arabia",
+          "beer_servings": "0",
+          "spirit_servings": "5",
+          "wine_servings": "0",
+          "regiondisplay": "Eastern Mediterranean"
+        },
+        {
+          "country": "Senegal",
+          "beer_servings": "9",
+          "spirit_servings": "1",
+          "wine_servings": "7",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Serbia",
+          "beer_servings": "283",
+          "spirit_servings": "131",
+          "wine_servings": "127",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Seychelles",
+          "beer_servings": "157",
+          "spirit_servings": "25",
+          "wine_servings": "51",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Sierra Leone",
+          "beer_servings": "25",
+          "spirit_servings": "3",
+          "wine_servings": "2",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Singapore",
+          "beer_servings": "60",
+          "spirit_servings": "12",
+          "wine_servings": "11",
+          "regiondisplay": "Western Pacific"
+        },
+        {
+          "country": "Slovakia",
+          "beer_servings": "196",
+          "spirit_servings": "293",
+          "wine_servings": "116",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Slovenia",
+          "beer_servings": "270",
+          "spirit_servings": "51",
+          "wine_servings": "276",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Solomon Islands",
+          "beer_servings": "56",
+          "spirit_servings": "11",
+          "wine_servings": "1",
+          "regiondisplay": "Western Pacific"
+        },
+        {
+          "country": "Somalia",
+          "beer_servings": "0",
+          "spirit_servings": "0",
+          "wine_servings": "0",
+          "regiondisplay": "Eastern Mediterranean"
+        },
+        {
+          "country": "South Africa",
+          "beer_servings": "225",
+          "spirit_servings": "76",
+          "wine_servings": "81",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Spain",
+          "beer_servings": "284",
+          "spirit_servings": "157",
+          "wine_servings": "112",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Sri Lanka",
+          "beer_servings": "16",
+          "spirit_servings": "104",
+          "wine_servings": "0",
+          "regiondisplay": "South_East Asia"
+        },
+        {
+          "country": "Sudan",
+          "beer_servings": "8",
+          "spirit_servings": "13",
+          "wine_servings": "0",
+          "regiondisplay": "Eastern Mediterranean"
+        },
+        {
+          "country": "Suriname",
+          "beer_servings": "128",
+          "spirit_servings": "178",
+          "wine_servings": "7",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Swaziland",
+          "beer_servings": "90",
+          "spirit_servings": "2",
+          "wine_servings": "2",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Sweden",
+          "beer_servings": "152",
+          "spirit_servings": "60",
+          "wine_servings": "186",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Switzerland",
+          "beer_servings": "185",
+          "spirit_servings": "100",
+          "wine_servings": "280",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Tajikistan",
+          "beer_servings": "2",
+          "spirit_servings": "15",
+          "wine_servings": "0",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Thailand",
+          "beer_servings": "99",
+          "spirit_servings": "258",
+          "wine_servings": "1",
+          "regiondisplay": "South_East Asia"
+        },
+        {
+          "country": "Togo",
+          "beer_servings": "36",
+          "spirit_servings": "2",
+          "wine_servings": "19",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Tonga",
+          "beer_servings": "36",
+          "spirit_servings": "21",
+          "wine_servings": "5",
+          "regiondisplay": "Western Pacific"
+        },
+        {
+          "country": "Tunisia",
+          "beer_servings": "51",
+          "spirit_servings": "3",
+          "wine_servings": "20",
+          "regiondisplay": "Eastern Mediterranean"
+        },
+        {
+          "country": "Turkey",
+          "beer_servings": "51",
+          "spirit_servings": "22",
+          "wine_servings": "7",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Turkmenistan",
+          "beer_servings": "19",
+          "spirit_servings": "71",
+          "wine_servings": "32",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Tuvalu",
+          "beer_servings": "6",
+          "spirit_servings": "41",
+          "wine_servings": "9",
+          "regiondisplay": "Western Pacific"
+        },
+        {
+          "country": "Uganda",
+          "beer_servings": "45",
+          "spirit_servings": "9",
+          "wine_servings": "0",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Ukraine",
+          "beer_servings": "206",
+          "spirit_servings": "237",
+          "wine_servings": "45",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "United Arab Emirates",
+          "beer_servings": "16",
+          "spirit_servings": "135",
+          "wine_servings": "5",
+          "regiondisplay": "Eastern Mediterranean"
+        },
+        {
+          "country": "Uruguay",
+          "beer_servings": "115",
+          "spirit_servings": "35",
+          "wine_servings": "220",
+          "regiondisplay": "Americas"
+        },
+        {
+          "country": "Uzbekistan",
+          "beer_servings": "25",
+          "spirit_servings": "101",
+          "wine_servings": "8",
+          "regiondisplay": "Europe"
+        },
+        {
+          "country": "Vanuatu",
+          "beer_servings": "21",
+          "spirit_servings": "18",
+          "wine_servings": "11",
+          "regiondisplay": "Western Pacific"
+        },
+        {
+          "country": "Yemen",
+          "beer_servings": "6",
+          "spirit_servings": "0",
+          "wine_servings": "0",
+          "regiondisplay": "Eastern Mediterranean"
+        },
+        {
+          "country": "Zambia",
+          "beer_servings": "32",
+          "spirit_servings": "19",
+          "wine_servings": "4",
+          "regiondisplay": "Africa"
+        },
+        {
+          "country": "Zimbabwe",
+          "beer_servings": "64",
+          "spirit_servings": "18",
+          "wine_servings": "4",
+          "regiondisplay": "Africa"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    }
+  ]
+}

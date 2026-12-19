@@ -1,0 +1,19 @@
+FROM node:20-alpine AS build
+ARG VITE_API_BASE_URL=/api
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+WORKDIR /app
+COPY apps/web/package.json apps/web/package-lock.json apps/web/tsconfig.json apps/web/vite.config.ts apps/web/index.html /app/
+COPY apps/web/public /app/public
+COPY apps/web/src /app/src
+RUN npm config set fetch-retries 5 \
+ && npm config set fetch-retry-factor 2 \
+ && npm config set fetch-retry-mintimeout 20000 \
+ && npm config set fetch-retry-maxtimeout 120000 \
+ && npm ci --no-audit --prefer-offline \
+ && npm run build
+FROM nginx:1.27-alpine
+COPY infra/docker/nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY infra/docker/nginx/start-insightsql-nginx.sh /usr/local/bin/start-insightsql-nginx.sh
+RUN chmod +x /usr/local/bin/start-insightsql-nginx.sh
+COPY --from=build /app/dist /usr/share/nginx/html
+CMD ["sh", "/usr/local/bin/start-insightsql-nginx.sh"]

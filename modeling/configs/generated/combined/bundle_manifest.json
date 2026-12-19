@@ -1,0 +1,81 @@
+{
+  "export_dir": "modeling/exports/combined",
+  "split_root": "modeling/splits/nl_ir_bundle_combined",
+  "config_output_dir": "modeling/configs/generated/combined",
+  "base_model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+  "seed": 42,
+  "variants": {
+    "base": {
+      "split_manifest": {
+        "dataset_path": "modeling/exports/combined/nl_ir.jsonl",
+        "output_dir": "modeling/splits/nl_ir_bundle_combined/base",
+        "seed": 42,
+        "ratios": {
+          "train": 0.8,
+          "valid": 0.1,
+          "test": 0.1
+        },
+        "counts": {
+          "total": 156,
+          "train": 124,
+          "valid": 15,
+          "test": 17
+        },
+        "files": {
+          "train": "modeling/splits/nl_ir_bundle_combined/base/train.jsonl",
+          "valid": "modeling/splits/nl_ir_bundle_combined/base/valid.jsonl",
+          "test": "modeling/splits/nl_ir_bundle_combined/base/test.jsonl"
+        }
+      },
+      "config_path": "modeling/configs/generated/combined/nl_ir_base_lora.yaml"
+    },
+    "instruction": {
+      "split_manifest": {
+        "dataset_path": "modeling/exports/combined/nl_ir_instruction.jsonl",
+        "output_dir": "modeling/splits/nl_ir_bundle_combined/instruction",
+        "seed": 42,
+        "ratios": {
+          "train": 0.8,
+          "valid": 0.1,
+          "test": 0.1
+        },
+        "counts": {
+          "total": 171,
+          "train": 136,
+          "valid": 17,
+          "test": 18
+        },
+        "files": {
+          "train": "modeling/splits/nl_ir_bundle_combined/instruction/train.jsonl",
+          "valid": "modeling/splits/nl_ir_bundle_combined/instruction/valid.jsonl",
+          "test": "modeling/splits/nl_ir_bundle_combined/instruction/test.jsonl"
+        }
+      },
+      "config_path": "modeling/configs/generated/combined/nl_ir_instruction_lora.yaml"
+    },
+    "chat": {
+      "split_manifest": {
+        "dataset_path": "modeling/exports/combined/nl_ir_chat.jsonl",
+        "output_dir": "modeling/splits/nl_ir_bundle_combined/chat",
+        "seed": 42,
+        "ratios": {
+          "train": 0.8,
+          "valid": 0.1,
+          "test": 0.1
+        },
+        "counts": {
+          "total": 168,
+          "train": 134,
+          "valid": 16,
+          "test": 18
+        },
+        "files": {
+          "train": "modeling/splits/nl_ir_bundle_combined/chat/train.jsonl",
+          "valid": "modeling/splits/nl_ir_bundle_combined/chat/valid.jsonl",
+          "test": "modeling/splits/nl_ir_bundle_combined/chat/test.jsonl"
+        }
+      },
+      "config_path": "modeling/configs/generated/combined/nl_ir_chat_lora.yaml"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "dataset_path": "modeling/exports/combined/nl_ir_instruction.jsonl",
+  "output_dir": "modeling/splits/nl_ir_bundle_combined_smoke_dlcv/instruction",
+  "seed": 42,
+  "ratios": {
+    "train": 0.8,
+    "valid": 0.1,
+    "test": 0.1
+  },
+  "counts": {
+    "total": 183,
+    "train": 146,
+    "valid": 18,
+    "test": 19
+  },
+  "files": {
+    "train": "modeling/splits/nl_ir_bundle_combined_smoke_dlcv/instruction/train.jsonl",
+    "valid": "modeling/splits/nl_ir_bundle_combined_smoke_dlcv/instruction/valid.jsonl",
+    "test": "modeling/splits/nl_ir_bundle_combined_smoke_dlcv/instruction/test.jsonl"
+  }
+}

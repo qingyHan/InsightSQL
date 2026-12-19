@@ -1,0 +1,489 @@
+[
+  {
+    "id": "sales_store_overview",
+    "intent": "overview",
+    "question": "上个月各门店营收怎么样？",
+    "keywords": ["上个月", "门店", "营收"],
+    "expected_output": {
+      "intent": "overview",
+      "business_object": "vw_sales_order_item_enriched",
+      "metrics": ["营收"],
+      "dimensions": ["门店"],
+      "time_range": {
+        "start": "2026-02-01",
+        "end": "2026-03-01"
+      },
+      "filters": [],
+      "comparison_basis": null,
+      "confidence": 0.9
+    }
+  },
+  {
+    "id": "sales_reason_drilldown",
+    "intent": "reason",
+    "question": "上个月各门店营收为什么有差异？",
+    "keywords": ["为什么", "门店", "营收", "差异"],
+    "expected_output": {
+      "intent": "reason",
+      "business_object": "vw_sales_order_item_enriched",
+      "metrics": ["营收"],
+      "dimensions": ["门店"],
+      "time_range": {
+        "start": "2026-02-01",
+        "end": "2026-03-01"
+      },
+      "filters": [],
+      "comparison_basis": null,
+      "confidence": 0.88
+    }
+  },
+  {
+    "id": "customer_segment_compare",
+    "intent": "overview",
+    "question": "最近30天按客户等级看营收",
+    "keywords": ["最近30天", "客户等级", "营收"],
+    "expected_output": {
+      "intent": "overview",
+      "business_object": "vw_sales_order_item_enriched",
+      "metrics": ["营收"],
+      "dimensions": ["客户等级"],
+      "time_range": {
+        "start": "2026-02-01",
+        "end": "2026-03-03"
+      },
+      "filters": [],
+      "comparison_basis": null,
+      "confidence": 0.82
+    }
+  },
+  {
+    "id": "store_revenue_synonym",
+    "intent": "overview",
+    "question": "上个月每家店总共赚了多少",
+    "keywords": ["上个月", "门店", "赚了多少"],
+    "expected_output": {
+      "intent": "overview",
+      "business_object": "vw_sales_order_item_enriched",
+      "metrics": ["营收"],
+      "dimensions": ["门店"],
+      "time_range": {
+        "start": "2026-02-01",
+        "end": "2026-03-01"
+      },
+      "filters": [],
+      "comparison_basis": null,
+      "confidence": 0.88
+    }
+  },
+  {
+    "id": "store_performance_ambiguity",
+    "intent": "overview",
+    "question": "各门店最近30天表现怎么样",
+    "keywords": ["门店", "最近30天", "表现"],
+    "expected_output": {
+      "intent": "overview",
+      "business_object": "vw_sales_order_item_enriched",
+      "metrics": ["营收"],
+      "dimensions": ["门店"],
+      "time_range": {
+        "start": "2026-02-01",
+        "end": "2026-03-03"
+      },
+      "filters": [],
+      "comparison_basis": null,
+      "confidence": 0.85
+    }
+  },
+  {
+    "id": "store_anomaly_detection",
+    "intent": "anomaly",
+    "question": "门店这一个月谁在拖后腿",
+    "keywords": ["门店", "拖后腿"],
+    "expected_output": {
+      "intent": "anomaly",
+      "business_object": "vw_sales_order_item_enriched",
+      "metrics": ["营收"],
+      "dimensions": ["门店"],
+      "time_range": null,
+      "filters": [],
+      "comparison_basis": null,
+      "confidence": 0.82
+    }
+  },
+  {
+    "id": "channel_anomaly_detection",
+    "intent": "anomaly",
+    "question": "渠道侧上个月哪里掉得厉害",
+    "keywords": ["渠道", "掉得厉害"],
+    "expected_output": {
+      "intent": "anomaly",
+      "business_object": "vw_sales_order_item_enriched",
+      "metrics": ["营收"],
+      "dimensions": ["渠道"],
+      "time_range": {
+        "start": "2026-02-01",
+        "end": "2026-03-01"
+      },
+      "filters": [],
+      "comparison_basis": null,
+      "confidence": 0.8
+    }
+  },
+  {
+    "id": "category_anomaly_check",
+    "intent": "anomaly",
+    "question": "哪个品类最近30天有点不对劲",
+    "keywords": ["品类", "不对劲"],
+    "expected_output": {
+      "intent": "anomaly",
+      "business_object": "vw_sales_order_item_enriched",
+      "metrics": ["营收"],
+      "dimensions": ["一级品类"],
+      "time_range": {
+        "start": "2026-02-01",
+        "end": "2026-03-03"
+      },
+      "filters": [],
+      "comparison_basis": null,
+      "confidence": 0.8
+    }
+  },
+  {
+    "id": "reason_causal_attribution",
+    "intent": "reason",
+    "question": "最近30天哪些品类拖累了整体营收",
+    "keywords": ["品类", "拖累", "营收"],
+    "expected_output": {
+      "intent": "reason",
+      "business_object": "vw_sales_order_item_enriched",
+      "metrics": ["营收"],
+      "dimensions": ["一级品类"],
+      "time_range": {
+        "start": "2026-02-01",
+        "end": "2026-03-03"
+      },
+      "filters": [],
+      "comparison_basis": null,
+      "confidence": 0.85
+    }
+  },
+  {
+    "id": "trend_structural_change",
+    "intent": "trend",
+    "question": "最近30天品类营收贡献结构是否发生变化",
+    "keywords": ["品类", "贡献结构", "变化"],
+    "expected_output": {
+      "intent": "trend",
+      "business_object": "vw_sales_order_item_enriched",
+      "metrics": ["营收"],
+      "dimensions": ["一级品类"],
+      "time_range": {
+        "start": "2026-02-01",
+        "end": "2026-03-03"
+      },
+      "filters": [],
+      "comparison_basis": null,
+      "confidence": 0.82
+    }
+  },
+  {
+    "id": "profitability_synonym",
+    "intent": "overview",
+    "question": "今年品类维度的挣钱能力",
+    "keywords": ["品类", "挣钱能力"],
+    "expected_output": {
+      "intent": "overview",
+      "business_object": "vw_sales_order_item_enriched",
+      "metrics": ["毛利"],
+      "dimensions": ["一级品类"],
+      "time_range": {
+        "start": "2026-01-01",
+        "end": "2026-04-01"
+      },
+      "filters": [],
+      "comparison_basis": null,
+      "confidence": 0.88
+    }
+  },
+  {
+    "id": "cross_table_join_overview",
+    "intent": "overview",
+    "question": "各门店的客诉量和营收分别是多少",
+    "keywords": ["门店", "客诉量", "营收", "分别"],
+    "expected_output": {
+      "intent": "overview",
+      "reasoning": "用户需要来自不同数据表的两个指标（营收来自销售表、客诉来自工单表），这是跨表 JOIN 需求，IR 应同时包含两个指标。",
+      "business_object": "sales_orders",
+      "metrics": ["营收", "工单数"],
+      "dimensions": ["门店"],
+      "time_range": null,
+      "filters": [],
+      "comparison_basis": null,
+      "confidence": 0.88
+    }
+  },
+  {
+    "id": "metric_filter_having",
+    "intent": "overview",
+    "question": "上个月哪些门店营收超过5万",
+    "keywords": ["门店", "营收", "超过", "5万"],
+    "expected_output": {
+      "intent": "overview",
+      "reasoning": "用户要求按阈值筛选门店（营收>50000），这需要 HAVING 子句，用 metric_filters 表达。注意：带明确数值阈值的筛选查询是 overview + metric_filters，不是 anomaly。",
+      "business_object": "sales_orders",
+      "metrics": ["营收"],
+      "dimensions": ["门店"],
+      "time_range": {
+        "start": "2026-03-01",
+        "end": "2026-04-01"
+      },
+      "filters": [],
+      "metric_filters": [
+        {"metric": "营收", "operator": ">=", "value": 50000}
+      ],
+      "comparison_basis": null,
+      "confidence": 0.92
+    }
+  },
+  {
+    "id": "share_analysis_overview",
+    "intent": "overview",
+    "question": "各门店上个月营收占比超过30%的有哪些",
+    "keywords": ["门店", "营收", "占比", "超过"],
+    "expected_output": {
+      "intent": "overview",
+      "reasoning": "用户需要计算每个门店的营收占总营收的比例，并筛选占比超过30%的门店。这需要窗口函数(SUM OVER)计算占比，再用HAVING筛选。",
+      "business_object": "sales_orders",
+      "metrics": ["营收"],
+      "dimensions": ["门店"],
+      "time_range": {
+        "start": "2026-03-01",
+        "end": "2026-04-01"
+      },
+      "filters": [],
+      "aggregation_mode": "share_of_total",
+      "metric_filters": [
+        {"metric": "营收占比", "operator": ">", "value": 0.3}
+      ],
+      "comparison_basis": null,
+      "confidence": 0.85
+    }
+  },
+  {
+    "id": "subquery_below_average",
+    "intent": "anomaly",
+    "question": "上个月毛利低于全店平均毛利的品类",
+    "keywords": ["毛利", "低于", "平均", "品类"],
+    "expected_output": {
+      "intent": "anomaly",
+      "reasoning": "用户想找低于全店平均毛利的品类，这暗示需要先算全局平均值再做比较。'低于平均'是检测表现差的品类，属于 anomaly。",
+      "business_object": "sales_orders",
+      "metrics": ["毛利"],
+      "dimensions": ["品类"],
+      "time_range": {
+        "start": "2026-03-01",
+        "end": "2026-04-01"
+      },
+      "filters": [],
+      "comparison_basis": null,
+      "confidence": 0.82
+    }
+  },
+  {
+    "id": "period_over_period_comparison",
+    "intent": "comparison",
+    "question": "各门店营收和上个月比变化了多少",
+    "keywords": ["门店", "营收", "上个月", "变化"],
+    "expected_output": {
+      "intent": "comparison",
+      "business_object": "sales_orders",
+      "metrics": ["营收"],
+      "dimensions": ["门店"],
+      "time_range": {
+        "start": "2026-03-01",
+        "end": "2026-04-01"
+      },
+      "filters": [],
+      "metric_filters": [],
+      "comparison_basis": "period_over_period",
+      "aggregation_mode": "comparison",
+      "confidence": 0.88
+    }
+  },
+  {
+    "id": "cross_table_listing_with_duibi",
+    "intent": "overview",
+    "question": "各门店各品类的营收和库存量对比",
+    "keywords": ["门店", "品类", "营收", "库存量", "对比"],
+    "expected_output": {
+      "intent": "overview",
+      "reasoning": "虽然包含'对比'一词，但用户只是想并列查看来自不同数据表的指标（营收+库存量），并非要做时间维度的同比/环比。这是一个跨表总览。",
+      "business_object": "sales_orders",
+      "metrics": ["营收", "库存量"],
+      "dimensions": ["门店", "品类"],
+      "time_range": null,
+      "filters": [],
+      "comparison_basis": null,
+      "confidence": 0.88
+    }
+  },
+  {
+    "id": "cross_table_extreme_anomaly",
+    "intent": "anomaly",
+    "question": "哪个门店投诉最多但营收最低？",
+    "keywords": ["门店", "投诉", "营收", "最多", "最低"],
+    "expected_output": {
+      "intent": "anomaly",
+      "reasoning": "用户想要找出投诉量最高但营收最低的异常门店，这是典型的跨表异常检测（两个来自不同表的指标的反向极值）。不是 ranking，因为用户关注的是异常组合模式。",
+      "business_object": "sales_orders",
+      "metrics": ["营收", "工单数"],
+      "dimensions": ["门店"],
+      "time_range": null,
+      "filters": [],
+      "comparison_basis": null,
+      "confidence": 0.82
+    }
+  },
+  {
+    "id": "cross_table_threshold_filter",
+    "intent": "overview",
+    "question": "哪些门店营收超过3万但客诉量也超过5个？",
+    "keywords": ["门店", "营收", "超过", "客诉", "超过"],
+    "expected_output": {
+      "intent": "overview",
+      "reasoning": "用户给出了明确的数值阈值（营收>3万，客诉>5个），这是带阈值筛选的跨表列举，应分类为 overview + metric_filters，不是 anomaly。",
+      "business_object": "sales_orders",
+      "metrics": ["营收", "工单数"],
+      "dimensions": ["门店"],
+      "time_range": null,
+      "filters": [],
+      "metric_filters": [
+        {"metric": "营收", "operator": ">", "value": 30000},
+        {"metric": "工单数", "operator": ">", "value": 5}
+      ],
+      "comparison_basis": null,
+      "confidence": 0.88
+    }
+  },
+  {
+    "id": "aggregate_contribution_reason",
+    "intent": "reason",
+    "question": "上个月各门店营收构成里哪些品类贡献最大",
+    "keywords": ["门店", "营收", "构成", "品类", "贡献最大"],
+    "expected_output": {
+      "intent": "reason",
+      "reasoning": "虽然包含'贡献最大'（含排名信号词'最大'），但核心意图是归因分解——用户想知道营收的构成驱动因素是什么。这是 reason 而非 ranking。注意'各门店'明确了门店作为分析切面，'品类'是归因对象，所以 dimensions 必须同时包含门店和品类。",
+      "business_object": "sales_orders",
+      "metrics": ["营收"],
+      "dimensions": ["门店", "品类"],
+      "time_range": {
+        "start": "2026-03-01",
+        "end": "2026-04-01"
+      },
+      "filters": [],
+      "comparison_basis": null,
+      "confidence": 0.85
+    }
+  },
+  {
+    "id": "cte_drilldown_top_store",
+    "intent": "drilldown",
+    "question": "上个月营收最高的门店的品类分布是什么？",
+    "keywords": ["营收", "最高", "门店", "品类", "分布"],
+    "expected_output": {
+      "intent": "drilldown",
+      "reasoning": "用户想先定位营收最高的门店，然后下钻到该门店的品类分布。这是典型的两步下钻分析（先筛选再分布），不是简单的排名。",
+      "business_object": "sales_orders",
+      "metrics": ["营收"],
+      "dimensions": ["门店", "品类"],
+      "time_range": {
+        "start": "2026-03-01",
+        "end": "2026-04-01"
+      },
+      "filters": [],
+      "comparison_basis": null,
+      "confidence": 0.82
+    }
+  },
+  {
+    "id": "cte_period_comparison",
+    "intent": "comparison",
+    "question": "上个月各门店营收和上上个月比变化了多少？",
+    "keywords": ["门店", "营收", "上个月", "上上个月", "变化"],
+    "expected_output": {
+      "intent": "comparison",
+      "reasoning": "用户明确给出了两个时间基准——'上个月'和'上上个月'，这是环比对比分析。有明确基线的对比是 comparison，不是 trend。",
+      "business_object": "sales_orders",
+      "metrics": ["营收"],
+      "dimensions": ["门店"],
+      "time_range": {
+        "start": "2026-03-01",
+        "end": "2026-04-01"
+      },
+      "filters": [],
+      "comparison_basis": "period_over_period",
+      "aggregation_mode": "comparison",
+      "confidence": 0.88
+    }
+  },
+  {
+    "id": "complex_ranking_plus_anomaly",
+    "intent": "anomaly",
+    "question": "哪些门店营收排名前三但库存量最低？",
+    "keywords": ["门店", "营收", "排名", "前三", "库存量", "最低"],
+    "expected_output": {
+      "intent": "anomaly",
+      "reasoning": "虽然包含'排名前三'的 ranking 信号，但用户真正关注的是异常模式——营收高但库存低的反差组合。这是跨指标的异常检测，不是纯排名。",
+      "business_object": "sales_orders",
+      "metrics": ["营收", "库存量"],
+      "dimensions": ["门店"],
+      "time_range": {
+        "start": "2026-03-01",
+        "end": "2026-04-01"
+      },
+      "filters": [],
+      "comparison_basis": null,
+      "confidence": 0.78
+    }
+  },
+  {
+    "id": "anomaly_cross_metric_trend",
+    "intent": "anomaly",
+    "question": "哪些品类上个月营收下降了但库存增加了？",
+    "keywords": ["品类", "营收", "下降", "库存", "增加"],
+    "expected_output": {
+      "intent": "anomaly",
+      "reasoning": "用户在找'营收下降但库存增加'的反常模式——两个指标同时向相反方向变化属于典型异常检测。虽然涉及'下降/增加'的趋势词，但核心目的是找出'谁有这种反常'，是 anomaly 而非 trend。",
+      "business_object": "sales_orders",
+      "metrics": ["营收", "库存量"],
+      "dimensions": ["品类"],
+      "time_range": {
+        "start": "2026-03-01",
+        "end": "2026-04-01"
+      },
+      "filters": [],
+      "comparison_basis": null,
+      "confidence": 0.75
+    }
+  },
+  {
+    "id": "aggregate_contribution_gross_profit",
+    "intent": "reason",
+    "question": "上个月各门店毛利构成里哪些品类贡献最大",
+    "keywords": ["门店", "毛利", "构成", "品类", "贡献最大"],
+    "expected_output": {
+      "intent": "reason",
+      "reasoning": "同营收归因分析，核心是理解毛利的构成驱动。'各门店'是分析切面维度，'品类'是归因维度，dimensions 必须包含 ['门店', '品类'] 两者。",
+      "business_object": "sales_orders",
+      "metrics": ["毛利"],
+      "dimensions": ["门店", "品类"],
+      "time_range": {
+        "start": "2026-03-01",
+        "end": "2026-04-01"
+      },
+      "filters": [],
+      "comparison_basis": null,
+      "confidence": 0.85
+    }
+  }
+]

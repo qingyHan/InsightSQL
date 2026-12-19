@@ -1,0 +1,278 @@
+{
+  "$defs": {
+    "FilterCondition": {
+      "properties": {
+        "dimension_name": {
+          "title": "Dimension Name",
+          "type": "string"
+        },
+        "operator": {
+          "default": "=",
+          "enum": [
+            "=",
+            "!=",
+            ">",
+            "<",
+            ">=",
+            "<=",
+            "LIKE",
+            "IN"
+          ],
+          "title": "Operator",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value"
+        }
+      },
+      "required": [
+        "dimension_name",
+        "value"
+      ],
+      "title": "FilterCondition",
+      "type": "object"
+    },
+    "IntentType": {
+      "enum": [
+        "overview",
+        "comparison",
+        "trend",
+        "ranking",
+        "anomaly",
+        "reason",
+        "unknown"
+      ],
+      "title": "IntentType",
+      "type": "string"
+    },
+    "MetricFilterCondition": {
+      "properties": {
+        "metric_name": {
+          "title": "Metric Name",
+          "type": "string"
+        },
+        "operator": {
+          "default": "=",
+          "enum": [
+            "=",
+            "!=",
+            ">",
+            "<",
+            ">=",
+            "<=",
+            "LIKE",
+            "IN"
+          ],
+          "title": "Operator",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value"
+        }
+      },
+      "required": [
+        "metric_name",
+        "value"
+      ],
+      "title": "MetricFilterCondition",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "ir_version": {
+      "default": "1.0",
+      "title": "Ir Version",
+      "type": "string"
+    },
+    "intent_type": {
+      "$ref": "#/$defs/IntentType",
+      "default": "unknown"
+    },
+    "source_question": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Question"
+    },
+    "business_object": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Business Object"
+    },
+    "metrics": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Metrics",
+      "type": "array"
+    },
+    "dimensions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Dimensions",
+      "type": "array"
+    },
+    "time_range": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Time Range"
+    },
+    "filters": {
+      "items": {
+        "$ref": "#/$defs/FilterCondition"
+      },
+      "title": "Filters",
+      "type": "array"
+    },
+    "metric_filters": {
+      "items": {
+        "$ref": "#/$defs/MetricFilterCondition"
+      },
+      "title": "Metric Filters",
+      "type": "array"
+    },
+    "result_limit": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Result Limit"
+    },
+    "partition_dimensions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Partition Dimensions",
+      "type": "array"
+    },
+    "ranking_order": {
+      "anyOf": [
+        {
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ranking Order"
+    },
+    "ranking_window_function": {
+      "anyOf": [
+        {
+          "enum": [
+            "row_number",
+            "rank",
+            "dense_rank"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ranking Window Function"
+    },
+    "comparison_basis": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Comparison Basis"
+    },
+    "drilldown_target": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Drilldown Target"
+    },
+    "aggregation_mode": {
+      "default": "auto",
+      "title": "Aggregation Mode",
+      "type": "string"
+    },
+    "evidence_expectation": {
+      "default": "standard",
+      "title": "Evidence Expectation",
+      "type": "string"
+    },
+    "clarified_slots": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Clarified Slots",
+      "type": "array"
+    },
+    "requires_clarification": {
+      "default": false,
+      "title": "Requires Clarification",
+      "type": "boolean"
+    },
+    "assumptions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "scoped_filters": {
+      "items": {
+        "$ref": "#/$defs/FilterCondition"
+      },
+      "title": "Scoped Filters",
+      "type": "array"
+    },
+    "confidence": {
+      "default": 0.0,
+      "title": "Confidence",
+      "type": "number"
+    }
+  },
+  "title": "StructuredQueryRequest",
+  "type": "object"
+}

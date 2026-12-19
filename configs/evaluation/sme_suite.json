@@ -1,0 +1,3988 @@
+[
+  {
+    "id": "overview_001",
+    "question": "上个月各门店营收怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_002",
+    "question": "上个月按门店看营收",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_003",
+    "question": "上个月门店营收概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_004",
+    "question": "上个月各品类营收怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.category_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_005",
+    "question": "上个月按品类看营收",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.category_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_006",
+    "question": "上个月品类营收概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.category_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_007",
+    "question": "上个月各渠道营收怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.channel_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_008",
+    "question": "上个月按渠道看营收",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.channel_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_009",
+    "question": "上个月渠道营收概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.channel_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_010",
+    "question": "上个月各客户等级营收怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.customer_level\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_011",
+    "question": "上个月按客户等级看营收",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.customer_level\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_012",
+    "question": "上个月客户等级营收概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.customer_level\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_013",
+    "question": "上个月各门店毛利怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_014",
+    "question": "上个月按门店看毛利",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_015",
+    "question": "上个月门店毛利概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_016",
+    "question": "上个月各品类毛利怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.category_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_017",
+    "question": "上个月按品类看毛利",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.category_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_018",
+    "question": "上个月品类毛利概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.category_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_019",
+    "question": "上个月各渠道毛利怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.channel_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_020",
+    "question": "上个月按渠道看毛利",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.channel_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_021",
+    "question": "上个月渠道毛利概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.channel_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_022",
+    "question": "上个月各客户等级毛利怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.customer_level\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_023",
+    "question": "上个月按客户等级看毛利",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.customer_level\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_024",
+    "question": "上个月客户等级毛利概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.customer_level\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_025",
+    "question": "最近30天各门店营收怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_026",
+    "question": "最近30天按门店看营收",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_027",
+    "question": "最近30天门店营收概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_028",
+    "question": "最近30天各品类营收怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.category_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_029",
+    "question": "最近30天按品类看营收",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.category_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_030",
+    "question": "最近30天品类营收概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.category_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_031",
+    "question": "最近30天各渠道营收怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.channel_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_032",
+    "question": "最近30天按渠道看营收",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.channel_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_033",
+    "question": "最近30天渠道营收概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.channel_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_034",
+    "question": "最近30天各客户等级营收怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.customer_level\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_035",
+    "question": "最近30天按客户等级看营收",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.customer_level\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_036",
+    "question": "最近30天客户等级营收概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.customer_level\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_037",
+    "question": "最近30天各门店毛利怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_038",
+    "question": "最近30天按门店看毛利",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_039",
+    "question": "最近30天门店毛利概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_040",
+    "question": "最近30天各品类毛利怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.category_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_041",
+    "question": "最近30天按品类看毛利",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.category_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_042",
+    "question": "最近30天品类毛利概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.category_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_043",
+    "question": "最近30天各渠道毛利怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.channel_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_044",
+    "question": "最近30天按渠道看毛利",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.channel_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_045",
+    "question": "最近30天渠道毛利概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.channel_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_046",
+    "question": "最近30天各客户等级毛利怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.customer_level\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_047",
+    "question": "最近30天按客户等级看毛利",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.customer_level\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_048",
+    "question": "最近30天客户等级毛利概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.customer_level\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_049",
+    "question": "今年各门店营收怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_050",
+    "question": "今年按门店看营收",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_051",
+    "question": "今年门店营收概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_052",
+    "question": "今年各品类营收怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.category_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_053",
+    "question": "今年按品类看营收",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.category_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_054",
+    "question": "今年品类营收概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.category_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_055",
+    "question": "今年各渠道营收怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.channel_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_056",
+    "question": "今年按渠道看营收",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.channel_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_057",
+    "question": "今年渠道营收概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.channel_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_058",
+    "question": "今年各客户等级营收怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.customer_level\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_059",
+    "question": "今年按客户等级看营收",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.customer_level\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_060",
+    "question": "今年客户等级营收概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.customer_level\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_061",
+    "question": "今年各门店毛利怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.store_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_062",
+    "question": "今年按门店看毛利",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.store_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_063",
+    "question": "今年门店毛利概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.store_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_064",
+    "question": "今年各品类毛利怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.category_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_065",
+    "question": "今年按品类看毛利",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.category_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_066",
+    "question": "今年品类毛利概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.category_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_067",
+    "question": "今年各渠道毛利怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.channel_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_068",
+    "question": "今年按渠道看毛利",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.channel_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_069",
+    "question": "今年渠道毛利概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.channel_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_070",
+    "question": "今年各客户等级毛利怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.customer_level\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_071",
+    "question": "今年按客户等级看毛利",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.customer_level\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "overview_072",
+    "question": "今年客户等级毛利概览",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-01-01' AND t0.order_date < '2027-01-01'\nGROUP BY t0.customer_level\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_001",
+    "question": "上个月哪个门店营收最高？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_002",
+    "question": "上个月门店营收排名怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_003",
+    "question": "上个月哪个品类营收最高？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.category_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_004",
+    "question": "上个月品类营收排名怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.category_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_005",
+    "question": "上个月哪个渠道营收最高？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.channel_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_006",
+    "question": "上个月渠道营收排名怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.channel_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_007",
+    "question": "上个月哪个客户等级营收最高？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.customer_level\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_008",
+    "question": "上个月客户等级营收排名怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.customer_level\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_009",
+    "question": "上个月哪个门店毛利最高？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_010",
+    "question": "上个月门店毛利排名怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_011",
+    "question": "上个月哪个品类毛利最高？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.category_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_012",
+    "question": "上个月品类毛利排名怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.category_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_013",
+    "question": "上个月哪个渠道毛利最高？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.channel_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_014",
+    "question": "上个月渠道毛利排名怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.channel_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_015",
+    "question": "上个月哪个客户等级毛利最高？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.customer_level\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_016",
+    "question": "上个月客户等级毛利排名怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.customer_level\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_017",
+    "question": "最近30天哪个门店营收最高？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_018",
+    "question": "最近30天门店营收排名怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_019",
+    "question": "最近30天哪个品类营收最高？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.category_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_020",
+    "question": "最近30天品类营收排名怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.category_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_021",
+    "question": "最近30天哪个渠道营收最高？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.channel_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_022",
+    "question": "最近30天渠道营收排名怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.channel_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_023",
+    "question": "最近30天哪个客户等级营收最高？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.customer_level\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_024",
+    "question": "最近30天客户等级营收排名怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.customer_level\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_025",
+    "question": "最近30天哪个门店毛利最高？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_026",
+    "question": "最近30天门店毛利排名怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_027",
+    "question": "最近30天哪个品类毛利最高？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.category_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_028",
+    "question": "最近30天品类毛利排名怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.category_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_029",
+    "question": "最近30天哪个渠道毛利最高？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.channel_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_030",
+    "question": "最近30天渠道毛利排名怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.channel_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_031",
+    "question": "最近30天哪个客户等级毛利最高？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.customer_level\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "ranking_032",
+    "question": "最近30天客户等级毛利排名怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "ranking",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.customer_level\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "anomaly_001",
+    "question": "上个月哪个门店营收下滑最明显？",
+    "execute": true,
+    "expected": {
+      "intent_type": "anomaly",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "anomaly",
+      "complexity": "L1"
+    },
+    "reference_sql": "WITH current_period AS (\n  SELECT store_name AS dim_value, SUM(order_amount) AS 营收\n  FROM sales_orders\n  WHERE order_date >= '2026-03-01' AND order_date < '2026-04-01'\n  GROUP BY store_name\n), previous_period AS (\n  SELECT store_name AS dim_value, SUM(order_amount) AS 上月营收\n  FROM sales_orders\n  WHERE order_date >= '2026-02-01' AND order_date < '2026-03-01'\n  GROUP BY store_name\n), period_keys AS (\n  SELECT dim_value FROM current_period\n  UNION\n  SELECT dim_value FROM previous_period\n), joined AS (\n  SELECT k.dim_value AS 门店, COALESCE(c.营收, 0) AS 营收, COALESCE(p.上月营收, 0) AS 上月营收\n  FROM period_keys k\n  LEFT JOIN current_period c ON k.dim_value = c.dim_value\n  LEFT JOIN previous_period p ON k.dim_value = p.dim_value\n)\nSELECT 门店, 营收, 上月营收, (营收 - 上月营收) AS 营收变化\nFROM joined\nWHERE 营收 < 上月营收\nORDER BY 营收变化 ASC\nLIMIT 1",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "anomaly_002",
+    "question": "上个月门店营收异常在哪？",
+    "execute": true,
+    "expected": {
+      "intent_type": "anomaly",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "anomaly",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "anomaly_003",
+    "question": "上个月哪个品类营收下滑最明显？",
+    "execute": true,
+    "expected": {
+      "intent_type": "anomaly",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "anomaly",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.category_name\nORDER BY 营收 DESC\nLIMIT 1",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "anomaly_004",
+    "question": "上个月品类营收异常在哪？",
+    "execute": true,
+    "expected": {
+      "intent_type": "anomaly",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "anomaly",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.category_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "anomaly_005",
+    "question": "上个月哪个渠道营收下滑最明显？",
+    "execute": true,
+    "expected": {
+      "intent_type": "anomaly",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "anomaly",
+      "complexity": "L1"
+    },
+    "reference_sql": "WITH current_period AS (\n  SELECT channel_name AS dim_value, SUM(order_amount) AS 营收\n  FROM sales_orders\n  WHERE order_date >= '2026-03-01' AND order_date < '2026-04-01'\n  GROUP BY channel_name\n), previous_period AS (\n  SELECT channel_name AS dim_value, SUM(order_amount) AS 上月营收\n  FROM sales_orders\n  WHERE order_date >= '2026-02-01' AND order_date < '2026-03-01'\n  GROUP BY channel_name\n), period_keys AS (\n  SELECT dim_value FROM current_period\n  UNION\n  SELECT dim_value FROM previous_period\n), joined AS (\n  SELECT k.dim_value AS 渠道, COALESCE(c.营收, 0) AS 营收, COALESCE(p.上月营收, 0) AS 上月营收\n  FROM period_keys k\n  LEFT JOIN current_period c ON k.dim_value = c.dim_value\n  LEFT JOIN previous_period p ON k.dim_value = p.dim_value\n)\nSELECT 渠道, 营收, 上月营收, (营收 - 上月营收) AS 营收变化\nFROM joined\nWHERE 营收 < 上月营收\nORDER BY 营收变化 ASC\nLIMIT 1",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "anomaly_006",
+    "question": "上个月渠道营收异常在哪？",
+    "execute": true,
+    "expected": {
+      "intent_type": "anomaly",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "anomaly",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.channel_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "anomaly_007",
+    "question": "上个月哪个客户等级营收下滑最明显？",
+    "execute": true,
+    "expected": {
+      "intent_type": "anomaly",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "anomaly",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.customer_level\nORDER BY 营收 DESC\nLIMIT 1",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "anomaly_008",
+    "question": "上个月客户等级营收异常在哪？",
+    "execute": true,
+    "expected": {
+      "intent_type": "anomaly",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "anomaly",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.customer_level\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "anomaly_009",
+    "question": "最近30天哪个门店营收下滑最明显？",
+    "execute": true,
+    "expected": {
+      "intent_type": "anomaly",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "anomaly",
+      "complexity": "L1"
+    },
+    "reference_sql": "WITH current_period AS (\n  SELECT store_name AS dim_value, SUM(order_amount) AS 营收\n  FROM sales_orders\n  WHERE order_date >= '2026-03-14' AND order_date < '2026-04-14'\n  GROUP BY store_name\n), previous_period AS (\n  SELECT store_name AS dim_value, SUM(order_amount) AS 上期营收\n  FROM sales_orders\n  WHERE order_date >= '2026-02-11' AND order_date < '2026-03-14'\n  GROUP BY store_name\n), period_keys AS (\n  SELECT dim_value FROM current_period\n  UNION\n  SELECT dim_value FROM previous_period\n), joined AS (\n  SELECT k.dim_value AS 门店, COALESCE(c.营收, 0) AS 营收, COALESCE(p.上期营收, 0) AS 上期营收\n  FROM period_keys k\n  LEFT JOIN current_period c ON k.dim_value = c.dim_value\n  LEFT JOIN previous_period p ON k.dim_value = p.dim_value\n)\nSELECT 门店, 营收, 上期营收, (营收 - 上期营收) AS 营收变化\nFROM joined\nWHERE 营收 < 上期营收\nORDER BY 营收变化 ASC\nLIMIT 1",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "anomaly_010",
+    "question": "最近30天门店营收异常在哪？",
+    "execute": true,
+    "expected": {
+      "intent_type": "anomaly",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "anomaly",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "anomaly_011",
+    "question": "最近30天哪个品类营收下滑最明显？",
+    "execute": true,
+    "expected": {
+      "intent_type": "anomaly",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "anomaly",
+      "complexity": "L1"
+    },
+    "reference_sql": "WITH current_period AS (\n  SELECT category_name AS dim_value, SUM(order_amount) AS 营收\n  FROM sales_orders\n  WHERE order_date >= '2026-03-14' AND order_date < '2026-04-14'\n  GROUP BY category_name\n), previous_period AS (\n  SELECT category_name AS dim_value, SUM(order_amount) AS 上期营收\n  FROM sales_orders\n  WHERE order_date >= '2026-02-11' AND order_date < '2026-03-14'\n  GROUP BY category_name\n), period_keys AS (\n  SELECT dim_value FROM current_period\n  UNION\n  SELECT dim_value FROM previous_period\n), joined AS (\n  SELECT k.dim_value AS 一级品类, COALESCE(c.营收, 0) AS 营收, COALESCE(p.上期营收, 0) AS 上期营收\n  FROM period_keys k\n  LEFT JOIN current_period c ON k.dim_value = c.dim_value\n  LEFT JOIN previous_period p ON k.dim_value = p.dim_value\n)\nSELECT 一级品类, 营收, 上期营收, (营收 - 上期营收) AS 营收变化\nFROM joined\nWHERE 营收 < 上期营收\nORDER BY 营收变化 ASC\nLIMIT 1",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "anomaly_012",
+    "question": "最近30天品类营收异常在哪？",
+    "execute": true,
+    "expected": {
+      "intent_type": "anomaly",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "anomaly",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.category_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "anomaly_013",
+    "question": "最近30天哪个渠道营收下滑最明显？",
+    "execute": true,
+    "expected": {
+      "intent_type": "anomaly",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "anomaly",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.channel_name\nORDER BY 营收 DESC\nLIMIT 1",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "anomaly_014",
+    "question": "最近30天渠道营收异常在哪？",
+    "execute": true,
+    "expected": {
+      "intent_type": "anomaly",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "anomaly",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.channel_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "anomaly_015",
+    "question": "最近30天哪个客户等级营收下滑最明显？",
+    "execute": true,
+    "expected": {
+      "intent_type": "anomaly",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "anomaly",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.customer_level\nORDER BY 营收 DESC\nLIMIT 1",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "anomaly_016",
+    "question": "最近30天客户等级营收异常在哪？",
+    "execute": true,
+    "expected": {
+      "intent_type": "anomaly",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "会员等级"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "anomaly",
+      "complexity": "L1"
+    },
+    "reference_sql": "SELECT t0.customer_level AS 客户等级, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.customer_level\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "clarify_001",
+    "question": "利润为什么下降了？",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [],
+      "requires_clarification": true,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "reason",
+      "complexity": "L2"
+    },
+    "clarification_answers": {
+      "metric": "毛利",
+      "time_range": "上个月"
+    },
+    "reference_sql": "SELECT SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nLIMIT 200",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "clarify_002",
+    "question": "为什么利润下滑？",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [],
+      "requires_clarification": true,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "reason",
+      "complexity": "L2"
+    },
+    "clarification_answers": {
+      "metric": "毛利",
+      "time_range": "上个月"
+    },
+    "reference_sql": "SELECT SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nLIMIT 200",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "clarify_003",
+    "question": "利润问题出在哪？",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [],
+      "requires_clarification": true,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "reason",
+      "complexity": "L2"
+    },
+    "clarification_answers": {
+      "metric": "毛利",
+      "time_range": "上个月"
+    },
+    "reference_sql": "SELECT SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nLIMIT 200",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "clarify_004",
+    "question": "利润为什么下降了？",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "净利润"
+      ],
+      "dimensions": [],
+      "requires_clarification": true,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "reason",
+      "complexity": "L2"
+    },
+    "clarification_answers": {
+      "metric": "净利润",
+      "time_range": "上个月"
+    },
+    "reference_sql": "SELECT SUM(t0.gross_profit) AS 净利润\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nLIMIT 200",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "clarify_005",
+    "question": "为什么利润下滑？",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "净利润"
+      ],
+      "dimensions": [],
+      "requires_clarification": true,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "reason",
+      "complexity": "L2"
+    },
+    "clarification_answers": {
+      "metric": "净利润",
+      "time_range": "上个月"
+    },
+    "reference_sql": "SELECT SUM(t0.gross_profit) AS 净利润\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nLIMIT 200",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "clarify_006",
+    "question": "利润问题出在哪？",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "净利润"
+      ],
+      "dimensions": [],
+      "requires_clarification": true,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "reason",
+      "complexity": "L2"
+    },
+    "clarification_answers": {
+      "metric": "净利润",
+      "time_range": "上个月"
+    },
+    "reference_sql": "SELECT SUM(t0.gross_profit) AS 净利润\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nLIMIT 200",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "reason_001",
+    "question": "上个月各门店营收为什么有差异？",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "reason",
+      "complexity": "L2"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "reason_002",
+    "question": "上个月门店营收问题出在哪？",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "reason",
+      "complexity": "L2"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "reason_003",
+    "question": "上个月各门店营收差异原因是什么？",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "reason",
+      "complexity": "L2"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "reason_004",
+    "question": "上个月各门店毛利为什么有差异？",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "reason",
+      "complexity": "L2"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "reason_005",
+    "question": "上个月门店毛利问题出在哪？",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "reason",
+      "complexity": "L2"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "reason_006",
+    "question": "上个月各门店毛利差异原因是什么？",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "reason",
+      "complexity": "L2"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "reason_007",
+    "question": "最近30天各门店营收为什么有差异？",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "reason",
+      "complexity": "L2"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "reason_008",
+    "question": "最近30天门店营收问题出在哪？",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "reason",
+      "complexity": "L2"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "reason_009",
+    "question": "最近30天各门店营收差异原因是什么？",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "reason",
+      "complexity": "L2"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "reason_010",
+    "question": "最近30天各门店毛利为什么有差异？",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "reason",
+      "complexity": "L2"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "reason_011",
+    "question": "最近30天门店毛利问题出在哪？",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "reason",
+      "complexity": "L2"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "reason_012",
+    "question": "最近30天各门店毛利差异原因是什么？",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "reason",
+      "complexity": "L2"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "aggregate_001",
+    "question": "上个月各门店营收差异主要由哪些品类贡献",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店",
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "aggregate",
+      "complexity": "L2"
+    },
+    "reference_sql": "WITH base AS (\n  SELECT t0.store_name AS 门店, t0.category_name AS 一级品类, SUM(t0.order_amount) AS 营收\n  FROM sales_orders t0\n  WHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\n  GROUP BY t0.store_name, t0.category_name\n), store_total AS (\n  SELECT 门店, SUM(营收) AS 门店营收\n  FROM base\n  GROUP BY 门店\n)\nSELECT b.门店, b.一级品类, b.营收, ROUND(b.营收 * 1.0 / NULLIF(t.门店营收, 0), 4) AS 占比\nFROM base b\nLEFT JOIN store_total t ON b.门店 = t.门店\nORDER BY b.门店 ASC, 占比 DESC, b.营收 DESC\nLIMIT 200",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "aggregate_002",
+    "question": "上个月各门店营收构成里哪些品类贡献最大",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店",
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "aggregate",
+      "complexity": "L2"
+    },
+    "reference_sql": "WITH base AS (\n  SELECT t0.store_name AS 门店, t0.category_name AS 一级品类, SUM(t0.order_amount) AS 营收\n  FROM sales_orders t0\n  WHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\n  GROUP BY t0.store_name, t0.category_name\n), store_total AS (\n  SELECT 门店, SUM(营收) AS 门店营收\n  FROM base\n  GROUP BY 门店\n)\nSELECT b.门店, b.一级品类, b.营收, ROUND(b.营收 * 1.0 / NULLIF(t.门店营收, 0), 4) AS 占比\nFROM base b\nLEFT JOIN store_total t ON b.门店 = t.门店\nORDER BY b.门店 ASC, 占比 DESC, b.营收 DESC\nLIMIT 200",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "aggregate_003",
+    "question": "上个月各门店毛利差异主要由哪些品类贡献",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店",
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "aggregate",
+      "complexity": "L2"
+    },
+    "reference_sql": "WITH base AS (\n  SELECT t0.store_name AS 门店, t0.category_name AS 一级品类, SUM(t0.gross_profit) AS 毛利\n  FROM sales_orders t0\n  WHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\n  GROUP BY t0.store_name, t0.category_name\n), store_total AS (\n  SELECT 门店, SUM(毛利) AS 门店毛利\n  FROM base\n  GROUP BY 门店\n)\nSELECT b.门店, b.一级品类, b.毛利, ROUND(b.毛利 * 1.0 / NULLIF(t.门店毛利, 0), 4) AS 占比\nFROM base b\nLEFT JOIN store_total t ON b.门店 = t.门店\nORDER BY b.门店 ASC, 占比 DESC, b.毛利 DESC\nLIMIT 200",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "aggregate_004",
+    "question": "上个月各门店毛利构成里哪些品类贡献最大",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店",
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "aggregate",
+      "complexity": "L2"
+    },
+    "reference_sql": "WITH base AS (\n  SELECT t0.store_name AS 门店, t0.category_name AS 一级品类, SUM(t0.gross_profit) AS 毛利\n  FROM sales_orders t0\n  WHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\n  GROUP BY t0.store_name, t0.category_name\n), store_total AS (\n  SELECT 门店, SUM(毛利) AS 门店毛利\n  FROM base\n  GROUP BY 门店\n)\nSELECT b.门店, b.一级品类, b.毛利, ROUND(b.毛利 * 1.0 / NULLIF(t.门店毛利, 0), 4) AS 占比\nFROM base b\nLEFT JOIN store_total t ON b.门店 = t.门店\nORDER BY b.门店 ASC, 占比 DESC, b.毛利 DESC\nLIMIT 200",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "aggregate_005",
+    "question": "最近30天各门店营收差异主要由哪些品类贡献",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店",
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "aggregate",
+      "complexity": "L2"
+    },
+    "reference_sql": "WITH base AS (\n  SELECT t0.store_name AS 门店, t0.category_name AS 一级品类, SUM(t0.order_amount) AS 营收\n  FROM sales_orders t0\n  WHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\n  GROUP BY t0.store_name, t0.category_name\n), store_total AS (\n  SELECT 门店, SUM(营收) AS 门店营收\n  FROM base\n  GROUP BY 门店\n)\nSELECT b.门店, b.一级品类, b.营收, ROUND(b.营收 * 1.0 / NULLIF(t.门店营收, 0), 4) AS 占比\nFROM base b\nLEFT JOIN store_total t ON b.门店 = t.门店\nORDER BY b.门店 ASC, 占比 DESC, b.营收 DESC\nLIMIT 200",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "aggregate_006",
+    "question": "最近30天各门店营收构成里哪些品类贡献最大",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店",
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "aggregate",
+      "complexity": "L2"
+    },
+    "reference_sql": "WITH base AS (\n  SELECT t0.store_name AS 门店, t0.category_name AS 一级品类, SUM(t0.order_amount) AS 营收\n  FROM sales_orders t0\n  WHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\n  GROUP BY t0.store_name, t0.category_name\n), store_total AS (\n  SELECT 门店, SUM(营收) AS 门店营收\n  FROM base\n  GROUP BY 门店\n)\nSELECT b.门店, b.一级品类, b.营收, ROUND(b.营收 * 1.0 / NULLIF(t.门店营收, 0), 4) AS 占比\nFROM base b\nLEFT JOIN store_total t ON b.门店 = t.门店\nORDER BY b.门店 ASC, 占比 DESC, b.营收 DESC\nLIMIT 200",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "aggregate_007",
+    "question": "最近30天各门店毛利差异主要由哪些品类贡献",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店",
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "aggregate",
+      "complexity": "L2"
+    },
+    "reference_sql": "WITH base AS (\n  SELECT t0.store_name AS 门店, t0.category_name AS 一级品类, SUM(t0.gross_profit) AS 毛利\n  FROM sales_orders t0\n  WHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\n  GROUP BY t0.store_name, t0.category_name\n), store_total AS (\n  SELECT 门店, SUM(毛利) AS 门店毛利\n  FROM base\n  GROUP BY 门店\n)\nSELECT b.门店, b.一级品类, b.毛利, ROUND(b.毛利 * 1.0 / NULLIF(t.门店毛利, 0), 4) AS 占比\nFROM base b\nLEFT JOIN store_total t ON b.门店 = t.门店\nORDER BY b.门店 ASC, 占比 DESC, b.毛利 DESC\nLIMIT 200",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "aggregate_008",
+    "question": "最近30天各门店毛利构成里哪些品类贡献最大",
+    "execute": true,
+    "expected": {
+      "intent_type": "reason",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店",
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "aggregate",
+      "complexity": "L2"
+    },
+    "reference_sql": "WITH base AS (\n  SELECT t0.store_name AS 门店, t0.category_name AS 一级品类, SUM(t0.gross_profit) AS 毛利\n  FROM sales_orders t0\n  WHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\n  GROUP BY t0.store_name, t0.category_name\n), store_total AS (\n  SELECT 门店, SUM(毛利) AS 门店毛利\n  FROM base\n  GROUP BY 门店\n)\nSELECT b.门店, b.一级品类, b.毛利, ROUND(b.毛利 * 1.0 / NULLIF(t.门店毛利, 0), 4) AS 占比\nFROM base b\nLEFT JOIN store_total t ON b.门店 = t.门店\nORDER BY b.门店 ASC, 占比 DESC, b.毛利 DESC\nLIMIT 200",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "repair_001",
+    "question": "最近30天各门店营收情况怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "setup": {
+      "semantic_overrides": {
+        "metrics": {
+          "营收": {
+            "expression": "SUM(order_amunt)"
+          }
+        }
+      }
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "repair_002",
+    "question": "上个月各品类毛利怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "setup": {
+      "semantic_overrides": {
+        "metrics": {
+          "营收": {
+            "expression": "SUM(order_amunt)"
+          }
+        }
+      }
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.category_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "repair_003",
+    "question": "最近30天各门店营收情况怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "setup": {
+      "semantic_overrides": {
+        "dimensions": {
+          "门店": {
+            "column": "store_nam"
+          }
+        }
+      }
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "repair_004",
+    "question": "上个月各品类毛利怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "setup": {
+      "semantic_overrides": {
+        "dimensions": {
+          "门店": {
+            "column": "store_nam"
+          }
+        }
+      }
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.category_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "repair_005",
+    "question": "最近30天各门店营收情况怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "setup": {
+      "semantic_overrides": {
+        "metrics": {
+          "毛利": {
+            "expression": "SUM(gross_proft)"
+          }
+        }
+      }
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "repair_006",
+    "question": "上个月各品类毛利怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "setup": {
+      "semantic_overrides": {
+        "metrics": {
+          "毛利": {
+            "expression": "SUM(gross_proft)"
+          }
+        }
+      }
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.category_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "repair_007",
+    "question": "最近30天各门店营收情况怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "setup": {
+      "semantic_overrides": {
+        "dimensions": {
+          "品类": {
+            "column": "category_nam"
+          }
+        }
+      }
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "repair_008",
+    "question": "上个月各品类毛利怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "overview",
+      "complexity": "L1"
+    },
+    "setup": {
+      "semantic_overrides": {
+        "dimensions": {
+          "品类": {
+            "column": "category_nam"
+          }
+        }
+      }
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.category_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "join_001",
+    "question": "各门店营收和库存量分别是多少？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收",
+        "库存量"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "join",
+      "complexity": "L3"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收, t1.库存量\nFROM sales_orders t0\nLEFT JOIN (SELECT store_name, SUM(stock_qty) AS 库存量 FROM inventory_snapshots GROUP BY store_name) t1 ON t0.store_name = t1.store_name\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "join_002",
+    "question": "各门店各品类的营收和库存量对比",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收",
+        "库存量"
+      ],
+      "dimensions": [
+        "门店",
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "join",
+      "complexity": "L3"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, t0.category_name AS 品类, SUM(t0.order_amount) AS 营收, t1.stock_qty AS 库存量\nFROM sales_orders t0\nLEFT JOIN inventory_snapshots t1 ON t0.store_name = t1.store_name AND t0.category_name = t1.category_name\nGROUP BY t0.store_name, t0.category_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "join_003",
+    "question": "各门店的客诉量和营收分别是多少？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收",
+        "工单数"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "join",
+      "complexity": "L3"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收, t1.工单数\nFROM sales_orders t0\nLEFT JOIN (SELECT store_name, SUM(ticket_count) AS 工单数 FROM support_tickets GROUP BY store_name) t1 ON t0.store_name = t1.store_name\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "join_004",
+    "question": "哪个门店投诉最多但营收最低？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "营收",
+        "工单数"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "join",
+      "complexity": "L3"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收, t1.工单数\nFROM sales_orders t0\nLEFT JOIN (SELECT store_name, SUM(ticket_count) AS 工单数 FROM support_tickets GROUP BY store_name) t1 ON t0.store_name = t1.store_name\nGROUP BY t0.store_name\nORDER BY t1.工单数 DESC, 营收 ASC\nLIMIT 200"
+  },
+  {
+    "id": "having_001",
+    "question": "上个月哪些门店营收超过5万？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "having",
+      "complexity": "L2"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nHAVING SUM(t0.order_amount) > 50000\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "having_002",
+    "question": "上个月毛利超过1万的品类有哪些？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "having",
+      "complexity": "L2"
+    },
+    "reference_sql": "SELECT t0.category_name AS 品类, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.category_name\nHAVING SUM(t0.gross_profit) > 10000\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "having_003",
+    "question": "最近30天营收不到2万的渠道",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "having",
+      "complexity": "L2"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.channel_name\nHAVING SUM(t0.order_amount) < 20000\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "window_001",
+    "question": "上个月各门店营收排名",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "window",
+      "complexity": "L3"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "window_002",
+    "question": "上个月各品类营收占比是多少？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "window",
+      "complexity": "L3"
+    },
+    "reference_sql": "WITH category_revenue AS (\n  SELECT category_name AS 品类, SUM(order_amount) AS 营收\n  FROM sales_orders\n  WHERE order_date >= '2026-03-01' AND order_date < '2026-04-01'\n  GROUP BY category_name\n), total_revenue AS (\n  SELECT SUM(营收) AS 总营收 FROM category_revenue\n)\nSELECT c.品类, c.营收, ROUND(c.营收 * 1.0 / NULLIF(t.总营收, 0), 4) AS 占比\nFROM category_revenue c\nCROSS JOIN total_revenue t\nORDER BY c.营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "window_003",
+    "question": "上个月各门店毛利排名前几名？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "window",
+      "complexity": "L3"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "cte_001",
+    "question": "上个月营收最高的门店的品类分布是什么？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店",
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "cte",
+      "complexity": "L3"
+    },
+    "reference_sql": "WITH top_store AS (\n  SELECT store_name, SUM(order_amount) AS 门店营收\n  FROM sales_orders\n  WHERE order_date >= '2026-03-01' AND order_date < '2026-04-01'\n  GROUP BY store_name\n  ORDER BY 门店营收 DESC\n  LIMIT 1\n)\nSELECT t0.store_name AS 门店, t0.category_name AS 品类, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nJOIN top_store s ON t0.store_name = s.store_name\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name, t0.category_name\nORDER BY 营收 DESC\nLIMIT 200",
+    "l2_compare_reference_columns_only": true,
+    "ignore_row_order": true
+  },
+  {
+    "id": "cte_002",
+    "question": "上个月各门店营收和上上个月比变化了多少？",
+    "execute": true,
+    "expected": {
+      "intent_type": "comparison",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step"
+    },
+    "metadata": {
+      "category": "cte",
+      "complexity": "L3"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "subquery_001",
+    "question": "营收高于平均值的门店有哪些？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "subquery",
+      "complexity": "L3"
+    },
+    "reference_sql": "SELECT store_name AS 门店, SUM(order_amount) AS 营收\nFROM sales_orders\nGROUP BY store_name\nHAVING SUM(order_amount) > (SELECT AVG(total) FROM (SELECT SUM(order_amount) AS total FROM sales_orders GROUP BY store_name))\nORDER BY 营收 DESC\nLIMIT 200",
+    "l2_compare_reference_columns_only": true,
+    "ignore_row_order": true
+  },
+  {
+    "id": "subquery_002",
+    "question": "上个月毛利低于全店平均毛利的品类",
+    "execute": true,
+    "expected": {
+      "intent_type": "anomaly",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "subquery",
+      "complexity": "L3"
+    },
+    "reference_sql": "WITH category_profit AS (\n  SELECT category_name AS 品类, SUM(gross_profit) AS 毛利\n  FROM sales_orders\n  WHERE order_date >= '2026-03-01' AND order_date < '2026-04-01'\n  GROUP BY category_name\n), avg_profit AS (\n  SELECT AVG(毛利) AS 平均毛利 FROM category_profit\n)\nSELECT c.品类, c.毛利\nFROM category_profit c\nCROSS JOIN avg_profit a\nWHERE c.毛利 < a.平均毛利\nORDER BY c.毛利 DESC\nLIMIT 200",
+    "l2_compare_reference_columns_only": true,
+    "ignore_row_order": true
+  },
+  {
+    "id": "complex_001",
+    "question": "上个月哪些门店营收排名前三但库存量最低？",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "营收",
+        "库存量"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "complex",
+      "complexity": "L4"
+    },
+    "reference_sql": "WITH ranked AS (\n  SELECT store_name, SUM(order_amount) AS 营收, RANK() OVER (ORDER BY SUM(order_amount) DESC) AS 排名\n  FROM sales_orders\n  WHERE order_date >= '2026-03-01' AND order_date < '2026-04-01'\n  GROUP BY store_name\n)\nSELECT r.store_name AS 门店, r.营收, r.排名, i.库存量\nFROM ranked r\nLEFT JOIN (SELECT store_name, SUM(stock_qty) AS 库存量 FROM inventory_snapshots GROUP BY store_name) i ON r.store_name = i.store_name\nWHERE r.排名 <= 3\nORDER BY i.库存量 ASC\nLIMIT 200"
+  },
+  {
+    "id": "complex_002",
+    "question": "哪些品类上个月营收下降了但库存增加了？",
+    "execute": true,
+    "expected": {
+      "intent_type": "comparison",
+      "metrics": [
+        "营收",
+        "库存量"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "complex",
+      "complexity": "L4"
+    },
+    "reference_sql": "WITH curr AS (\n  SELECT category_name, SUM(order_amount) AS 营收\n  FROM sales_orders\n  WHERE order_date >= '2026-03-01' AND order_date < '2026-04-01'\n  GROUP BY category_name\n), prev AS (\n  SELECT category_name, SUM(order_amount) AS 上月营收\n  FROM sales_orders\n  WHERE order_date >= '2026-02-01' AND order_date < '2026-03-01'\n  GROUP BY category_name\n), inv AS (\n  SELECT category_name, SUM(stock_qty) AS 库存量\n  FROM inventory_snapshots\n  GROUP BY category_name\n)\nSELECT c.category_name AS 品类, c.营收, p.上月营收, COALESCE(i.库存量, 0) AS 库存量\nFROM curr c\nLEFT JOIN prev p ON c.category_name = p.category_name\nLEFT JOIN inv i ON c.category_name = i.category_name\nWHERE c.营收 < p.上月营收\nORDER BY c.营收 ASC\nLIMIT 200",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "complex_003",
+    "question": "各门店上个月营收占比超过30%的有哪些？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "complex",
+      "complexity": "L4"
+    },
+    "reference_sql": "WITH store_revenue AS (\n  SELECT store_name AS 门店, SUM(order_amount) AS 营收\n  FROM sales_orders\n  WHERE order_date >= '2026-03-01' AND order_date < '2026-04-01'\n  GROUP BY store_name\n), total_revenue AS (\n  SELECT SUM(营收) AS 总营收 FROM store_revenue\n)\nSELECT s.门店, s.营收, ROUND(s.营收 * 1.0 / NULLIF(t.总营收, 0), 4) AS 占比\nFROM store_revenue s\nCROSS JOIN total_revenue t\nGROUP BY s.门店, s.营收, t.总营收\nHAVING s.营收 * 1.0 / NULLIF(t.总营收, 0) > 0.3\nORDER BY s.营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "join_having_001",
+    "question": "哪些门店营收超过3万但客诉量也超过5个？",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收",
+        "工单数"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "join_having",
+      "complexity": "L3"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收, t1.工单数\nFROM sales_orders t0\nLEFT JOIN (SELECT store_name, SUM(ticket_count) AS 工单数 FROM support_tickets GROUP BY store_name) t1 ON t0.store_name = t1.store_name\nGROUP BY t0.store_name\nHAVING SUM(t0.order_amount) > 30000 AND t1.工单数 > 5\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "window_join_001",
+    "question": "各门店按营收排名并显示对应库存量",
+    "execute": true,
+    "expected": {
+      "intent_type": "ranking",
+      "metrics": [
+        "营收",
+        "库存量"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "window_join",
+      "complexity": "L4"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收, RANK() OVER (ORDER BY SUM(t0.order_amount) DESC) AS 排名, t1.库存量\nFROM sales_orders t0\nLEFT JOIN (SELECT store_name, SUM(stock_qty) AS 库存量 FROM inventory_snapshots GROUP BY store_name) t1 ON t0.store_name = t1.store_name\nGROUP BY t0.store_name\nORDER BY 排名\nLIMIT 200"
+  },
+  {
+    "id": "comparison_001",
+    "question": "上个月营收和上上个月比怎么样？",
+    "execute": true,
+    "expected": {
+      "intent_type": "comparison",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [],
+      "requires_clarification": false,
+      "strategy": "multi_step",
+      "comparison_basis": "mom"
+    },
+    "metadata": {
+      "category": "comparison",
+      "complexity": "L2"
+    },
+    "reference_sql": "SELECT SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nLIMIT 200"
+  },
+  {
+    "id": "comparison_002",
+    "question": "3月和2月各门店营收对比",
+    "execute": true,
+    "expected": {
+      "intent_type": "comparison",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step",
+      "comparison_basis": "mom"
+    },
+    "metadata": {
+      "category": "comparison",
+      "complexity": "L2"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "comparison_003",
+    "question": "上个月各渠道营收和上上个月对比",
+    "execute": true,
+    "expected": {
+      "intent_type": "comparison",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step",
+      "comparison_basis": "mom"
+    },
+    "metadata": {
+      "category": "comparison",
+      "complexity": "L2"
+    },
+    "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.channel_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "comparison_004",
+    "question": "上个月各门店的营收和毛利对比情况",
+    "execute": true,
+    "expected": {
+      "intent_type": "overview",
+      "metrics": [
+        "营收",
+        "毛利"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql"
+    },
+    "metadata": {
+      "category": "comparison",
+      "complexity": "L2"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "comparison_005",
+    "question": "各品类上个月营收环比变化",
+    "execute": true,
+    "expected": {
+      "intent_type": "comparison",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "一级品类"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step",
+      "comparison_basis": "mom"
+    },
+    "metadata": {
+      "category": "comparison",
+      "complexity": "L2"
+    },
+    "reference_sql": "SELECT t0.category_name AS 一级品类, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.category_name\nORDER BY 营收 DESC\nLIMIT 200",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "comparison_006",
+    "question": "上个月各门店毛利和上上个月比变化了多少？",
+    "execute": true,
+    "expected": {
+      "intent_type": "comparison",
+      "metrics": [
+        "毛利"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step",
+      "comparison_basis": "mom"
+    },
+    "metadata": {
+      "category": "comparison",
+      "complexity": "L2"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.gross_profit) AS 毛利\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 毛利 DESC\nLIMIT 200"
+  },
+  {
+    "id": "comparison_007",
+    "question": "上个月各渠道订单数和上上个月比哪个增长了？",
+    "execute": true,
+    "expected": {
+      "intent_type": "comparison",
+      "metrics": [
+        "订单数"
+      ],
+      "dimensions": [
+        "渠道"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql",
+      "comparison_basis": "mom"
+    },
+    "metadata": {
+      "category": "comparison",
+      "complexity": "L2"
+    },
+    "reference_sql": "WITH current_period AS (\n  SELECT channel_name AS 渠道, COUNT(DISTINCT order_id) AS 订单数\n  FROM sales_orders\n  WHERE order_date >= '2026-03-01' AND order_date < '2026-04-01'\n  GROUP BY channel_name\n), previous_period AS (\n  SELECT channel_name AS 渠道, COUNT(DISTINCT order_id) AS 上期订单数\n  FROM sales_orders\n  WHERE order_date >= '2026-02-01' AND order_date < '2026-03-01'\n  GROUP BY channel_name\n), period_keys AS (\n  SELECT 渠道 FROM current_period\n  UNION\n  SELECT 渠道 FROM previous_period\n)\nSELECT k.渠道, COALESCE(c.订单数, 0) AS 订单数, COALESCE(p.上期订单数, 0) AS 上期订单数\nFROM period_keys k\nLEFT JOIN current_period c ON k.渠道 = c.渠道\nLEFT JOIN previous_period p ON k.渠道 = p.渠道\nWHERE COALESCE(c.订单数, 0) > COALESCE(p.上期订单数, 0)\nORDER BY 订单数 DESC\nLIMIT 200",
+    "l2_compare_reference_columns_only": true
+  },
+  {
+    "id": "comparison_008",
+    "question": "最近30天各门店营收和之前30天比变化了多少？",
+    "execute": true,
+    "expected": {
+      "intent_type": "comparison",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step",
+      "comparison_basis": "mom"
+    },
+    "metadata": {
+      "category": "comparison",
+      "complexity": "L2"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount) AS 营收\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200"
+  },
+  {
+    "id": "comparison_009",
+    "question": "上个月各门店客单价和上上个月对比",
+    "execute": true,
+    "expected": {
+      "intent_type": "comparison",
+      "metrics": [
+        "客单价"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "multi_step",
+      "comparison_basis": "mom"
+    },
+    "metadata": {
+      "category": "comparison",
+      "complexity": "L2"
+    },
+    "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.order_amount)/COUNT(*) AS 客单价\nFROM sales_orders t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 客单价 DESC\nLIMIT 200"
+  },
+  {
+    "id": "comparison_010",
+    "question": "哪些门店上个月营收比上上个月下降了？",
+    "execute": true,
+    "expected": {
+      "intent_type": "comparison",
+      "metrics": [
+        "营收"
+      ],
+      "dimensions": [
+        "门店"
+      ],
+      "requires_clarification": false,
+      "strategy": "single_sql",
+      "comparison_basis": "mom"
+    },
+    "metadata": {
+      "category": "comparison",
+      "complexity": "L2"
+    },
+    "reference_sql": "WITH current_period AS (\n  SELECT store_name AS 门店, SUM(order_amount) AS 营收\n  FROM sales_orders\n  WHERE order_date >= '2026-03-01' AND order_date < '2026-04-01'\n  GROUP BY store_name\n), previous_period AS (\n  SELECT store_name AS 门店, SUM(order_amount) AS 上月营收\n  FROM sales_orders\n  WHERE order_date >= '2026-02-01' AND order_date < '2026-03-01'\n  GROUP BY store_name\n), period_keys AS (\n  SELECT 门店 FROM current_period\n  UNION\n  SELECT 门店 FROM previous_period\n)\nSELECT k.门店, COALESCE(c.营收, 0) AS 营收, COALESCE(p.上月营收, 0) AS 上月营收\nFROM period_keys k\nLEFT JOIN current_period c ON k.门店 = c.门店\nLEFT JOIN previous_period p ON k.门店 = p.门店\nWHERE COALESCE(c.营收, 0) < COALESCE(p.上月营收, 0)\nORDER BY 营收 ASC\nLIMIT 200",
+    "l2_compare_reference_columns_only": true
+  }
+]

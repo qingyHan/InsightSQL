@@ -1,0 +1,30 @@
+[
+  {
+    "id": "understanding_low_complexity",
+    "stage": "understanding",
+    "route_score": 1,
+    "attempt_no": 0,
+    "expected_tier": "low_complexity_local_eligible"
+  },
+  {
+    "id": "understanding_clarification_retry",
+    "stage": "understanding",
+    "route_score": 3,
+    "attempt_no": 1,
+    "expected_tier": "fallback_or_api_eligible"
+  },
+  {
+    "id": "insight_high_complexity",
+    "stage": "insight",
+    "route_score": 4,
+    "attempt_no": 0,
+    "expected_tier": "api_preferred"
+  },
+  {
+    "id": "insight_retry",
+    "stage": "insight",
+    "route_score": 5,
+    "attempt_no": 1,
+    "expected_tier": "retry_fallback"
+  }
+]

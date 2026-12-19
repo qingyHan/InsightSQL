@@ -1,0 +1,36 @@
+{
+  "benchmark": "spider",
+  "subset_name": "spider_local_subset_example",
+  "description": "示例：将公开 benchmark 的本地子集映射到 InsightSQL 评测链。",
+  "environment": {
+    "datasource": {
+      "name": "spider-local-subset",
+      "db_type": "sqlite",
+      "database_name": "./replace-with-local-benchmark.sqlite"
+    },
+    "semantic_config_path": "./replace-with-semantic-config.json"
+  },
+  "cases": [
+    {
+      "id": "spider_subset_case_001",
+      "question": "最近30天各门店营收情况怎么样？",
+      "execute": true,
+      "metadata": {
+        "category": "overview",
+        "complexity": "L1",
+        "benchmark_case_id": "replace_me"
+      },
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "门店"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      }
+    }
+  ]
+}

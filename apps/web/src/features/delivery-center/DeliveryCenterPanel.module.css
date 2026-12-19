@@ -1,0 +1,362 @@
+.deliveryWorkspace {
+  width: 100%;
+}
+
+.deliveryDecisionPanel {
+  padding: 18px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-top: 3px solid var(--app-danger);
+  border-radius: 8px;
+}
+
+.deliveryDecisionPanel.isReady {
+  border-top-color: var(--app-success);
+}
+.deliveryDecisionPanel.isConditional {
+  border-top-color: var(--app-warning);
+}
+
+.deliveryDecisionHeading {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.deliveryDecisionHeading > div:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+}
+
+.deliveryDecisionHeading > div:nth-child(2) > span,
+.deliveryNextAction > span {
+  color: var(--app-accent);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.deliveryDecisionHeading h2 {
+  margin: 3px 0 0;
+  font-size: 23px;
+  line-height: 1.35;
+}
+
+.deliveryDecisionHeading p {
+  margin: 5px 0 0;
+  color: var(--app-text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.deliveryDecisionIcon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--app-danger);
+  background: color-mix(in srgb, var(--app-danger) 10%, var(--app-surface));
+  border-radius: 7px;
+  font-size: 20px;
+}
+
+.isReady .deliveryDecisionIcon {
+  color: var(--app-success);
+  background: color-mix(in srgb, var(--app-success) 10%, var(--app-surface));
+}
+
+.isConditional .deliveryDecisionIcon {
+  color: var(--app-warning);
+  background: color-mix(in srgb, var(--app-warning) 10%, var(--app-surface));
+}
+
+.deliveryDecisionActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.deliveryMetricStrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 16px;
+  overflow: hidden;
+  background: var(--app-border);
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+}
+
+.deliveryMetricStrip article {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--app-surface-muted);
+}
+
+.deliveryMetricStrip span,
+.deliveryDecisionMeta span,
+.deliverySectionHeading span {
+  color: var(--app-text-secondary);
+  font-size: 11px;
+}
+
+.deliveryMetricStrip strong {
+  font-size: 18px;
+}
+.deliveryMetricStrip .metricWarning strong {
+  color: var(--app-warning);
+}
+
+.deliveryDecisionBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.deliveryBlockerQueue,
+.deliveryNextAction {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+}
+
+.deliverySectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.deliveryBlockerQueue article {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--app-border);
+}
+
+.deliveryBlockerQueue article > span {
+  margin-top: 3px;
+  color: var(--app-warning);
+}
+
+.deliveryBlockerQueue article div {
+  min-width: 0;
+}
+.deliveryBlockerQueue article strong {
+  font-size: 13px;
+}
+.deliveryBlockerQueue article p,
+.deliveryEmptyCopy {
+  margin: 3px 0 0;
+  color: var(--app-text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.deliveryNextAction {
+  color: #e9f5f3;
+  background: #1c292c;
+  border-color: #1c292c;
+}
+
+.deliveryNextAction > span {
+  color: #71d7c4;
+}
+.deliveryNextAction h3 {
+  margin: 10px 0 0;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1.4;
+}
+.deliveryNextAction p {
+  margin: 8px 0 14px;
+  color: #aabbbb;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.deliveryDecisionMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--app-border);
+}
+
+.deliveryDecisionMeta strong {
+  margin-left: 5px;
+  color: var(--app-text-primary);
+  font-size: 11px;
+}
+
+.deliveryEvidenceDisclosure {
+  overflow: hidden;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+}
+
+.deliveryEvidenceDisclosure > summary {
+  min-height: 58px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 10px 16px;
+  cursor: pointer;
+  list-style-position: inside;
+  font-weight: 700;
+}
+
+.deliveryEvidenceDisclosure > summary small {
+  margin-left: 20px;
+  color: var(--app-text-tertiary);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.deliveryEvidenceContent {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--app-border);
+}
+
+.deliveryEvidenceContent > :first-child {
+  margin-top: 14px;
+}
+
+/* 统计 5 列网格（交付中心数字卡片条） */
+.trainingOpsGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* 单张指标 Tile 卡片 */
+.trainingOpsTile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 76px;
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface-muted);
+}
+
+.trainingOpsTile span {
+  color: var(--app-text-secondary);
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.trainingOpsTile strong {
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+/* 三列布局网格（主阻塞 / 下一步动作 / 验收检查等区域） */
+.trainingOpsSection {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* 普通 Section Card 样式 */
+.opsSectionCard {
+  border-radius: 6px;
+}
+
+/* 命令网格（推荐命令区域） */
+.opsCommandGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* 单个命令卡片 */
+.opsCommandCard {
+  padding: 12px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--app-border);
+  background: var(--app-bg-subtle, #f8fafc);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.opsCommandText {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .deliveryDecisionHeading {
+    flex-wrap: wrap;
+  }
+  .deliveryDecisionHeading > div:nth-child(2) {
+    flex-basis: calc(100% - 58px);
+  }
+  .deliveryDecisionHeading > :global(.ant-tag) {
+    margin-left: 54px;
+  }
+  .deliveryDecisionActions {
+    width: 100%;
+    margin-left: 54px;
+    flex-wrap: wrap;
+  }
+  .deliveryMetricStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .deliveryDecisionBody {
+    grid-template-columns: 1fr;
+  }
+  .trainingOpsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .trainingOpsSection {
+    grid-template-columns: 1fr;
+  }
+  .opsCommandGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .deliveryDecisionPanel {
+    padding: 14px;
+  }
+  .deliveryDecisionHeading h2 {
+    font-size: 20px;
+  }
+  .deliveryDecisionActions {
+    margin-left: 0;
+  }
+  .deliveryDecisionActions > :global(.workspace-export-actions) {
+    width: 100%;
+  }
+  .deliveryMetricStrip article {
+    min-height: 72px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .deliveryDecisionMeta {
+    flex-direction: column;
+  }
+  .deliveryEvidenceDisclosure > summary small {
+    margin-left: 0;
+  }
+}

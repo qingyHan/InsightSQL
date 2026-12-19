@@ -1,0 +1,90 @@
+{
+  "metrics": [
+    {
+      "name": "营收",
+      "expression": "SUM(order_amount)",
+      "source_table": "sales_orders",
+      "display_name": "营收",
+      "synonyms": ["销售额", "营业额", "gmv"],
+      "default_time_column": "order_date",
+      "priority": 10
+    },
+    {
+      "name": "毛利",
+      "expression": "SUM(gross_profit)",
+      "source_table": "sales_orders",
+      "display_name": "毛利",
+      "synonyms": ["利润", "毛利润"],
+      "default_time_column": "order_date",
+      "priority": 20
+    },
+    {
+      "name": "订单数",
+      "expression": "COUNT(*)",
+      "source_table": "sales_orders",
+      "display_name": "订单数",
+      "synonyms": ["订单量"],
+      "default_time_column": "order_date",
+      "priority": 30
+    },
+    {
+      "name": "毛利率",
+      "expression": "SUM(gross_profit) / NULLIF(SUM(order_amount), 0)",
+      "source_table": "sales_orders",
+      "display_name": "毛利率",
+      "synonyms": ["利润率"],
+      "default_time_column": "order_date",
+      "priority": 40
+    },
+    {
+      "name": "客单价",
+      "expression": "SUM(order_amount) / NULLIF(COUNT(*), 0)",
+      "source_table": "sales_orders",
+      "display_name": "客单价",
+      "synonyms": ["平均订单金额", "平均客单价"],
+      "default_time_column": "order_date",
+      "priority": 50
+    }
+  ],
+  "dimensions": [
+    {
+      "name": "门店",
+      "source_table": "sales_orders",
+      "column": "store_name",
+      "display_name": "门店",
+      "synonyms": ["店铺"],
+      "drilldown_to": ["品类", "渠道"]
+    },
+    {
+      "name": "品类",
+      "source_table": "sales_orders",
+      "column": "category_name",
+      "display_name": "品类",
+      "synonyms": ["类目"],
+      "drilldown_to": []
+    },
+    {
+      "name": "渠道",
+      "source_table": "sales_orders",
+      "column": "channel_name",
+      "display_name": "渠道",
+      "synonyms": ["来源渠道"],
+      "drilldown_to": []
+    }
+  ],
+  "business_terms": [
+    { "term": "销售额", "target_type": "metric", "target_name": "营收" },
+    { "term": "利润", "target_type": "metric", "target_name": "毛利" }
+  ],
+  "time_rules": [
+    { "phrase": "上个月", "mode": "previous_month" },
+    { "phrase": "最近30天", "mode": "recent_days", "value": 30 }
+  ],
+  "sensitive_fields": [],
+  "drilldown_rules": [
+    { "metric_name": "营收", "dimensions": ["门店", "品类"], "description": "默认从门店向品类下钻" },
+    { "metric_name": "毛利率", "dimensions": ["门店", "品类"], "description": "毛利率分析默认从门店向品类下钻" },
+    { "metric_name": "客单价", "dimensions": ["门店", "品类"], "description": "客单价分析默认从门店向品类下钻" }
+  ],
+  "default_entity_table": "sales_orders"
+}

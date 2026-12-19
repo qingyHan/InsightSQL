@@ -1,0 +1,226 @@
+{
+  "metrics": [
+    {
+      "name": "营收",
+      "expression": "SUM(item_net_sales_amount)",
+      "source_table": "vw_sales_order_item_enriched",
+      "display_name": "营收",
+      "description": "净销售额，即扣除退货后的实际销售收入总额。用户说'赚了多少钱''收入''卖了多少'等模糊表达时默认使用此指标，因为它是最通用的经营表现衡量。",
+      "synonyms": ["销售额", "营业额", "净销售额", "GMV", "收入", "营业收入", "卖了多少"],
+      "default_time_column": "order_date",
+      "priority": 10
+    },
+    {
+      "name": "毛利",
+      "expression": "SUM(gross_profit_amount)",
+      "source_table": "vw_sales_order_item_enriched",
+      "display_name": "毛利",
+      "description": "销售收入减去商品成本后的利润金额。仅在用户明确提到'利润''盈利能力''赚不赚钱'时使用，不要与营收混淆。",
+      "synonyms": ["利润", "毛利润", "盈利"],
+      "default_time_column": "order_date",
+      "priority": 20
+    },
+    {
+      "name": "毛利率",
+      "expression": "SUM(gross_profit_amount) / NULLIF(SUM(item_net_sales_amount), 0)",
+      "source_table": "vw_sales_order_item_enriched",
+      "display_name": "毛利率",
+      "description": "毛利占营收的比率，衡量盈利效率。仅在用户明确提到'利润率''毛利率'时使用。",
+      "synonyms": ["利润率"],
+      "default_time_column": "order_date",
+      "priority": 30
+    },
+    {
+      "name": "订单数",
+      "expression": "COUNT(DISTINCT order_id)",
+      "source_table": "vw_sales_order_enriched",
+      "display_name": "订单数",
+      "description": "去重后的订单总数，衡量交易笔数。",
+      "synonyms": ["订单量", "单数"],
+      "default_time_column": "order_date",
+      "priority": 40
+    },
+    {
+      "name": "客单价",
+      "expression": "SUM(net_sales_amount) / NULLIF(COUNT(DISTINCT order_id), 0)",
+      "source_table": "vw_sales_order_enriched",
+      "display_name": "客单价",
+      "description": "平均每笔订单的金额，衡量顾客消费水平。",
+      "synonyms": ["平均订单金额", "平均客单价", "均价"],
+      "default_time_column": "order_date",
+      "priority": 50
+    },
+    {
+      "name": "退款金额",
+      "expression": "SUM(refund_amount)",
+      "source_table": "vw_refund_enriched",
+      "display_name": "退款金额",
+      "description": "退款总金额，仅在用户明确提到退款相关话题时使用。",
+      "synonyms": ["退款额", "退货金额"],
+      "default_time_column": "refund_date",
+      "priority": 60
+    },
+    {
+      "name": "库存金额",
+      "expression": "SUM(inventory_cost_amount)",
+      "source_table": "vw_inventory_snapshot_enriched",
+      "display_name": "库存金额",
+      "description": "库存商品的成本总额，仅在用户明确提到库存话题时使用。",
+      "synonyms": ["库存成本", "库存"],
+      "default_time_column": "snapshot_date",
+      "priority": 70
+    },
+    {
+      "name": "投诉工单数",
+      "expression": "SUM(CASE WHEN is_complaint IN (1, '1', 'true', 'True') THEN 1 ELSE 0 END)",
+      "source_table": "vw_service_ticket_enriched",
+      "display_name": "投诉工单数",
+      "description": "投诉类型的服务工单数量，仅在用户提到投诉或客诉时使用。",
+      "synonyms": ["投诉量", "投诉工单量", "客诉量"],
+      "default_time_column": "ticket_date",
+      "priority": 80
+    },
+    {
+      "name": "门店费用",
+      "expression": "SUM(expense_amount)",
+      "source_table": "vw_store_expense_enriched",
+      "display_name": "门店费用",
+      "description": "门店运营费用总额，包括租金、人力等，仅在用户提到费用或成本时使用。",
+      "synonyms": ["费用", "经营费用", "运营费用"],
+      "default_time_column": "expense_month",
+      "priority": 90
+    }
+  ],
+  "dimensions": [
+    {
+      "name": "区域",
+      "source_table": "dim_region",
+      "column": "region_name",
+      "display_name": "区域",
+      "synonyms": ["大区"],
+      "drilldown_to": ["门店"]
+    },
+    {
+      "name": "门店",
+      "source_table": "dim_store",
+      "column": "store_name",
+      "display_name": "门店",
+      "synonyms": ["店铺"],
+      "drilldown_to": ["一级品类", "渠道"]
+    },
+    {
+      "name": "渠道",
+      "source_table": "dim_channel",
+      "column": "channel_name",
+      "display_name": "渠道",
+      "synonyms": ["来源渠道", "销售渠道"],
+      "drilldown_to": []
+    },
+    {
+      "name": "品牌",
+      "source_table": "dim_brand",
+      "column": "brand_name",
+      "display_name": "品牌",
+      "synonyms": ["品牌线"],
+      "drilldown_to": ["一级品类", "SKU"]
+    },
+    {
+      "name": "一级品类",
+      "source_table": "dim_category",
+      "column": "category_level_1",
+      "display_name": "一级品类",
+      "synonyms": ["品类", "大类"],
+      "drilldown_to": ["二级品类", "SKU"]
+    },
+    {
+      "name": "二级品类",
+      "source_table": "dim_category",
+      "column": "category_level_2",
+      "display_name": "二级品类",
+      "synonyms": ["子品类"],
+      "drilldown_to": ["SKU"]
+    },
+    {
+      "name": "SKU",
+      "source_table": "dim_product_sku",
+      "column": "product_name",
+      "display_name": "SKU",
+      "synonyms": ["商品", "单品"],
+      "drilldown_to": []
+    },
+    {
+      "name": "会员等级",
+      "source_table": "dim_member_tier",
+      "column": "tier_name",
+      "display_name": "会员等级",
+      "synonyms": ["客户等级"],
+      "drilldown_to": []
+    },
+    {
+      "name": "活动",
+      "source_table": "dim_campaign",
+      "column": "campaign_name",
+      "display_name": "活动",
+      "synonyms": ["营销活动", "促销活动"],
+      "drilldown_to": ["渠道"]
+    }
+  ],
+  "business_terms": [
+    { "term": "销售额", "target_type": "metric", "target_name": "营收" },
+    { "term": "利润", "target_type": "metric", "target_name": "毛利" },
+    { "term": "库存", "target_type": "metric", "target_name": "库存金额" },
+    { "term": "门店", "target_type": "dimension", "target_name": "门店" },
+    { "term": "品类", "target_type": "dimension", "target_name": "一级品类" }
+  ],
+  "time_rules": [
+    { "phrase": "上个月", "mode": "previous_month" },
+    { "phrase": "最近30天", "mode": "recent_days", "value": 30 },
+    { "phrase": "去年同期", "mode": "same_period_last_year" }
+  ],
+  "sensitive_fields": [
+    {
+      "table": "dim_customer",
+      "field": "customer_code",
+      "access": "mask",
+      "mask_pattern": "客户编码-{value}"
+    }
+  ],
+  "drilldown_rules": [
+    {
+      "metric_name": "营收",
+      "dimensions": ["区域", "门店", "一级品类", "SKU"],
+      "description": "营收问题默认从区域到门店，再到品类与 SKU 下钻"
+    },
+    {
+      "metric_name": "毛利率",
+      "dimensions": ["门店", "一级品类", "渠道"],
+      "description": "毛利率问题优先按门店和品类拆解"
+    },
+    {
+      "metric_name": "退款金额",
+      "dimensions": ["渠道", "一级品类", "门店"],
+      "description": "退款问题优先按渠道和品类排查"
+    },
+    {
+      "metric_name": "库存金额",
+      "dimensions": ["区域", "门店", "一级品类", "SKU"],
+      "description": "库存问题默认从区域到门店，再到品类与 SKU 下钻"
+    }
+  ],
+  "role_policies": [
+    {
+      "role": "analyst",
+      "description": "分析师可在审批与审计约束下访问完整经营分析范围。",
+      "filters": []
+    },
+    {
+      "role": "business_user",
+      "user_ids": ["demo-business-east"],
+      "description": "东区业务用户仅可查看东区经营数据。",
+      "filters": [
+        { "dimension_name": "区域", "operator": "=", "value": "东区" }
+      ]
+    }
+  ],
+  "default_entity_table": "vw_sales_order_item_enriched"
+}

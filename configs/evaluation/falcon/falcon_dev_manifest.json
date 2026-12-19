@@ -1,0 +1,150 @@
+{
+  "split": "dev",
+  "total_questions": 309,
+  "databases": {
+    "14": {
+      "case_count": 32,
+      "has_reference_sql": 32,
+      "has_expected_result": 32,
+      "metric_count": 2,
+      "dimension_count": 7,
+      "default_entity_table": "toy_products",
+      "dataset_file": "falcon_dev_db14.json"
+    },
+    "15": {
+      "case_count": 29,
+      "has_reference_sql": 29,
+      "has_expected_result": 29,
+      "metric_count": 4,
+      "dimension_count": 5,
+      "default_entity_table": "credit_card_transaction_base",
+      "dataset_file": "falcon_dev_db15.json"
+    },
+    "16": {
+      "case_count": 16,
+      "has_reference_sql": 16,
+      "has_expected_result": 16,
+      "metric_count": 6,
+      "dimension_count": 5,
+      "default_entity_table": "school_marks",
+      "dataset_file": "falcon_dev_db16.json"
+    },
+    "17": {
+      "case_count": 14,
+      "has_reference_sql": 14,
+      "has_expected_result": 14,
+      "metric_count": 10,
+      "dimension_count": 5,
+      "default_entity_table": "ecommerce_order_items",
+      "dataset_file": "falcon_dev_db17.json"
+    },
+    "18": {
+      "case_count": 16,
+      "has_reference_sql": 16,
+      "has_expected_result": 16,
+      "metric_count": 11,
+      "dimension_count": 1,
+      "default_entity_table": "world_economic_corruption",
+      "dataset_file": "falcon_dev_db18.json"
+    },
+    "19": {
+      "case_count": 10,
+      "has_reference_sql": 10,
+      "has_expected_result": 10,
+      "metric_count": 9,
+      "dimension_count": 13,
+      "default_entity_table": "alcohol_life_expectancy_verbose",
+      "dataset_file": "falcon_dev_db19.json"
+    },
+    "20": {
+      "case_count": 29,
+      "has_reference_sql": 29,
+      "has_expected_result": 29,
+      "metric_count": 7,
+      "dimension_count": 3,
+      "default_entity_table": "city_ride_rides_data",
+      "dataset_file": "falcon_dev_db20.json"
+    },
+    "21": {
+      "case_count": 35,
+      "has_reference_sql": 35,
+      "has_expected_result": 35,
+      "metric_count": 8,
+      "dimension_count": 9,
+      "default_entity_table": "e_customers",
+      "dataset_file": "falcon_dev_db21.json"
+    },
+    "24": {
+      "case_count": 17,
+      "has_reference_sql": 17,
+      "has_expected_result": 17,
+      "metric_count": 23,
+      "dimension_count": 16,
+      "default_entity_table": "blinkit_inventory",
+      "dataset_file": "falcon_dev_db24.json"
+    },
+    "26": {
+      "case_count": 24,
+      "has_reference_sql": 24,
+      "has_expected_result": 24,
+      "metric_count": 60,
+      "dimension_count": 9,
+      "default_entity_table": "football_appearances",
+      "dataset_file": "falcon_dev_db26.json"
+    },
+    "28": {
+      "case_count": 17,
+      "has_reference_sql": 17,
+      "has_expected_result": 17,
+      "metric_count": 6,
+      "dimension_count": 15,
+      "default_entity_table": "online_shop_order_items",
+      "dataset_file": "falcon_dev_db28.json"
+    },
+    "4": {
+      "case_count": 22,
+      "has_reference_sql": 22,
+      "has_expected_result": 22,
+      "metric_count": 5,
+      "dimension_count": 3,
+      "default_entity_table": "finance_factoring_data",
+      "dataset_file": "falcon_dev_db4.json"
+    },
+    "5": {
+      "case_count": 15,
+      "has_reference_sql": 15,
+      "has_expected_result": 15,
+      "metric_count": 0,
+      "dimension_count": 6,
+      "default_entity_table": "unicorns_data",
+      "dataset_file": "falcon_dev_db5.json"
+    },
+    "7": {
+      "case_count": 9,
+      "has_reference_sql": 9,
+      "has_expected_result": 9,
+      "metric_count": 7,
+      "dimension_count": 4,
+      "default_entity_table": "vgsales",
+      "dataset_file": "falcon_dev_db7.json"
+    },
+    "8": {
+      "case_count": 16,
+      "has_reference_sql": 16,
+      "has_expected_result": 16,
+      "metric_count": 1,
+      "dimension_count": 11,
+      "default_entity_table": "googleplaystore",
+      "dataset_file": "falcon_dev_db8.json"
+    },
+    "9": {
+      "case_count": 8,
+      "has_reference_sql": 8,
+      "has_expected_result": 8,
+      "metric_count": 5,
+      "dimension_count": 2,
+      "default_entity_table": "internet_users_data",
+      "dataset_file": "falcon_dev_db9.json"
+    }
+  }
+}

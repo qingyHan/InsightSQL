@@ -1,0 +1,51 @@
+{
+  "version": "1.0",
+  "description": "demo_enterprise_raw 与 demo_enterprise_analytics 的主题映射关系，用于训练导出、影子回放和后续 ETL 设计。",
+  "mappings": [
+    {
+      "raw_table": "raw_org_store",
+      "analytics_targets": ["dim_store", "dim_region"],
+      "mapping_note": "raw 层的 region_name/city_name/store_category 对应 analytics 层门店与区域维表。"
+    },
+    {
+      "raw_table": "raw_product_master",
+      "analytics_targets": ["dim_product_sku", "dim_brand", "dim_category"],
+      "mapping_note": "raw 层品牌与品类字段更口语化，analytics 层拆分为品牌、类目与 SKU 三张维表。"
+    },
+    {
+      "raw_table": "raw_member_profile",
+      "analytics_targets": ["dim_customer", "dim_member_tier"],
+      "mapping_note": "raw 层 tier_nm/lifecycle_tag/source_channel_nm 在 analytics 层分别映射客户、会员等级与客户来源字段。"
+    },
+    {
+      "raw_table": "raw_order_header",
+      "analytics_targets": ["fact_sales_order"],
+      "mapping_note": "订单头核心交易字段直接进入 analytics 订单事实表，并补充 channel_id/campaign_id 关联。"
+    },
+    {
+      "raw_table": "raw_order_line",
+      "analytics_targets": ["fact_sales_order_item"],
+      "mapping_note": "raw 层订单行的价格、成本、毛利字段映射到 analytics 层明细事实表。"
+    },
+    {
+      "raw_table": "raw_inventory_daily",
+      "analytics_targets": ["fact_inventory_snapshot"],
+      "mapping_note": "raw 层每日库存直接映射到 analytics 层库存快照。"
+    },
+    {
+      "raw_table": "raw_marketing_touch",
+      "analytics_targets": ["fact_marketing_touchpoint", "fact_coupon_redemption"],
+      "mapping_note": "营销触点与活动转化信息可拆分为触点事实与券核销事实。"
+    },
+    {
+      "raw_table": "raw_service_case",
+      "analytics_targets": ["fact_service_ticket", "fact_refund"],
+      "mapping_note": "售后工单与投诉场景在 analytics 层对应工单事实，部分退款问题可回链到退款事实。"
+    },
+    {
+      "raw_table": "raw_store_expense_monthly",
+      "analytics_targets": ["fact_store_expense"],
+      "mapping_note": "门店月度费用直接映射到 analytics 层费用事实。"
+    }
+  ]
+}

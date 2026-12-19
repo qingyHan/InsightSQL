@@ -1,0 +1,4629 @@
+{
+  "name": "falcon-dev-21",
+  "description": "Falcon benchmark dev split, database 21 (35 questions)",
+  "environment": {
+    "datasource": {
+      "name": "falcon-21",
+      "db_type": "sqlite",
+      "database_name": "datasets/falcon/dev_data/dev_databases/21/21.sqlite"
+    },
+    "semantic_config": {
+      "metrics": [
+        {
+          "name": "CustomerID",
+          "expression": "SUM(CustomerID)",
+          "source_table": "e_customers",
+          "display_name": "CustomerID",
+          "synonyms": [],
+          "default_time_column": "SignupDate"
+        },
+        {
+          "name": "ZipCode",
+          "expression": "SUM(ZipCode)",
+          "source_table": "e_customers",
+          "display_name": "ZipCode",
+          "synonyms": [],
+          "default_time_column": "SignupDate"
+        },
+        {
+          "name": "ProductID",
+          "expression": "SUM(ProductID)",
+          "source_table": "e_products",
+          "display_name": "ProductID",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "Price",
+          "expression": "SUM(Price)",
+          "source_table": "e_products",
+          "display_name": "Price",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "StockQuantity",
+          "expression": "SUM(StockQuantity)",
+          "source_table": "e_products",
+          "display_name": "StockQuantity",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "OrderID",
+          "expression": "SUM(OrderID)",
+          "source_table": "e_orders",
+          "display_name": "OrderID",
+          "synonyms": [],
+          "default_time_column": "OrderDate"
+        },
+        {
+          "name": "Quantity",
+          "expression": "SUM(Quantity)",
+          "source_table": "e_orders",
+          "display_name": "Quantity",
+          "synonyms": [],
+          "default_time_column": "OrderDate"
+        },
+        {
+          "name": "TotalAmount",
+          "expression": "SUM(TotalAmount)",
+          "source_table": "e_orders",
+          "display_name": "TotalAmount",
+          "synonyms": [],
+          "default_time_column": "OrderDate"
+        }
+      ],
+      "dimensions": [
+        {
+          "name": "FirstName",
+          "source_table": "e_customers",
+          "column": "FirstName",
+          "display_name": "FirstName",
+          "synonyms": []
+        },
+        {
+          "name": "LastName",
+          "source_table": "e_customers",
+          "column": "LastName",
+          "display_name": "LastName",
+          "synonyms": []
+        },
+        {
+          "name": "Email",
+          "source_table": "e_customers",
+          "column": "Email",
+          "display_name": "Email",
+          "synonyms": []
+        },
+        {
+          "name": "Phone",
+          "source_table": "e_customers",
+          "column": "Phone",
+          "display_name": "Phone",
+          "synonyms": []
+        },
+        {
+          "name": "Address",
+          "source_table": "e_customers",
+          "column": "Address",
+          "display_name": "Address",
+          "synonyms": []
+        },
+        {
+          "name": "City",
+          "source_table": "e_customers",
+          "column": "City",
+          "display_name": "City",
+          "synonyms": []
+        },
+        {
+          "name": "ProductName",
+          "source_table": "e_products",
+          "column": "ProductName",
+          "display_name": "ProductName",
+          "synonyms": []
+        },
+        {
+          "name": "Category",
+          "source_table": "e_products",
+          "column": "Category",
+          "display_name": "Category",
+          "synonyms": []
+        },
+        {
+          "name": "OrderStatus",
+          "source_table": "e_orders",
+          "column": "OrderStatus",
+          "display_name": "OrderStatus",
+          "synonyms": []
+        }
+      ],
+      "business_terms": [],
+      "time_rules": [],
+      "sensitive_fields": [],
+      "drilldown_rules": [],
+      "role_policies": [],
+      "default_entity_table": "e_customers"
+    }
+  },
+  "cases": [
+    {
+      "question": "查询各商品类别中订单数量最多的产品，并统计其平均销售金额高于200的类别。",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 14,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH order_product AS (\n    SELECT\n        o.productid,\n        p.category,\n        CAST(o.totalamount AS REAL) AS totalamount\n    FROM\n        e_orders o\n        INNER JOIN e_products p ON o.productid = p.productid\n),\ncategory_avg_amount AS (\n    SELECT\n        category,\n        AVG(totalamount) AS avg_amount\n    FROM\n        order_product\n    GROUP BY\n        category\n    HAVING\n        AVG(totalamount) > 200\n),\nproduct_order_count AS (\n    SELECT\n        p.category,\n        o.productid,\n        COUNT(*) AS order_cnt\n    FROM\n        e_orders o\n        INNER JOIN e_products p ON o.productid = p.productid\n    GROUP BY\n        p.category,\n        o.productid\n),\nranked_products AS (\n    SELECT\n        category,\n        productid,\n        order_cnt,\n        RANK() OVER (\n            PARTITION BY category\n            ORDER BY\n                order_cnt DESC\n        ) AS rnk -- 将rn改为rnk避免关键字冲突\n    FROM\n        product_order_count\n)\nSELECT\n    r.category AS `category`,\n    r.productid AS `productid`,\n    r.order_cnt AS `order_count`\nFROM\n    ranked_products r\n    INNER JOIN category_avg_amount c ON r.category = c.category\nWHERE\n    r.rnk = 1",
+      "expected_result": [
+        {
+          "category": "Gadgets",
+          "productid": "1004",
+          "order_count": "47"
+        },
+        {
+          "category": "Widgets",
+          "productid": "1002",
+          "order_count": "43"
+        },
+        {
+          "category": "Tools",
+          "productid": "1005",
+          "order_count": "38"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何统计卡萨布兰卡客户购买工具类商品的总金额？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 34,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with -- 筛选工具类商品\ntools_products as (\n    select\n        productid\n    from\n        e_products\n    where\n        category = 'Tools'\n),\n-- 筛选卡萨布兰卡客户\ncasablanca_customers as (\n    select\n        customerid\n    from\n        e_customers\n    where\n        city = 'Casablanca'\n),\n-- 关联有效订单\nvalid_orders as (\n    select\n        o.totalamount\n    from\n        e_orders o\n        inner join tools_products p on o.productid = p.productid\n        inner join casablanca_customers c on o.customerid = c.customerid\n) -- 统计总金额\nselect\n    sum(CAST(totalamount AS REAL)) as `总金额`\nfrom\n    valid_orders",
+      "expected_result": [
+        {
+          "总金额": "1628.71"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些客户购买的总数量为4件且订单总金额超过200元的产品？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 42,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH filtered_orders AS (\n    SELECT\n        customerid\n    FROM\n        e_orders\n    WHERE\n        CAST(quantity AS INTEGER) = 4\n        AND CAST(totalamount AS REAL) > 200\n)\nSELECT\n    DISTINCT c.customerid AS `customerid`\nFROM\n    filtered_orders o\n    JOIN e_customers c ON o.customerid = c.customerid",
+      "expected_result": [
+        {
+          "customerid": "100"
+        },
+        {
+          "customerid": "101"
+        },
+        {
+          "customerid": "115"
+        },
+        {
+          "customerid": "126"
+        },
+        {
+          "customerid": "13"
+        },
+        {
+          "customerid": "134"
+        },
+        {
+          "customerid": "139"
+        },
+        {
+          "customerid": "148"
+        },
+        {
+          "customerid": "163"
+        },
+        {
+          "customerid": "166"
+        },
+        {
+          "customerid": "168"
+        },
+        {
+          "customerid": "169"
+        },
+        {
+          "customerid": "181"
+        },
+        {
+          "customerid": "33"
+        },
+        {
+          "customerid": "4"
+        },
+        {
+          "customerid": "6"
+        },
+        {
+          "customerid": "60"
+        },
+        {
+          "customerid": "70"
+        },
+        {
+          "customerid": "77"
+        },
+        {
+          "customerid": "1"
+        },
+        {
+          "customerid": "118"
+        },
+        {
+          "customerid": "131"
+        },
+        {
+          "customerid": "133"
+        },
+        {
+          "customerid": "17"
+        },
+        {
+          "customerid": "180"
+        },
+        {
+          "customerid": "188"
+        },
+        {
+          "customerid": "192"
+        },
+        {
+          "customerid": "197"
+        },
+        {
+          "customerid": "47"
+        },
+        {
+          "customerid": "59"
+        },
+        {
+          "customerid": "67"
+        },
+        {
+          "customerid": "81"
+        },
+        {
+          "customerid": "92"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "库存量为0的产品中，哪些订单状态为Delivered且数量超过1件？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 61,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH filtered_products AS (\n    SELECT\n        productid\n    FROM\n        e_products\n    WHERE\n        CAST(stockquantity AS INTEGER) = 0\n)\nSELECT\n    DISTINCT o.orderid AS `orderid`\nFROM\n    e_orders o\n    INNER JOIN filtered_products p ON o.productid = p.productid\nWHERE\n    o.orderstatus = 'Delivered'\n    AND CAST(o.quantity AS INT) > 1",
+      "expected_result": [
+        {
+          "orderid": "123"
+        },
+        {
+          "orderid": "157"
+        },
+        {
+          "orderid": "162"
+        },
+        {
+          "orderid": "163"
+        },
+        {
+          "orderid": "171"
+        },
+        {
+          "orderid": "184"
+        },
+        {
+          "orderid": "206"
+        },
+        {
+          "orderid": "217"
+        },
+        {
+          "orderid": "218"
+        },
+        {
+          "orderid": "237"
+        },
+        {
+          "orderid": "238"
+        },
+        {
+          "orderid": "247"
+        },
+        {
+          "orderid": "262"
+        },
+        {
+          "orderid": "266"
+        },
+        {
+          "orderid": "296"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何计算各城市客户订单的平均消费金额？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 66,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH -- 步骤1: 从订单表获取订单数据，并关联客户表获取城市信息\nrecent_orders_with_customer AS (\n    SELECT\n        o.totalamount,\n        c.city\n    FROM\n        e_orders o\n        JOIN e_customers c ON o.customerid = c.customerid\n)\nSELECT\n    -- 步骤2: 按城市分组计算平均消费金额\n    city AS `城市`,\n    AVG(CAST(totalamount AS REAL)) AS `平均消费金额`\nFROM\n    recent_orders_with_customer\nGROUP BY\n    city",
+      "expected_result": [
+        {
+          "城市": "Casablanca",
+          "平均消费金额": "279.11318181818183"
+        },
+        {
+          "城市": "Fes",
+          "平均消费金额": "278.06101694915253"
+        },
+        {
+          "城市": "Marrakech",
+          "平均消费金额": "254.9566666666667"
+        },
+        {
+          "城市": "Rabat",
+          "平均消费金额": "280.86897959183665"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "统计各商品分类中库存量低于平均库存的商品数量及其最近订单日期",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 83,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with category_avg_stock as (\n    select\n        category,\n        avg(CAST(stockquantity AS INTEGER)) as avg_stock\n    from\n        e_products\n    group by\n        category\n),\nlow_stock_products as (\n    select\n        p.category,\n        p.productid\n    from\n        e_products p\n        inner join category_avg_stock c on p.category = c.category\n    where\n        CAST(p.stockquantity AS INTEGER) < c.avg_stock\n),\nproduct_max_order_date as (\n    select\n        productid,\n        max(orderdate) as latest_order_date\n    from\n        e_orders\n    group by\n        productid\n)\nselect\n    l.category as `category`,\n    count(distinct l.productid) as `low_stock_count`,\n    max(m.latest_order_date) as `latest_order_date`\nfrom\n    low_stock_products l\n    left join product_max_order_date m on l.productid = m.productid\ngroup by\n    l.category",
+      "expected_result": [
+        {
+          "category": "Gadgets",
+          "low_stock_count": "1",
+          "latest_order_date": "2022-12-24"
+        },
+        {
+          "category": "Widgets",
+          "low_stock_count": "1",
+          "latest_order_date": "2022-12-28"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些客户的订单平均金额高于150元且所在城市为Casablanca？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 101,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with filtered_customers as (\n    select\n        customerid\n    from\n        e_customers\n    where\n        city = 'Casablanca'\n    group by\n        customerid\n),\norder_data as (\n    select\n        o.customerid,\n        CAST(o.totalamount AS REAL) as totalamount\n    from\n        e_orders o\n        inner join filtered_customers fc on o.customerid = fc.customerid\n)\nselect\n    c.firstname as `firstname`,\n    c.lastname as `lastname`\nfrom\n    (\n        select\n            customerid,\n            avg(totalamount) as avg_amount\n        from\n            order_data\n        group by\n            customerid\n        having\n            avg(totalamount) > 150\n    ) t\n    inner join e_customers c on t.customerid = c.customerid\nwhere\n    c.city = 'Casablanca'\ngroup by\n    c.customerid,\n    c.firstname,\n    c.lastname",
+      "expected_result": [
+        {
+          "customerid": "100"
+        },
+        {
+          "customerid": "104"
+        },
+        {
+          "customerid": "139"
+        },
+        {
+          "customerid": "148"
+        },
+        {
+          "customerid": "166"
+        },
+        {
+          "customerid": "179"
+        },
+        {
+          "customerid": "185"
+        },
+        {
+          "customerid": "193"
+        },
+        {
+          "customerid": "21"
+        },
+        {
+          "customerid": "79"
+        },
+        {
+          "customerid": "9"
+        },
+        {
+          "customerid": "93"
+        },
+        {
+          "customerid": "107"
+        },
+        {
+          "customerid": "133"
+        },
+        {
+          "customerid": "141"
+        },
+        {
+          "customerid": "153"
+        },
+        {
+          "customerid": "160"
+        },
+        {
+          "customerid": "164"
+        },
+        {
+          "customerid": "17"
+        },
+        {
+          "customerid": "2"
+        },
+        {
+          "customerid": "32"
+        },
+        {
+          "customerid": "53"
+        },
+        {
+          "customerid": "63"
+        },
+        {
+          "customerid": "92"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何统计各商品类别中被取消订单数量最多的城市？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 113,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH canceled_orders AS (\n    SELECT\n        o.productid,\n        o.customerid\n    FROM\n        e_orders o\n    WHERE\n        o.orderstatus = 'Canceled'\n),\norder_city_category AS (\n    SELECT\n        c.city,\n        p.category\n    FROM\n        canceled_orders co\n        JOIN e_customers c ON co.customerid = c.customerid\n        JOIN e_products p ON co.productid = p.productid\n),\ncity_category_counts AS (\n    SELECT\n        category,\n        city,\n        COUNT(*) AS cancel_count\n    FROM\n        order_city_category\n    GROUP BY\n        category,\n        city\n),\nranked_cities AS (\n    SELECT\n        category,\n        city,\n        cancel_count,\n        RANK() OVER (\n            PARTITION BY category\n            ORDER BY\n                cancel_count DESC\n        ) AS rnk -- 改为rnk避免关键字冲突\n    FROM\n        city_category_counts\n)\nSELECT\n    category AS `category`,\n    city AS `city`,\n    cancel_count AS `cancel_count`\nFROM\n    ranked_cities\nWHERE\n    rnk = 1",
+      "expected_result": [
+        {
+          "category": "Gadgets",
+          "city": "Fes",
+          "cancel_count": "5"
+        },
+        {
+          "category": "Tools",
+          "city": "Marrakech",
+          "cancel_count": "5"
+        },
+        {
+          "category": "Widgets",
+          "city": "Fes",
+          "cancel_count": "6"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "统计每个城市中注册时间最早的客户下单的总金额，并列出总金额超过100的城市。",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 116,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH earliest_customers AS (\n    SELECT\n        customerid,\n        city\n    FROM\n        (\n            SELECT\n                customerid,\n                city,\n                RANK() OVER (\n                    PARTITION BY city\n                    ORDER BY\n                        signupdate ASC\n                ) AS rn\n            FROM\n                e_customers\n        ) t\n    WHERE\n        rn = 1 -- 选择排名最高的客户（即最早注册的客户）\n)\nSELECT\n    ec.city AS `城市`,\n    SUM(CAST(o.totalamount AS REAL)) AS `总金额`\nFROM\n    e_orders o\n    INNER JOIN earliest_customers ec ON o.customerid = ec.customerid\nGROUP BY\n    ec.city\nHAVING\n    SUM(CAST(o.totalamount AS REAL)) > 100",
+      "expected_result": [
+        {
+          "城市": "Casablanca",
+          "总金额": "387.18"
+        },
+        {
+          "城市": "Marrakech",
+          "总金额": "120.37"
+        },
+        {
+          "城市": "Rabat",
+          "总金额": "151.35"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "找出库存量为零且被下单过的商品信息，并统计其历史订单总数量",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 133,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH zero_stock_products AS (\n    SELECT\n        productid,\n        category,\n        price,\n        productname\n    FROM\n        e_products\n    WHERE\n        CAST(stockquantity AS INT) = 0\n),\n-- 统计每个商品的历史订单总数量\nproduct_order_stats AS (\n    SELECT\n        o.productid,\n        COUNT(o.orderid) AS total_orders\n    FROM\n        e_orders o\n        INNER JOIN zero_stock_products zsp ON o.productid = zsp.productid\n    GROUP BY\n        o.productid\n) -- 关联商品信息并输出结果\nSELECT\n    zsp.category AS `category`,\n    zsp.price AS `price`,\n    zsp.productid AS `productid`,\n    zsp.productname AS `productname`,\n    pos.total_orders AS `total_quantity`\nFROM\n    zero_stock_products zsp\n    INNER JOIN product_order_stats pos ON zsp.productid = pos.productid",
+      "expected_result": [
+        {
+          "category": "Widgets",
+          "price": "150.0",
+          "productid": "1002",
+          "productname": "Widget B",
+          "total_quantity": "43"
+        },
+        {
+          "category": "Gadgets",
+          "price": "90.0",
+          "productid": "1004",
+          "productname": "Widget D",
+          "total_quantity": "47"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "各城市客户数量与其2020年的订单数量的比例是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 138,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH customer_counts AS (\n    SELECT\n        city,\n        COUNT(DISTINCT customerid) AS customer_cnt\n    FROM e_customers\n    GROUP BY city\n),\nvalid_orders_2020 AS (\n    SELECT\n        o.customerid,\n        c.city\n    FROM e_orders o\n    JOIN e_customers c\n        ON o.customerid = c.customerid\n    WHERE \n        strftime('%Y', o.orderdate) = '2020'\n),\norder_counts_2020 AS (\n    SELECT\n        city,\n        COUNT(*) AS order_cnt\n    FROM valid_orders_2020\n    GROUP BY city\n)\nSELECT\n    a.city AS \"城市\",\n    a.customer_cnt AS \"客户数量\",\n    COALESCE(b.order_cnt, 0) AS \"2018年订单数量\",\n    CASE\n        WHEN COALESCE(b.order_cnt, 0) = 0 THEN NULL\n        ELSE ROUND(CAST(a.customer_cnt AS REAL) / b.order_cnt, 2)\n    END AS \"客户订单比例\"\nFROM customer_counts a\nLEFT JOIN order_counts_2020 b \n    ON a.city = b.city\nORDER BY \"客户订单比例\" DESC,\n         CASE WHEN \"客户订单比例\" IS NULL THEN 1 ELSE 0 END",
+      "expected_result": [
+        {
+          "城市": "Rabat",
+          "客户数量": "52",
+          "2018年订单数量": "8",
+          "客户订单比例": "6.5"
+        },
+        {
+          "城市": "Casablanca",
+          "客户数量": "52",
+          "2018年订单数量": "13",
+          "客户订单比例": "4.0"
+        },
+        {
+          "城市": "Marrakech",
+          "客户数量": "50",
+          "2018年订单数量": "15",
+          "客户订单比例": "3.33"
+        },
+        {
+          "城市": "Fes",
+          "客户数量": "46",
+          "2018年订单数量": "18",
+          "客户订单比例": "2.56"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "各城市客户中，注册时间在2019年之后且客户总消费金额超过500元的城市有哪些？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 139,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH filtered_customers AS (\n    SELECT\n        CustomerID,\n        City\n    FROM\n        e_customers\n    WHERE\n        SignupDate >= '2019-01-01'\n),\ncity_total_amount AS (\n    SELECT\n        fc.City,\n        SUM(CAST(o.TotalAmount AS REAL)) AS total\n    FROM\n        e_orders o\n        INNER JOIN filtered_customers fc ON o.CustomerID = fc.CustomerID\n    GROUP BY\n        fc.City\n)\nSELECT\n    City AS \"城市\"\nFROM\n    city_total_amount\nWHERE\n    total > 500",
+      "expected_result": [
+        {
+          "城市": "Rabat"
+        },
+        {
+          "城市": "Casablanca"
+        },
+        {
+          "城市": "Fes"
+        },
+        {
+          "城市": "Marrakech"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何查询最近一年无订单客户的联系信息？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 153,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH max_order_date AS (\n    SELECT\n        MAX(date(orderdate)) AS max_date\n    FROM\n        e_orders\n),\nrecent_customers AS (\n    SELECT\n        DISTINCT o.customerid\n    FROM\n        e_orders o\n    WHERE\n        date(o.orderdate) >= (\n            SELECT\n                date(max_date, '-1 year')\n            FROM\n                max_order_date\n        )\n)\nSELECT\n    DISTINCT c.customerid AS `customerid`,\n    c.address AS `address`,\n    c.city AS `city`,\n    c.email AS `email`,\n    c.phone AS `phone`,\n    c.firstname AS `firstname`,\n    c.lastname AS `lastname`,\n    c.zipcode AS `zipcode`\nFROM\n    e_customers c\n    LEFT JOIN recent_customers r ON c.customerid = r.customerid\nWHERE\n    r.customerid IS NULL",
+      "expected_result": [
+        {
+          "customerid": "1",
+          "address": "101 Elm St.",
+          "city": "Marrakech",
+          "email": "pat.taylor@example.com",
+          "phone": "727-686-2648",
+          "firstname": "Pat",
+          "lastname": "Taylor",
+          "zipcode": "30000"
+        },
+        {
+          "customerid": "2",
+          "address": "456 Oak St.",
+          "city": "Casablanca",
+          "email": "eve.lee@example.com",
+          "phone": "519-521-5199",
+          "firstname": "Eve",
+          "lastname": "Lee",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "3",
+          "address": "202 Birch St.",
+          "city": "Marrakech",
+          "email": "mallory.taylor@example.com",
+          "phone": "951-353-3557",
+          "firstname": "Mallory",
+          "lastname": "Taylor",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "4",
+          "address": "202 Birch St.",
+          "city": "Marrakech",
+          "email": "pat.smith@example.com",
+          "phone": "572-198-3200",
+          "firstname": "Pat",
+          "lastname": "Smith",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "5",
+          "address": "123 Maple St.",
+          "city": "Casablanca",
+          "email": "charlie.johnson@example.com",
+          "phone": "960-995-5973",
+          "firstname": "Charlie",
+          "lastname": "Johnson",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "6",
+          "address": "202 Birch St.",
+          "city": "Rabat",
+          "email": "sam.davis@example.com",
+          "phone": "437-805-3869",
+          "firstname": "Sam",
+          "lastname": "Davis",
+          "zipcode": "30000"
+        },
+        {
+          "customerid": "8",
+          "address": "101 Elm St.",
+          "city": "Fes",
+          "email": "mallory.johnson@example.com",
+          "phone": "780-260-6699",
+          "firstname": "Mallory",
+          "lastname": "Johnson",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "9",
+          "address": "456 Oak St.",
+          "city": "Casablanca",
+          "email": "pat.white@example.com",
+          "phone": "900-497-5911",
+          "firstname": "Pat",
+          "lastname": "White",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "10",
+          "address": "456 Oak St.",
+          "city": "Fes",
+          "email": "bob.davis@example.com",
+          "phone": "603-995-2218",
+          "firstname": "Bob",
+          "lastname": "Davis",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "11",
+          "address": "123 Maple St.",
+          "city": "Fes",
+          "email": "charlie.taylor@example.com",
+          "phone": "500-739-5555",
+          "firstname": "Charlie",
+          "lastname": "Taylor",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "16",
+          "address": "456 Oak St.",
+          "city": "Casablanca",
+          "email": "mallory.davis@example.com",
+          "phone": "382-126-1225",
+          "firstname": "Mallory",
+          "lastname": "Davis",
+          "zipcode": "30000"
+        },
+        {
+          "customerid": "18",
+          "address": "123 Maple St.",
+          "city": "Rabat",
+          "email": "sam.davis@example.com",
+          "phone": "580-552-8996",
+          "firstname": "Sam",
+          "lastname": "Davis",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "19",
+          "address": "789 Pine St.",
+          "city": "Fes",
+          "email": "sam.lee@example.com",
+          "phone": "915-758-8683",
+          "firstname": "Sam",
+          "lastname": "Lee",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "20",
+          "address": "202 Birch St.",
+          "city": "Fes",
+          "email": "charlie.taylor@example.com",
+          "phone": "646-291-8679",
+          "firstname": "Charlie",
+          "lastname": "Taylor",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "21",
+          "address": "123 Maple St.",
+          "city": "Casablanca",
+          "email": "oscar.brown@example.com",
+          "phone": "116-271-3205",
+          "firstname": "Oscar",
+          "lastname": "Brown",
+          "zipcode": "30000"
+        },
+        {
+          "customerid": "23",
+          "address": "101 Elm St.",
+          "city": "Rabat",
+          "email": "bob.white@example.com",
+          "phone": "617-198-2060",
+          "firstname": "Bob",
+          "lastname": "White",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "25",
+          "address": "123 Maple St.",
+          "city": "Rabat",
+          "email": "eve.jones@example.com",
+          "phone": "280-706-4170",
+          "firstname": "Eve",
+          "lastname": "Jones",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "26",
+          "address": "789 Pine St.",
+          "city": "Rabat",
+          "email": "oscar.jones@example.com",
+          "phone": "799-215-1190",
+          "firstname": "Oscar",
+          "lastname": "Jones",
+          "zipcode": "30000"
+        },
+        {
+          "customerid": "28",
+          "address": "101 Elm St.",
+          "city": "Fes",
+          "email": "bob.white@example.com",
+          "phone": "422-227-2816",
+          "firstname": "Bob",
+          "lastname": "White",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "30",
+          "address": "101 Elm St.",
+          "city": "Rabat",
+          "email": "eve.davis@example.com",
+          "phone": "422-971-3733",
+          "firstname": "Eve",
+          "lastname": "Davis",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "32",
+          "address": "202 Birch St.",
+          "city": "Casablanca",
+          "email": "alice.johnson@example.com",
+          "phone": "953-762-4009",
+          "firstname": "Alice",
+          "lastname": "Johnson",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "34",
+          "address": "789 Pine St.",
+          "city": "Rabat",
+          "email": "bob.johnson@example.com",
+          "phone": "884-203-9096",
+          "firstname": "Bob",
+          "lastname": "Johnson",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "35",
+          "address": "789 Pine St.",
+          "city": "Marrakech",
+          "email": "oscar.johnson@example.com",
+          "phone": "492-910-8343",
+          "firstname": "Oscar",
+          "lastname": "Johnson",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "36",
+          "address": "789 Pine St.",
+          "city": "Marrakech",
+          "email": "mallory.johnson@example.com",
+          "phone": "138-576-6801",
+          "firstname": "Mallory",
+          "lastname": "Johnson",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "38",
+          "address": "101 Elm St.",
+          "city": "Marrakech",
+          "email": "alice.white@example.com",
+          "phone": "917-507-9716",
+          "firstname": "Alice",
+          "lastname": "White",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "40",
+          "address": "456 Oak St.",
+          "city": "Fes",
+          "email": "charlie.lee@example.com",
+          "phone": "924-135-5780",
+          "firstname": "Charlie",
+          "lastname": "Lee",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "41",
+          "address": "456 Oak St.",
+          "city": "Rabat",
+          "email": "charlie.jones@example.com",
+          "phone": "119-420-7655",
+          "firstname": "Charlie",
+          "lastname": "Jones",
+          "zipcode": "30000"
+        },
+        {
+          "customerid": "42",
+          "address": "789 Pine St.",
+          "city": "Rabat",
+          "email": "pat.taylor@example.com",
+          "phone": "499-753-7002",
+          "firstname": "Pat",
+          "lastname": "Taylor",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "43",
+          "address": "789 Pine St.",
+          "city": "Marrakech",
+          "email": "bob.johnson@example.com",
+          "phone": "570-242-6919",
+          "firstname": "Bob",
+          "lastname": "Johnson",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "44",
+          "address": "123 Maple St.",
+          "city": "Marrakech",
+          "email": "sam.smith@example.com",
+          "phone": "826-953-5146",
+          "firstname": "Sam",
+          "lastname": "Smith",
+          "zipcode": "30000"
+        },
+        {
+          "customerid": "45",
+          "address": "202 Birch St.",
+          "city": "Rabat",
+          "email": "eve.taylor@example.com",
+          "phone": "764-797-1574",
+          "firstname": "Eve",
+          "lastname": "Taylor",
+          "zipcode": "30000"
+        },
+        {
+          "customerid": "46",
+          "address": "101 Elm St.",
+          "city": "Fes",
+          "email": "eve.white@example.com",
+          "phone": "289-224-7293",
+          "firstname": "Eve",
+          "lastname": "White",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "47",
+          "address": "456 Oak St.",
+          "city": "Marrakech",
+          "email": "sam.smith@example.com",
+          "phone": "413-669-8509",
+          "firstname": "Sam",
+          "lastname": "Smith",
+          "zipcode": "30000"
+        },
+        {
+          "customerid": "48",
+          "address": "123 Maple St.",
+          "city": "Casablanca",
+          "email": "pat.smith@example.com",
+          "phone": "404-791-5777",
+          "firstname": "Pat",
+          "lastname": "Smith",
+          "zipcode": "30000"
+        },
+        {
+          "customerid": "49",
+          "address": "123 Maple St.",
+          "city": "Fes",
+          "email": "oscar.smith@example.com",
+          "phone": "937-882-3491",
+          "firstname": "Oscar",
+          "lastname": "Smith",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "50",
+          "address": "456 Oak St.",
+          "city": "Marrakech",
+          "email": "oscar.brown@example.com",
+          "phone": "712-363-4124",
+          "firstname": "Oscar",
+          "lastname": "Brown",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "51",
+          "address": "101 Elm St.",
+          "city": "Marrakech",
+          "email": "pat.white@example.com",
+          "phone": "671-719-1004",
+          "firstname": "Pat",
+          "lastname": "White",
+          "zipcode": "30000"
+        },
+        {
+          "customerid": "52",
+          "address": "123 Maple St.",
+          "city": "Casablanca",
+          "email": "oscar.smith@example.com",
+          "phone": "202-295-5869",
+          "firstname": "Oscar",
+          "lastname": "Smith",
+          "zipcode": "30000"
+        },
+        {
+          "customerid": "54",
+          "address": "202 Birch St.",
+          "city": "Rabat",
+          "email": "eve.davis@example.com",
+          "phone": "966-922-8079",
+          "firstname": "Eve",
+          "lastname": "Davis",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "55",
+          "address": "101 Elm St.",
+          "city": "Fes",
+          "email": "pat.smith@example.com",
+          "phone": "919-755-5465",
+          "firstname": "Pat",
+          "lastname": "Smith",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "57",
+          "address": "101 Elm St.",
+          "city": "Rabat",
+          "email": "sam.taylor@example.com",
+          "phone": "758-756-9311",
+          "firstname": "Sam",
+          "lastname": "Taylor",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "59",
+          "address": "789 Pine St.",
+          "city": "Fes",
+          "email": "charlie.lee@example.com",
+          "phone": "445-840-9308",
+          "firstname": "Charlie",
+          "lastname": "Lee",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "61",
+          "address": "202 Birch St.",
+          "city": "Fes",
+          "email": "charlie.smith@example.com",
+          "phone": "492-740-2081",
+          "firstname": "Charlie",
+          "lastname": "Smith",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "62",
+          "address": "456 Oak St.",
+          "city": "Fes",
+          "email": "pat.white@example.com",
+          "phone": "733-612-8805",
+          "firstname": "Pat",
+          "lastname": "White",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "63",
+          "address": "101 Elm St.",
+          "city": "Casablanca",
+          "email": "mallory.davis@example.com",
+          "phone": "217-659-4672",
+          "firstname": "Mallory",
+          "lastname": "Davis",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "64",
+          "address": "456 Oak St.",
+          "city": "Fes",
+          "email": "alice.smith@example.com",
+          "phone": "587-336-4343",
+          "firstname": "Alice",
+          "lastname": "Smith",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "65",
+          "address": "123 Maple St.",
+          "city": "Casablanca",
+          "email": "pat.brown@example.com",
+          "phone": "288-803-1580",
+          "firstname": "Pat",
+          "lastname": "Brown",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "66",
+          "address": "101 Elm St.",
+          "city": "Fes",
+          "email": "bob.jones@example.com",
+          "phone": "889-960-9130",
+          "firstname": "Bob",
+          "lastname": "Jones",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "67",
+          "address": "789 Pine St.",
+          "city": "Rabat",
+          "email": "eve.johnson@example.com",
+          "phone": "175-253-2679",
+          "firstname": "Eve",
+          "lastname": "Johnson",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "68",
+          "address": "456 Oak St.",
+          "city": "Marrakech",
+          "email": "alice.lee@example.com",
+          "phone": "534-185-3744",
+          "firstname": "Alice",
+          "lastname": "Lee",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "69",
+          "address": "123 Maple St.",
+          "city": "Casablanca",
+          "email": "eve.taylor@example.com",
+          "phone": "384-319-6188",
+          "firstname": "Eve",
+          "lastname": "Taylor",
+          "zipcode": "30000"
+        },
+        {
+          "customerid": "71",
+          "address": "101 Elm St.",
+          "city": "Rabat",
+          "email": "bob.white@example.com",
+          "phone": "531-440-8421",
+          "firstname": "Bob",
+          "lastname": "White",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "73",
+          "address": "456 Oak St.",
+          "city": "Casablanca",
+          "email": "alice.lee@example.com",
+          "phone": "621-857-3849",
+          "firstname": "Alice",
+          "lastname": "Lee",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "76",
+          "address": "202 Birch St.",
+          "city": "Casablanca",
+          "email": "bob.johnson@example.com",
+          "phone": "115-891-9527",
+          "firstname": "Bob",
+          "lastname": "Johnson",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "78",
+          "address": "123 Maple St.",
+          "city": "Fes",
+          "email": "eve.white@example.com",
+          "phone": "574-951-2687",
+          "firstname": "Eve",
+          "lastname": "White",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "79",
+          "address": "123 Maple St.",
+          "city": "Casablanca",
+          "email": "pat.smith@example.com",
+          "phone": "789-774-3427",
+          "firstname": "Pat",
+          "lastname": "Smith",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "80",
+          "address": "202 Birch St.",
+          "city": "Marrakech",
+          "email": "eve.jones@example.com",
+          "phone": "644-790-6732",
+          "firstname": "Eve",
+          "lastname": "Jones",
+          "zipcode": "30000"
+        },
+        {
+          "customerid": "81",
+          "address": "202 Birch St.",
+          "city": "Rabat",
+          "email": "pat.johnson@example.com",
+          "phone": "367-934-6536",
+          "firstname": "Pat",
+          "lastname": "Johnson",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "83",
+          "address": "789 Pine St.",
+          "city": "Casablanca",
+          "email": "mallory.white@example.com",
+          "phone": "655-384-5107",
+          "firstname": "Mallory",
+          "lastname": "White",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "85",
+          "address": "789 Pine St.",
+          "city": "Casablanca",
+          "email": "pat.jones@example.com",
+          "phone": "134-826-9967",
+          "firstname": "Pat",
+          "lastname": "Jones",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "86",
+          "address": "789 Pine St.",
+          "city": "Casablanca",
+          "email": "charlie.brown@example.com",
+          "phone": "704-701-1417",
+          "firstname": "Charlie",
+          "lastname": "Brown",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "87",
+          "address": "202 Birch St.",
+          "city": "Marrakech",
+          "email": "oscar.smith@example.com",
+          "phone": "214-716-4974",
+          "firstname": "Oscar",
+          "lastname": "Smith",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "90",
+          "address": "101 Elm St.",
+          "city": "Marrakech",
+          "email": "bob.lee@example.com",
+          "phone": "475-519-1728",
+          "firstname": "Bob",
+          "lastname": "Lee",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "92",
+          "address": "789 Pine St.",
+          "city": "Casablanca",
+          "email": "eve.brown@example.com",
+          "phone": "493-968-3504",
+          "firstname": "Eve",
+          "lastname": "Brown",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "94",
+          "address": "123 Maple St.",
+          "city": "Rabat",
+          "email": "oscar.jones@example.com",
+          "phone": "647-195-7806",
+          "firstname": "Oscar",
+          "lastname": "Jones",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "95",
+          "address": "789 Pine St.",
+          "city": "Marrakech",
+          "email": "oscar.jones@example.com",
+          "phone": "289-835-4440",
+          "firstname": "Oscar",
+          "lastname": "Jones",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "97",
+          "address": "456 Oak St.",
+          "city": "Rabat",
+          "email": "bob.white@example.com",
+          "phone": "972-897-9787",
+          "firstname": "Bob",
+          "lastname": "White",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "101",
+          "address": "202 Birch St.",
+          "city": "Rabat",
+          "email": "pat.smith@example.com",
+          "phone": "544-332-9082",
+          "firstname": "Pat",
+          "lastname": "Smith",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "102",
+          "address": "101 Elm St.",
+          "city": "Casablanca",
+          "email": "bob.smith@example.com",
+          "phone": "175-364-3502",
+          "firstname": "Bob",
+          "lastname": "Smith",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "103",
+          "address": "202 Birch St.",
+          "city": "Casablanca",
+          "email": "bob.brown@example.com",
+          "phone": "895-817-3782",
+          "firstname": "Bob",
+          "lastname": "Brown",
+          "zipcode": "30000"
+        },
+        {
+          "customerid": "104",
+          "address": "456 Oak St.",
+          "city": "Casablanca",
+          "email": "eve.white@example.com",
+          "phone": "483-663-5946",
+          "firstname": "Eve",
+          "lastname": "White",
+          "zipcode": "30000"
+        },
+        {
+          "customerid": "105",
+          "address": "101 Elm St.",
+          "city": "Marrakech",
+          "email": "bob.jones@example.com",
+          "phone": "605-466-9335",
+          "firstname": "Bob",
+          "lastname": "Jones",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "106",
+          "address": "789 Pine St.",
+          "city": "Fes",
+          "email": "bob.davis@example.com",
+          "phone": "984-168-8266",
+          "firstname": "Bob",
+          "lastname": "Davis",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "108",
+          "address": "123 Maple St.",
+          "city": "Casablanca",
+          "email": "eve.jones@example.com",
+          "phone": "583-664-2167",
+          "firstname": "Eve",
+          "lastname": "Jones",
+          "zipcode": "30000"
+        },
+        {
+          "customerid": "110",
+          "address": "123 Maple St.",
+          "city": "Casablanca",
+          "email": "pat.white@example.com",
+          "phone": "792-141-6305",
+          "firstname": "Pat",
+          "lastname": "White",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "112",
+          "address": "123 Maple St.",
+          "city": "Rabat",
+          "email": "pat.taylor@example.com",
+          "phone": "232-262-6334",
+          "firstname": "Pat",
+          "lastname": "Taylor",
+          "zipcode": "30000"
+        },
+        {
+          "customerid": "114",
+          "address": "202 Birch St.",
+          "city": "Casablanca",
+          "email": "oscar.taylor@example.com",
+          "phone": "757-850-7731",
+          "firstname": "Oscar",
+          "lastname": "Taylor",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "116",
+          "address": "101 Elm St.",
+          "city": "Rabat",
+          "email": "eve.lee@example.com",
+          "phone": "591-352-2542",
+          "firstname": "Eve",
+          "lastname": "Lee",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "117",
+          "address": "202 Birch St.",
+          "city": "Marrakech",
+          "email": "alice.brown@example.com",
+          "phone": "273-752-2191",
+          "firstname": "Alice",
+          "lastname": "Brown",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "118",
+          "address": "789 Pine St.",
+          "city": "Marrakech",
+          "email": "oscar.smith@example.com",
+          "phone": "269-492-7938",
+          "firstname": "Oscar",
+          "lastname": "Smith",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "119",
+          "address": "789 Pine St.",
+          "city": "Rabat",
+          "email": "sam.taylor@example.com",
+          "phone": "733-293-2540",
+          "firstname": "Sam",
+          "lastname": "Taylor",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "120",
+          "address": "123 Maple St.",
+          "city": "Marrakech",
+          "email": "mallory.white@example.com",
+          "phone": "128-264-6541",
+          "firstname": "Mallory",
+          "lastname": "White",
+          "zipcode": "30000"
+        },
+        {
+          "customerid": "121",
+          "address": "456 Oak St.",
+          "city": "Rabat",
+          "email": "sam.lee@example.com",
+          "phone": "438-747-2365",
+          "firstname": "Sam",
+          "lastname": "Lee",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "122",
+          "address": "456 Oak St.",
+          "city": "Marrakech",
+          "email": "mallory.davis@example.com",
+          "phone": "599-756-9702",
+          "firstname": "Mallory",
+          "lastname": "Davis",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "123",
+          "address": "202 Birch St.",
+          "city": "Rabat",
+          "email": "bob.johnson@example.com",
+          "phone": "426-316-2324",
+          "firstname": "Bob",
+          "lastname": "Johnson",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "125",
+          "address": "101 Elm St.",
+          "city": "Fes",
+          "email": "mallory.white@example.com",
+          "phone": "351-514-2810",
+          "firstname": "Mallory",
+          "lastname": "White",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "127",
+          "address": "202 Birch St.",
+          "city": "Rabat",
+          "email": "bob.brown@example.com",
+          "phone": "266-190-9905",
+          "firstname": "Bob",
+          "lastname": "Brown",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "128",
+          "address": "456 Oak St.",
+          "city": "Fes",
+          "email": "alice.taylor@example.com",
+          "phone": "957-630-5268",
+          "firstname": "Alice",
+          "lastname": "Taylor",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "129",
+          "address": "101 Elm St.",
+          "city": "Rabat",
+          "email": "eve.lee@example.com",
+          "phone": "752-853-4709",
+          "firstname": "Eve",
+          "lastname": "Lee",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "132",
+          "address": "123 Maple St.",
+          "city": "Fes",
+          "email": "mallory.smith@example.com",
+          "phone": "486-447-1504",
+          "firstname": "Mallory",
+          "lastname": "Smith",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "133",
+          "address": "123 Maple St.",
+          "city": "Casablanca",
+          "email": "alice.johnson@example.com",
+          "phone": "290-607-8576",
+          "firstname": "Alice",
+          "lastname": "Johnson",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "134",
+          "address": "123 Maple St.",
+          "city": "Rabat",
+          "email": "mallory.brown@example.com",
+          "phone": "923-216-1133",
+          "firstname": "Mallory",
+          "lastname": "Brown",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "135",
+          "address": "789 Pine St.",
+          "city": "Fes",
+          "email": "pat.white@example.com",
+          "phone": "157-655-7316",
+          "firstname": "Pat",
+          "lastname": "White",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "136",
+          "address": "789 Pine St.",
+          "city": "Marrakech",
+          "email": "mallory.lee@example.com",
+          "phone": "928-914-5175",
+          "firstname": "Mallory",
+          "lastname": "Lee",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "137",
+          "address": "123 Maple St.",
+          "city": "Casablanca",
+          "email": "alice.davis@example.com",
+          "phone": "985-312-6348",
+          "firstname": "Alice",
+          "lastname": "Davis",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "138",
+          "address": "202 Birch St.",
+          "city": "Fes",
+          "email": "alice.brown@example.com",
+          "phone": "775-326-7190",
+          "firstname": "Alice",
+          "lastname": "Brown",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "140",
+          "address": "101 Elm St.",
+          "city": "Casablanca",
+          "email": "alice.johnson@example.com",
+          "phone": "242-514-4584",
+          "firstname": "Alice",
+          "lastname": "Johnson",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "142",
+          "address": "202 Birch St.",
+          "city": "Rabat",
+          "email": "alice.johnson@example.com",
+          "phone": "358-755-9662",
+          "firstname": "Alice",
+          "lastname": "Johnson",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "143",
+          "address": "789 Pine St.",
+          "city": "Rabat",
+          "email": "eve.brown@example.com",
+          "phone": "111-429-6063",
+          "firstname": "Eve",
+          "lastname": "Brown",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "144",
+          "address": "123 Maple St.",
+          "city": "Marrakech",
+          "email": "sam.jones@example.com",
+          "phone": "457-507-1667",
+          "firstname": "Sam",
+          "lastname": "Jones",
+          "zipcode": "30000"
+        },
+        {
+          "customerid": "146",
+          "address": "101 Elm St.",
+          "city": "Fes",
+          "email": "pat.taylor@example.com",
+          "phone": "189-747-3745",
+          "firstname": "Pat",
+          "lastname": "Taylor",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "149",
+          "address": "123 Maple St.",
+          "city": "Casablanca",
+          "email": "alice.lee@example.com",
+          "phone": "803-601-8102",
+          "firstname": "Alice",
+          "lastname": "Lee",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "150",
+          "address": "101 Elm St.",
+          "city": "Rabat",
+          "email": "sam.taylor@example.com",
+          "phone": "244-300-7132",
+          "firstname": "Sam",
+          "lastname": "Taylor",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "151",
+          "address": "202 Birch St.",
+          "city": "Casablanca",
+          "email": "charlie.johnson@example.com",
+          "phone": "823-560-3779",
+          "firstname": "Charlie",
+          "lastname": "Johnson",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "152",
+          "address": "789 Pine St.",
+          "city": "Fes",
+          "email": "charlie.smith@example.com",
+          "phone": "851-657-8714",
+          "firstname": "Charlie",
+          "lastname": "Smith",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "153",
+          "address": "123 Maple St.",
+          "city": "Casablanca",
+          "email": "alice.smith@example.com",
+          "phone": "352-489-6713",
+          "firstname": "Alice",
+          "lastname": "Smith",
+          "zipcode": "30000"
+        },
+        {
+          "customerid": "154",
+          "address": "202 Birch St.",
+          "city": "Casablanca",
+          "email": "charlie.lee@example.com",
+          "phone": "982-355-5804",
+          "firstname": "Charlie",
+          "lastname": "Lee",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "156",
+          "address": "789 Pine St.",
+          "city": "Marrakech",
+          "email": "bob.taylor@example.com",
+          "phone": "923-897-8409",
+          "firstname": "Bob",
+          "lastname": "Taylor",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "157",
+          "address": "202 Birch St.",
+          "city": "Marrakech",
+          "email": "pat.jones@example.com",
+          "phone": "350-976-6124",
+          "firstname": "Pat",
+          "lastname": "Jones",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "158",
+          "address": "202 Birch St.",
+          "city": "Fes",
+          "email": "bob.lee@example.com",
+          "phone": "218-900-3193",
+          "firstname": "Bob",
+          "lastname": "Lee",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "161",
+          "address": "789 Pine St.",
+          "city": "Fes",
+          "email": "pat.johnson@example.com",
+          "phone": "926-894-5784",
+          "firstname": "Pat",
+          "lastname": "Johnson",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "162",
+          "address": "456 Oak St.",
+          "city": "Casablanca",
+          "email": "alice.smith@example.com",
+          "phone": "560-709-8266",
+          "firstname": "Alice",
+          "lastname": "Smith",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "165",
+          "address": "202 Birch St.",
+          "city": "Fes",
+          "email": "bob.taylor@example.com",
+          "phone": "808-962-6989",
+          "firstname": "Bob",
+          "lastname": "Taylor",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "167",
+          "address": "123 Maple St.",
+          "city": "Marrakech",
+          "email": "sam.white@example.com",
+          "phone": "664-776-5809",
+          "firstname": "Sam",
+          "lastname": "White",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "169",
+          "address": "789 Pine St.",
+          "city": "Rabat",
+          "email": "pat.brown@example.com",
+          "phone": "556-977-3048",
+          "firstname": "Pat",
+          "lastname": "Brown",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "171",
+          "address": "123 Maple St.",
+          "city": "Fes",
+          "email": "sam.johnson@example.com",
+          "phone": "871-545-5544",
+          "firstname": "Sam",
+          "lastname": "Johnson",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "173",
+          "address": "123 Maple St.",
+          "city": "Marrakech",
+          "email": "charlie.jones@example.com",
+          "phone": "194-171-1249",
+          "firstname": "Charlie",
+          "lastname": "Jones",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "175",
+          "address": "123 Maple St.",
+          "city": "Marrakech",
+          "email": "sam.smith@example.com",
+          "phone": "990-405-5363",
+          "firstname": "Sam",
+          "lastname": "Smith",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "177",
+          "address": "202 Birch St.",
+          "city": "Casablanca",
+          "email": "charlie.johnson@example.com",
+          "phone": "833-862-7544",
+          "firstname": "Charlie",
+          "lastname": "Johnson",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "178",
+          "address": "789 Pine St.",
+          "city": "Casablanca",
+          "email": "charlie.smith@example.com",
+          "phone": "723-866-4374",
+          "firstname": "Charlie",
+          "lastname": "Smith",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "179",
+          "address": "789 Pine St.",
+          "city": "Casablanca",
+          "email": "alice.jones@example.com",
+          "phone": "306-328-7996",
+          "firstname": "Alice",
+          "lastname": "Jones",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "180",
+          "address": "789 Pine St.",
+          "city": "Marrakech",
+          "email": "charlie.smith@example.com",
+          "phone": "677-174-5530",
+          "firstname": "Charlie",
+          "lastname": "Smith",
+          "zipcode": "30000"
+        },
+        {
+          "customerid": "181",
+          "address": "789 Pine St.",
+          "city": "Fes",
+          "email": "mallory.lee@example.com",
+          "phone": "202-521-7881",
+          "firstname": "Mallory",
+          "lastname": "Lee",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "182",
+          "address": "456 Oak St.",
+          "city": "Fes",
+          "email": "pat.white@example.com",
+          "phone": "905-405-7241",
+          "firstname": "Pat",
+          "lastname": "White",
+          "zipcode": "30000"
+        },
+        {
+          "customerid": "183",
+          "address": "101 Elm St.",
+          "city": "Rabat",
+          "email": "oscar.johnson@example.com",
+          "phone": "949-897-8002",
+          "firstname": "Oscar",
+          "lastname": "Johnson",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "184",
+          "address": "202 Birch St.",
+          "city": "Marrakech",
+          "email": "charlie.davis@example.com",
+          "phone": "534-546-2331",
+          "firstname": "Charlie",
+          "lastname": "Davis",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "185",
+          "address": "123 Maple St.",
+          "city": "Casablanca",
+          "email": "alice.davis@example.com",
+          "phone": "348-265-8648",
+          "firstname": "Alice",
+          "lastname": "Davis",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "186",
+          "address": "101 Elm St.",
+          "city": "Marrakech",
+          "email": "mallory.lee@example.com",
+          "phone": "434-641-5854",
+          "firstname": "Mallory",
+          "lastname": "Lee",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "189",
+          "address": "202 Birch St.",
+          "city": "Marrakech",
+          "email": "pat.smith@example.com",
+          "phone": "500-429-3832",
+          "firstname": "Pat",
+          "lastname": "Smith",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "190",
+          "address": "123 Maple St.",
+          "city": "Marrakech",
+          "email": "oscar.smith@example.com",
+          "phone": "607-951-5164",
+          "firstname": "Oscar",
+          "lastname": "Smith",
+          "zipcode": "40000"
+        },
+        {
+          "customerid": "193",
+          "address": "202 Birch St.",
+          "city": "Casablanca",
+          "email": "alice.lee@example.com",
+          "phone": "142-851-2906",
+          "firstname": "Alice",
+          "lastname": "Lee",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "195",
+          "address": "123 Maple St.",
+          "city": "Marrakech",
+          "email": "pat.brown@example.com",
+          "phone": "282-947-7238",
+          "firstname": "Pat",
+          "lastname": "Brown",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "198",
+          "address": "456 Oak St.",
+          "city": "Rabat",
+          "email": "eve.white@example.com",
+          "phone": "766-192-1671",
+          "firstname": "Eve",
+          "lastname": "White",
+          "zipcode": "20000"
+        },
+        {
+          "customerid": "199",
+          "address": "202 Birch St.",
+          "city": "Fes",
+          "email": "mallory.lee@example.com",
+          "phone": "160-733-8570",
+          "firstname": "Mallory",
+          "lastname": "Lee",
+          "zipcode": "10000"
+        },
+        {
+          "customerid": "200",
+          "address": "789 Pine St.",
+          "city": "Casablanca",
+          "email": "charlie.smith@example.com",
+          "phone": "888-104-6585",
+          "firstname": "Charlie",
+          "lastname": "Smith",
+          "zipcode": "10000"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "分析不同注册年份客户在2020年及2020年后订单状态及对应的订单数量",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 161,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH user_registration AS (\n  SELECT \n    customerid,\n    -- 注册年份转换日期格式为年份\n    CAST(strftime('%Y', signupdate) AS INTEGER) AS reg_year\n  FROM e_customers\n),\nfiltered_orders AS (\n  SELECT \n    o.customerid,\n    o.orderstatus,\n    o.orderdate AS order_date\n  FROM e_orders o\n  WHERE \n    o.orderdate >= '2020-01-01'  -- 仅限2020年及之后的订单\n),\norder_analysis AS (\n  SELECT \n    u.reg_year,\n    f.orderstatus,\n    f.order_date,\n    CAST(strftime('%Y', f.order_date) AS INTEGER) AS order_year\n  FROM filtered_orders f\n  JOIN user_registration u \n    ON f.customerid = u.customerid\n),\nstatus_counts AS (\n  SELECT \n    reg_year,\n    orderstatus,\n    COUNT(*) AS order_count\n  FROM order_analysis\n  GROUP BY reg_year, orderstatus\n),\nyear_totals AS (\n  SELECT \n    reg_year,\n    SUM(order_count) AS total_orders\n  FROM status_counts\n  GROUP BY reg_year\n),\nstatus_distribution AS (\n  SELECT \n    sc.reg_year AS `注册年份`,\n    sc.orderstatus AS `订单状态`,\n    sc.order_count AS `订单数量`,\n    -- 添加状态占比计算\n    ROUND(sc.order_count * 100.0 / yt.total_orders, 2) AS `状态占比(%)`\n  FROM status_counts sc\n  JOIN year_totals yt ON sc.reg_year = yt.reg_year\n)\nSELECT \n  `注册年份`,\n  `订单状态`,\n  `订单数量`\nFROM status_distribution\nORDER BY `注册年份` ASC, `订单数量` DESC",
+      "expected_result": [
+        {
+          "注册年份": "2015",
+          "订单状态": "Canceled",
+          "订单数量": "9"
+        },
+        {
+          "注册年份": "2015",
+          "订单状态": "Returned",
+          "订单数量": "8"
+        },
+        {
+          "注册年份": "2015",
+          "订单状态": "Delivered",
+          "订单数量": "8"
+        },
+        {
+          "注册年份": "2015",
+          "订单状态": "Processing",
+          "订单数量": "7"
+        },
+        {
+          "注册年份": "2015",
+          "订单状态": "Shipped",
+          "订单数量": "7"
+        },
+        {
+          "注册年份": "2016",
+          "订单状态": "Delivered",
+          "订单数量": "8"
+        },
+        {
+          "注册年份": "2016",
+          "订单状态": "Processing",
+          "订单数量": "5"
+        },
+        {
+          "注册年份": "2016",
+          "订单状态": "Returned",
+          "订单数量": "4"
+        },
+        {
+          "注册年份": "2016",
+          "订单状态": "Canceled",
+          "订单数量": "4"
+        },
+        {
+          "注册年份": "2016",
+          "订单状态": "Shipped",
+          "订单数量": "1"
+        },
+        {
+          "注册年份": "2017",
+          "订单状态": "Processing",
+          "订单数量": "9"
+        },
+        {
+          "注册年份": "2017",
+          "订单状态": "Returned",
+          "订单数量": "7"
+        },
+        {
+          "注册年份": "2017",
+          "订单状态": "Shipped",
+          "订单数量": "6"
+        },
+        {
+          "注册年份": "2017",
+          "订单状态": "Delivered",
+          "订单数量": "6"
+        },
+        {
+          "注册年份": "2017",
+          "订单状态": "Canceled",
+          "订单数量": "4"
+        },
+        {
+          "注册年份": "2018",
+          "订单状态": "Shipped",
+          "订单数量": "9"
+        },
+        {
+          "注册年份": "2018",
+          "订单状态": "Delivered",
+          "订单数量": "9"
+        },
+        {
+          "注册年份": "2018",
+          "订单状态": "Canceled",
+          "订单数量": "9"
+        },
+        {
+          "注册年份": "2018",
+          "订单状态": "Returned",
+          "订单数量": "3"
+        },
+        {
+          "注册年份": "2018",
+          "订单状态": "Processing",
+          "订单数量": "3"
+        },
+        {
+          "注册年份": "2019",
+          "订单状态": "Returned",
+          "订单数量": "9"
+        },
+        {
+          "注册年份": "2019",
+          "订单状态": "Shipped",
+          "订单数量": "8"
+        },
+        {
+          "注册年份": "2019",
+          "订单状态": "Delivered",
+          "订单数量": "7"
+        },
+        {
+          "注册年份": "2019",
+          "订单状态": "Processing",
+          "订单数量": "6"
+        },
+        {
+          "注册年份": "2019",
+          "订单状态": "Canceled",
+          "订单数量": "5"
+        },
+        {
+          "注册年份": "2020",
+          "订单状态": "Canceled",
+          "订单数量": "8"
+        },
+        {
+          "注册年份": "2020",
+          "订单状态": "Returned",
+          "订单数量": "5"
+        },
+        {
+          "注册年份": "2020",
+          "订单状态": "Shipped",
+          "订单数量": "4"
+        },
+        {
+          "注册年份": "2020",
+          "订单状态": "Processing",
+          "订单数量": "2"
+        },
+        {
+          "注册年份": "2020",
+          "订单状态": "Delivered",
+          "订单数量": "2"
+        },
+        {
+          "注册年份": "2021",
+          "订单状态": "Shipped",
+          "订单数量": "5"
+        },
+        {
+          "注册年份": "2021",
+          "订单状态": "Canceled",
+          "订单数量": "4"
+        },
+        {
+          "注册年份": "2021",
+          "订单状态": "Returned",
+          "订单数量": "4"
+        },
+        {
+          "注册年份": "2021",
+          "订单状态": "Delivered",
+          "订单数量": "3"
+        },
+        {
+          "注册年份": "2021",
+          "订单状态": "Processing",
+          "订单数量": "2"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "统计各城市客户的平均订单金额，并筛选出高于系统均值的城市",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 166,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH system_avg AS (\n    SELECT\n        AVG(CAST(totalamount AS REAL)) AS overall_avg\n    FROM\n        e_orders\n),\ncity_stats AS (\n    SELECT\n        c.city,\n        AVG(CAST(o.totalamount AS REAL)) AS city_avg\n    FROM\n        e_orders o\n        JOIN e_customers c ON o.customerid = c.customerid\n    GROUP BY\n        c.city\n)\nSELECT\n    city AS `城市`,\n    city_avg AS `平均订单金额`\nFROM\n    city_stats\nWHERE\n    city_avg > (\n        SELECT\n            overall_avg\n        FROM\n            system_avg\n    )",
+      "expected_result": [
+        {
+          "城市": "Fes",
+          "平均订单金额": "278.06"
+        },
+        {
+          "城市": "Rabat",
+          "平均订单金额": "280.87"
+        },
+        {
+          "城市": "Casablanca",
+          "平均订单金额": "279.11"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "按城市统计客户注册年份分布，并列出各城市注册人数最多的年份？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 169,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH city_year_counts AS (\n    SELECT\n        city,\n        SUBSTR(signupdate, 1, 4) AS reg_year,\n        COUNT(*) AS reg_count\n    FROM\n        e_customers\n    GROUP BY\n        city,\n        SUBSTR(signupdate, 1, 4)\n),\nranked_city_year AS (\n    SELECT\n        city,\n        reg_year,\n        reg_count,\n        RANK() OVER (\n            PARTITION BY city\n            ORDER BY\n                reg_count DESC\n        ) AS rnk\n    FROM\n        city_year_counts\n)\nSELECT\n    city AS `城市`,\n    reg_year AS `注册年份`\nFROM\n    ranked_city_year\nWHERE\n    rnk = 1",
+      "expected_result": [
+        {
+          "城市": "Casablanca",
+          "注册年份": "2015"
+        },
+        {
+          "城市": "Fes",
+          "注册年份": "2017"
+        },
+        {
+          "城市": "Fes",
+          "注册年份": "2019"
+        },
+        {
+          "城市": "Marrakech",
+          "注册年份": "2015"
+        },
+        {
+          "城市": "Rabat",
+          "注册年份": "2020"
+        },
+        {
+          "城市": "Rabat",
+          "注册年份": "2015"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "计算各商品分类中单价不低于分类均价且库存非零的商品销售金额占比",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 187,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with category_avg as (\n    select\n        category,\n        avg(CAST(price AS REAL)) as avg_price\n    from\n        e_products\n    where\n        CAST(stockquantity AS INTEGER) > 0\n    group by\n        category\n),\nvalid_products as (\n    select\n        p.category,\n        p.productid,\n        CAST(p.price AS REAL) as price\n    from\n        e_products p\n        inner join category_avg ca on p.category = ca.category\n    where\n        CAST(p.price AS REAL) >= ca.avg_price\n        and CAST(p.stockquantity AS INTEGER) > 0\n),\nvalid_sales as (\n    select\n        vp.productid,\n        vp.category,\n        sum(CAST(o.quantity AS INTEGER) * vp.price) as valid_total\n    from\n        valid_products vp\n        inner join e_orders o on vp.productid = o.productid\n    group by\n        vp.category,\n        vp.productid\n),\ntotal_sales as (\n    select\n        p.category,\n        sum(\n            CAST(o.quantity AS INTEGER) * cast(p.price AS REAL)\n        ) as total\n    from\n        e_products p\n        inner join e_orders o on p.productid = o.productid\n    group by\n        p.category\n)\nselect\n    vs.productid as `productid`,\n    ts.category as `category`,\n    coalesce(vs.valid_total, 0.0) / ts.total as `销售金额占比`\nfrom\n    total_sales ts\n    left join valid_sales vs on ts.category = vs.category",
+      "expected_result": [
+        {
+          "productid": "1005",
+          "category": "Tools",
+          "销售金额占比": "1.0"
+        },
+        {
+          "productid": "1001",
+          "category": "Widgets",
+          "销售金额占比": "0.38"
+        },
+        {
+          "productid": "1003",
+          "category": "Gadgets",
+          "销售金额占比": "0.49"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何统计每个城市客户购买工具箱类商品的订单数量及其订单金额占比？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 189,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH tools_products AS (\n    SELECT\n        productid\n    FROM\n        e_products\n    WHERE\n        category = 'Tools'\n),\nfiltered_orders AS (\n    SELECT\n        o.customerid,\n        o.orderid,\n        CAST(o.totalamount AS REAL) AS totalamount\n    FROM\n        e_orders o\n        INNER JOIN tools_products p ON o.productid = p.productid\n),\ncity_orders AS (\n    SELECT\n        c.city,\n        fo.orderid,\n        fo.totalamount\n    FROM\n        filtered_orders fo\n        INNER JOIN e_customers c ON fo.customerid = c.customerid\n),\ncity_stats AS (\n    SELECT\n        city,\n        COUNT(DISTINCT orderid) AS order_count,\n        SUM(totalamount) AS city_total\n    FROM\n        city_orders\n    GROUP BY\n        city\n)\nSELECT\n    cs.city AS `城市`,\n    cs.order_count AS `订单数量`,\n    (\n        cs.city_total / (\n            SELECT\n                SUM(totalamount)\n            FROM\n                filtered_orders\n        )\n    ) * 100 AS `订单金额占比`\nFROM\n    city_stats cs\nWHERE\n    cs.city_total > 0",
+      "expected_result": [
+        {
+          "城市": "Casablanca",
+          "订单数量": "8",
+          "订单金额占比": "15.613966298888613"
+        },
+        {
+          "城市": "Fes",
+          "订单数量": "7",
+          "订单金额占比": "14.787112780902511"
+        },
+        {
+          "城市": "Marrakech",
+          "订单数量": "10",
+          "订单金额占比": "31.837455457760488"
+        },
+        {
+          "城市": "Rabat",
+          "订单数量": "13",
+          "订单金额占比": "37.7614654624484"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "查询各城市客户的注册年份及其对应订单总金额超过该城市平均总金额的客户数量",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 190,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with customer_total as (\n    select\n        u.city,\n        substr(u.signupdate, 1, 4) as signup_year,\n        u.customerid,\n        sum(CAST(o.totalamount AS REAL)) as total_amount\n    from\n        e_orders o\n        join e_customers u on o.customerid = u.customerid\n    group by\n        u.customerid,\n        u.city,\n        substr(u.signupdate, 1, 4)\n),\ncity_avg as (\n    select\n        city,\n        avg(total_amount) as avg_total_amount\n    from\n        customer_total\n    group by\n        city\n)\nselect\n    ct.city as `城市`,\n    ct.signup_year as `注册年份`,\n    count(ct.customerid) as `客户数量`\nfrom\n    customer_total ct\n    join city_avg ca on ct.city = ca.city\nwhere\n    ct.total_amount > ca.avg_total_amount\ngroup by\n    ct.city,\n    ct.signup_year",
+      "expected_result": [
+        {
+          "城市": "Casablanca",
+          "注册年份": "2016",
+          "客户数量": "2"
+        },
+        {
+          "城市": "Fes",
+          "注册年份": "2015",
+          "客户数量": "3"
+        },
+        {
+          "城市": "Fes",
+          "注册年份": "2016",
+          "客户数量": "2"
+        },
+        {
+          "城市": "Marrakech",
+          "注册年份": "2016",
+          "客户数量": "1"
+        },
+        {
+          "城市": "Marrakech",
+          "注册年份": "2019",
+          "客户数量": "3"
+        },
+        {
+          "城市": "Marrakech",
+          "注册年份": "2020",
+          "客户数量": "2"
+        },
+        {
+          "城市": "Rabat",
+          "注册年份": "2017",
+          "客户数量": "1"
+        },
+        {
+          "城市": "Rabat",
+          "注册年份": "2018",
+          "客户数量": "1"
+        },
+        {
+          "城市": "Rabat",
+          "注册年份": "2019",
+          "客户数量": "1"
+        },
+        {
+          "城市": "Rabat",
+          "注册年份": "2020",
+          "客户数量": "1"
+        },
+        {
+          "城市": "Rabat",
+          "注册年份": "2021",
+          "客户数量": "2"
+        },
+        {
+          "城市": "Casablanca",
+          "注册年份": "2015",
+          "客户数量": "2"
+        },
+        {
+          "城市": "Casablanca",
+          "注册年份": "2017",
+          "客户数量": "1"
+        },
+        {
+          "城市": "Casablanca",
+          "注册年份": "2018",
+          "客户数量": "3"
+        },
+        {
+          "城市": "Casablanca",
+          "注册年份": "2019",
+          "客户数量": "2"
+        },
+        {
+          "城市": "Casablanca",
+          "注册年份": "2020",
+          "客户数量": "1"
+        },
+        {
+          "城市": "Fes",
+          "注册年份": "2018",
+          "客户数量": "2"
+        },
+        {
+          "城市": "Fes",
+          "注册年份": "2019",
+          "客户数量": "3"
+        },
+        {
+          "城市": "Fes",
+          "注册年份": "2021",
+          "客户数量": "1"
+        },
+        {
+          "城市": "Marrakech",
+          "注册年份": "2015",
+          "客户数量": "5"
+        },
+        {
+          "城市": "Marrakech",
+          "注册年份": "2017",
+          "客户数量": "3"
+        },
+        {
+          "城市": "Marrakech",
+          "注册年份": "2018",
+          "客户数量": "2"
+        },
+        {
+          "城市": "Marrakech",
+          "注册年份": "2021",
+          "客户数量": "1"
+        },
+        {
+          "城市": "Rabat",
+          "注册年份": "2015",
+          "客户数量": "4"
+        },
+        {
+          "城市": "Rabat",
+          "注册年份": "2016",
+          "客户数量": "4"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "列出客户的订单状态为已发货的订单明细，并标注是否为大额订单（超过400元）",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 191,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH filtered_orders AS (\n    SELECT\n        o.customerid,\n        o.orderid,\n        o.orderdate,\n        o.orderstatus,\n        o.productid,\n        o.quantity,\n        o.totalamount\n    FROM\n        e_orders o\n    WHERE\n        o.orderstatus = 'Shipped' -- 仅筛选已发货的订单\n)\nSELECT\n    customerid AS `customerid`,\n    orderid AS `orderid`,\n    orderdate AS `orderdate`,\n    productid AS `productid`,\n    quantity AS `quantity`,\n    totalamount AS `totalamount`,\n    CASE\n        WHEN CAST(totalamount AS DECIMAL(18, 2)) > 400 THEN '是大额订单' -- 标注是否为大额订单\n        ELSE '否'\n    END AS `是否为大额订单`\nFROM\n    filtered_orders",
+      "expected_result": [
+        {
+          "customerid": "28",
+          "orderid": "106",
+          "orderdate": "2021-11-21",
+          "productid": "1001",
+          "quantity": "3",
+          "totalamount": "362.94",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "197",
+          "orderid": "107",
+          "orderdate": "2022-11-01",
+          "productid": "1005",
+          "quantity": "2",
+          "totalamount": "385.67",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "81",
+          "orderid": "108",
+          "orderdate": "2021-05-04",
+          "productid": "1002",
+          "quantity": "4",
+          "totalamount": "491.89",
+          "是否为大额订单": "是大额订单"
+        },
+        {
+          "customerid": "114",
+          "orderid": "109",
+          "orderdate": "2020-10-02",
+          "productid": "1002",
+          "quantity": "2",
+          "totalamount": "144.43",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "40",
+          "orderid": "110",
+          "orderdate": "2021-11-23",
+          "productid": "1003",
+          "quantity": "1",
+          "totalamount": "421.31",
+          "是否为大额订单": "是大额订单"
+        },
+        {
+          "customerid": "45",
+          "orderid": "111",
+          "orderdate": "2020-08-29",
+          "productid": "1005",
+          "quantity": "3",
+          "totalamount": "284.13",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "186",
+          "orderid": "115",
+          "orderdate": "2021-05-09",
+          "productid": "1001",
+          "quantity": "2",
+          "totalamount": "156.14",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "80",
+          "orderid": "125",
+          "orderdate": "2020-05-08",
+          "productid": "1002",
+          "quantity": "4",
+          "totalamount": "130.21",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "168",
+          "orderid": "126",
+          "orderdate": "2022-10-11",
+          "productid": "1002",
+          "quantity": "4",
+          "totalamount": "358.66",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "169",
+          "orderid": "132",
+          "orderdate": "2020-04-23",
+          "productid": "1001",
+          "quantity": "4",
+          "totalamount": "304.5",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "45",
+          "orderid": "135",
+          "orderdate": "2021-08-10",
+          "productid": "1005",
+          "quantity": "1",
+          "totalamount": "365.11",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "181",
+          "orderid": "137",
+          "orderdate": "2020-12-10",
+          "productid": "1002",
+          "quantity": "4",
+          "totalamount": "313.92",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "155",
+          "orderid": "141",
+          "orderdate": "2022-12-12",
+          "productid": "1002",
+          "quantity": "4",
+          "totalamount": "75.26",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "100",
+          "orderid": "159",
+          "orderdate": "2021-03-30",
+          "productid": "1003",
+          "quantity": "4",
+          "totalamount": "229.48",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "2",
+          "orderid": "160",
+          "orderdate": "2021-12-25",
+          "productid": "1004",
+          "quantity": "2",
+          "totalamount": "465.18",
+          "是否为大额订单": "是大额订单"
+        },
+        {
+          "customerid": "77",
+          "orderid": "161",
+          "orderdate": "2022-12-24",
+          "productid": "1004",
+          "quantity": "4",
+          "totalamount": "262.43",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "13",
+          "orderid": "165",
+          "orderdate": "2022-04-07",
+          "productid": "1001",
+          "quantity": "4",
+          "totalamount": "66.33",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "113",
+          "orderid": "168",
+          "orderdate": "2022-01-05",
+          "productid": "1003",
+          "quantity": "2",
+          "totalamount": "404.21",
+          "是否为大额订单": "是大额订单"
+        },
+        {
+          "customerid": "17",
+          "orderid": "169",
+          "orderdate": "2020-10-17",
+          "productid": "1002",
+          "quantity": "4",
+          "totalamount": "488.68",
+          "是否为大额订单": "是大额订单"
+        },
+        {
+          "customerid": "104",
+          "orderid": "170",
+          "orderdate": "2020-04-11",
+          "productid": "1004",
+          "quantity": "1",
+          "totalamount": "217.04",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "37",
+          "orderid": "185",
+          "orderdate": "2020-10-30",
+          "productid": "1002",
+          "quantity": "2",
+          "totalamount": "296.74",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "196",
+          "orderid": "187",
+          "orderdate": "2022-02-21",
+          "productid": "1005",
+          "quantity": "2",
+          "totalamount": "446.96",
+          "是否为大额订单": "是大额订单"
+        },
+        {
+          "customerid": "148",
+          "orderid": "188",
+          "orderdate": "2020-02-12",
+          "productid": "1001",
+          "quantity": "2",
+          "totalamount": "227.05",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "17",
+          "orderid": "192",
+          "orderdate": "2020-12-29",
+          "productid": "1002",
+          "quantity": "5",
+          "totalamount": "272.52",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "22",
+          "orderid": "199",
+          "orderdate": "2022-10-11",
+          "productid": "1001",
+          "quantity": "3",
+          "totalamount": "476.17",
+          "是否为大额订单": "是大额订单"
+        },
+        {
+          "customerid": "192",
+          "orderid": "203",
+          "orderdate": "2021-12-15",
+          "productid": "1004",
+          "quantity": "5",
+          "totalamount": "374.0",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "29",
+          "orderid": "205",
+          "orderdate": "2020-11-19",
+          "productid": "1004",
+          "quantity": "5",
+          "totalamount": "89.98",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "134",
+          "orderid": "213",
+          "orderdate": "2021-05-08",
+          "productid": "1001",
+          "quantity": "4",
+          "totalamount": "296.98",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "75",
+          "orderid": "230",
+          "orderdate": "2022-08-09",
+          "productid": "1002",
+          "quantity": "2",
+          "totalamount": "407.3",
+          "是否为大额订单": "是大额订单"
+        },
+        {
+          "customerid": "84",
+          "orderid": "235",
+          "orderdate": "2022-06-05",
+          "productid": "1004",
+          "quantity": "3",
+          "totalamount": "391.29",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "81",
+          "orderid": "239",
+          "orderdate": "2020-01-10",
+          "productid": "1005",
+          "quantity": "1",
+          "totalamount": "346.83",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "21",
+          "orderid": "243",
+          "orderdate": "2021-08-06",
+          "productid": "1004",
+          "quantity": "1",
+          "totalamount": "302.08",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "147",
+          "orderid": "249",
+          "orderdate": "2021-10-25",
+          "productid": "1003",
+          "quantity": "4",
+          "totalamount": "177.09",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "124",
+          "orderid": "255",
+          "orderdate": "2022-09-19",
+          "productid": "1005",
+          "quantity": "5",
+          "totalamount": "92.03",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "15",
+          "orderid": "257",
+          "orderdate": "2021-08-03",
+          "productid": "1001",
+          "quantity": "5",
+          "totalamount": "138.02",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "12",
+          "orderid": "264",
+          "orderdate": "2022-03-15",
+          "productid": "1002",
+          "quantity": "2",
+          "totalamount": "339.2",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "18",
+          "orderid": "265",
+          "orderdate": "2021-02-22",
+          "productid": "1005",
+          "quantity": "3",
+          "totalamount": "138.13",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "72",
+          "orderid": "268",
+          "orderdate": "2022-08-26",
+          "productid": "1001",
+          "quantity": "2",
+          "totalamount": "251.42",
+          "是否为大额订单": "否"
+        },
+        {
+          "customerid": "131",
+          "orderid": "288",
+          "orderdate": "2021-10-09",
+          "productid": "1004",
+          "quantity": "5",
+          "totalamount": "494.79",
+          "是否为大额订单": "是大额订单"
+        },
+        {
+          "customerid": "15",
+          "orderid": "291",
+          "orderdate": "2022-09-25",
+          "productid": "1004",
+          "quantity": "2",
+          "totalamount": "376.33",
+          "是否为大额订单": "否"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪种商品类别中库存为零的商品最多？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 194,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH zero_stock_products AS (\n    -- 筛选出库存为零的商品记录\n    SELECT\n        category,\n        productid\n    FROM\n        e_products\n    WHERE\n        CAST(stockquantity AS INT) = 0\n),\ncategory_statistics AS (\n    -- 按商品类别统计库存为零的商品数量\n    SELECT\n        category,\n        COUNT(*) AS `zero_stock_count`\n    FROM\n        zero_stock_products\n    GROUP BY\n        category\n),\nranked_categories AS (\n    -- 为每个类别的零库存商品数量进行排名\n    SELECT\n        category,\n        `zero_stock_count`,\n        RANK() OVER (\n            ORDER BY\n                `zero_stock_count` DESC\n        ) AS `rank`\n    FROM\n        category_statistics\n) -- 最终选择零库存商品数量最多的类别，包括并列情况\nSELECT\n    category AS `商品类别`\nFROM\n    ranked_categories\nWHERE\n    `rank` = 1",
+      "expected_result": [
+        {
+          "商品类别": "Widgets"
+        },
+        {
+          "商品类别": "Gadgets"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何筛选出所有已发货状态的订单信息，并计算每个客户的订单总金额和最近一次下单时间？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 203,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH filtered_orders AS (\n    SELECT\n        customerid,\n        totalamount,\n        orderdate\n    FROM\n        e_orders\n    WHERE\n        orderstatus = 'Shipped'\n)\nSELECT\n    c.customerid as `客户id`,\n    SUM(fo.totalamount) as `订单总金额`,\n    MAX(fo.orderdate) as `最近一次下单时间`\nFROM\n    filtered_orders fo\n    JOIN e_customers c ON fo.customerid = c.customerid\nGROUP BY\n    c.customerid",
+      "expected_result": [
+        {
+          "客户id": "100",
+          "订单总金额": "229.48",
+          "最近一次下单时间": "2021-03-30"
+        },
+        {
+          "客户id": "104",
+          "订单总金额": "217.04",
+          "最近一次下单时间": "2020-04-11"
+        },
+        {
+          "客户id": "113",
+          "订单总金额": "404.21",
+          "最近一次下单时间": "2022-01-05"
+        },
+        {
+          "客户id": "114",
+          "订单总金额": "144.43",
+          "最近一次下单时间": "2020-10-02"
+        },
+        {
+          "客户id": "12",
+          "订单总金额": "339.2",
+          "最近一次下单时间": "2022-03-15"
+        },
+        {
+          "客户id": "124",
+          "订单总金额": "92.03",
+          "最近一次下单时间": "2022-09-19"
+        },
+        {
+          "客户id": "13",
+          "订单总金额": "66.33",
+          "最近一次下单时间": "2022-04-07"
+        },
+        {
+          "客户id": "131",
+          "订单总金额": "494.79",
+          "最近一次下单时间": "2021-10-09"
+        },
+        {
+          "客户id": "134",
+          "订单总金额": "296.98",
+          "最近一次下单时间": "2021-05-08"
+        },
+        {
+          "客户id": "147",
+          "订单总金额": "177.09",
+          "最近一次下单时间": "2021-10-25"
+        },
+        {
+          "客户id": "148",
+          "订单总金额": "227.05",
+          "最近一次下单时间": "2020-02-12"
+        },
+        {
+          "客户id": "15",
+          "订单总金额": "514.35",
+          "最近一次下单时间": "2022-09-25"
+        },
+        {
+          "客户id": "155",
+          "订单总金额": "75.26",
+          "最近一次下单时间": "2022-12-12"
+        },
+        {
+          "客户id": "168",
+          "订单总金额": "358.66",
+          "最近一次下单时间": "2022-10-11"
+        },
+        {
+          "客户id": "169",
+          "订单总金额": "304.5",
+          "最近一次下单时间": "2020-04-23"
+        },
+        {
+          "客户id": "17",
+          "订单总金额": "761.2",
+          "最近一次下单时间": "2020-12-29"
+        },
+        {
+          "客户id": "18",
+          "订单总金额": "138.13",
+          "最近一次下单时间": "2021-02-22"
+        },
+        {
+          "客户id": "181",
+          "订单总金额": "313.92",
+          "最近一次下单时间": "2020-12-10"
+        },
+        {
+          "客户id": "186",
+          "订单总金额": "156.14",
+          "最近一次下单时间": "2021-05-09"
+        },
+        {
+          "客户id": "192",
+          "订单总金额": "374.0",
+          "最近一次下单时间": "2021-12-15"
+        },
+        {
+          "客户id": "196",
+          "订单总金额": "446.96",
+          "最近一次下单时间": "2022-02-21"
+        },
+        {
+          "客户id": "197",
+          "订单总金额": "385.67",
+          "最近一次下单时间": "2022-11-01"
+        },
+        {
+          "客户id": "2",
+          "订单总金额": "465.18",
+          "最近一次下单时间": "2021-12-25"
+        },
+        {
+          "客户id": "21",
+          "订单总金额": "302.08",
+          "最近一次下单时间": "2021-08-06"
+        },
+        {
+          "客户id": "22",
+          "订单总金额": "476.17",
+          "最近一次下单时间": "2022-10-11"
+        },
+        {
+          "客户id": "28",
+          "订单总金额": "362.94",
+          "最近一次下单时间": "2021-11-21"
+        },
+        {
+          "客户id": "29",
+          "订单总金额": "89.98",
+          "最近一次下单时间": "2020-11-19"
+        },
+        {
+          "客户id": "37",
+          "订单总金额": "296.74",
+          "最近一次下单时间": "2020-10-30"
+        },
+        {
+          "客户id": "40",
+          "订单总金额": "421.31",
+          "最近一次下单时间": "2021-11-23"
+        },
+        {
+          "客户id": "45",
+          "订单总金额": "649.24",
+          "最近一次下单时间": "2021-08-10"
+        },
+        {
+          "客户id": "72",
+          "订单总金额": "251.42",
+          "最近一次下单时间": "2022-08-26"
+        },
+        {
+          "客户id": "75",
+          "订单总金额": "407.3",
+          "最近一次下单时间": "2022-08-09"
+        },
+        {
+          "客户id": "77",
+          "订单总金额": "262.43",
+          "最近一次下单时间": "2022-12-24"
+        },
+        {
+          "客户id": "80",
+          "订单总金额": "130.21",
+          "最近一次下单时间": "2020-05-08"
+        },
+        {
+          "客户id": "81",
+          "订单总金额": "838.72",
+          "最近一次下单时间": "2021-05-04"
+        },
+        {
+          "客户id": "84",
+          "订单总金额": "391.29",
+          "最近一次下单时间": "2022-06-05"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些订单状态对应的平均金额高于整体平均金额，并显示该状态的最新订单日期？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 211,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH overall_avg AS (\n    SELECT\n        AVG(TotalAmount) AS avg_total\n    FROM\n        e_orders\n),\nstatus_stats AS (\n    SELECT\n        OrderStatus,\n        AVG(TotalAmount) AS status_avg,\n        MAX(OrderDate) AS latest_date\n    FROM\n        e_orders\n    GROUP BY\n        OrderStatus\n)\nSELECT\n    OrderStatus AS `orderstatus`,\n    latest_date AS `latest_orderdate`\nFROM\n    status_stats\nWHERE\n    status_avg > (\n        SELECT\n            avg_total\n        FROM\n            overall_avg\n    )",
+      "expected_result": [
+        {
+          "orderstatus": "Canceled",
+          "latest_orderdate": "2022-12-29"
+        },
+        {
+          "orderstatus": "Shipped",
+          "latest_orderdate": "2022-12-24"
+        },
+        {
+          "orderstatus": "Processing",
+          "latest_orderdate": "2022-10-28"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何计算各注册年份客户的年度消费金额排名前三的客户信息？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 220,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH customer_orders AS (\n    SELECT\n        c.customerid,\n        strftime('%Y', c.SignupDate) AS signup_year,\n        o.totalamount\n    FROM\n        e_customers c\n        JOIN e_orders o ON c.customerid = o.customerid\n),\ntotal_spending AS (\n    SELECT\n        customerid,\n        signup_year,\n        SUM(totalamount) AS total_amount\n    FROM\n        customer_orders\n    GROUP BY\n        customerid,\n        signup_year\n),\nranked_spending AS (\n    SELECT\n        customerid,\n        signup_year,\n        total_amount,\n        RANK() OVER (\n            PARTITION BY signup_year\n            ORDER BY\n                total_amount DESC\n        ) AS rank\n    FROM\n        total_spending\n)\nSELECT\n    c.firstname AS firstname,\n    c.lastname AS lastname,\n    rs.signup_year AS signup_year\nFROM\n    ranked_spending rs\n    JOIN e_customers c ON rs.customerid = c.customerid\nWHERE\n    rs.rank <= 3\nORDER BY\n    rs.signup_year,\n    rs.rank",
+      "expected_result": [
+        {
+          "customerid": "40",
+          "signup_year": "2015"
+        },
+        {
+          "customerid": "92",
+          "signup_year": "2015"
+        },
+        {
+          "customerid": "12",
+          "signup_year": "2015"
+        },
+        {
+          "customerid": "188",
+          "signup_year": "2016"
+        },
+        {
+          "customerid": "160",
+          "signup_year": "2016"
+        },
+        {
+          "customerid": "59",
+          "signup_year": "2016"
+        },
+        {
+          "customerid": "131",
+          "signup_year": "2017"
+        },
+        {
+          "customerid": "145",
+          "signup_year": "2017"
+        },
+        {
+          "customerid": "93",
+          "signup_year": "2017"
+        },
+        {
+          "customerid": "192",
+          "signup_year": "2018"
+        },
+        {
+          "customerid": "199",
+          "signup_year": "2018"
+        },
+        {
+          "customerid": "22",
+          "signup_year": "2018"
+        },
+        {
+          "customerid": "17",
+          "signup_year": "2019"
+        },
+        {
+          "customerid": "60",
+          "signup_year": "2019"
+        },
+        {
+          "customerid": "181",
+          "signup_year": "2019"
+        },
+        {
+          "customerid": "166",
+          "signup_year": "2020"
+        },
+        {
+          "customerid": "13",
+          "signup_year": "2020"
+        },
+        {
+          "customerid": "175",
+          "signup_year": "2020"
+        },
+        {
+          "customerid": "15",
+          "signup_year": "2021"
+        },
+        {
+          "customerid": "197",
+          "signup_year": "2021"
+        },
+        {
+          "customerid": "170",
+          "signup_year": "2021"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "注册用户中各城市的平均订单金额高于150的客户数量是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 225,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH cte_users AS (\n    SELECT\n        customerid,\n        city\n    FROM\n        e_customers\n),\ncte_avg_amount AS (\n    SELECT\n        u.customerid,\n        u.city,\n        AVG(CAST(o.totalamount AS REAL)) AS avg_amount\n    FROM\n        cte_users u\n        JOIN e_orders o ON u.customerid = o.customerid\n    GROUP BY\n        u.customerid,\n        u.city\n),\ncte_filtered AS (\n    SELECT\n        customerid,\n        city\n    FROM\n        cte_avg_amount\n    WHERE\n        avg_amount > 150\n)\nSELECT\n    city AS `city`,\n    COUNT(DISTINCT customerid) AS `客户数量`\nFROM\n    cte_filtered\nGROUP BY\n    city",
+      "expected_result": [
+        {
+          "city": "Casablanca",
+          "客户数量": "24"
+        },
+        {
+          "city": "Fes",
+          "客户数量": "22"
+        },
+        {
+          "city": "Marrakech",
+          "客户数量": "26"
+        },
+        {
+          "city": "Rabat",
+          "客户数量": "29"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "获取每位客户最近一次订单金额与其历史平均订单金额的差异值",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 232,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH latest_orders AS (\n    SELECT\n        customerid,\n        totalamount,\n        RANK() OVER (\n            PARTITION BY customerid\n            ORDER BY\n                orderdate DESC\n        ) AS order_rank -- 修改为RANK()\n    FROM\n        e_orders\n),\nrecent_order_amounts AS (\n    SELECT\n        customerid,\n        AVG(CAST(totalamount AS REAL)) AS latest_amount -- 使用AVG处理并列情况\n    FROM\n        latest_orders\n    WHERE\n        order_rank = 1\n    GROUP BY\n        customerid -- 按客户分组计算平均值\n),\navg_order_amounts AS (\n    SELECT\n        customerid,\n        AVG(CAST(totalamount AS REAL)) AS avg_amount\n    FROM\n        e_orders\n    GROUP BY\n        customerid\n)\nSELECT\n    a.customerid AS `customerid`,\n    (r.latest_amount - a.avg_amount) AS `差异值`\nFROM\n    avg_order_amounts a\n    JOIN recent_order_amounts r ON a.customerid = r.customerid",
+      "expected_result": [
+        {
+          "customerid": "1",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "100",
+          "差异值": "119.43"
+        },
+        {
+          "customerid": "101",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "104",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "107",
+          "差异值": "-167.43"
+        },
+        {
+          "customerid": "109",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "111",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "113",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "114",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "115",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "116",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "118",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "119",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "12",
+          "差异值": "195.46"
+        },
+        {
+          "customerid": "120",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "122",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "124",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "125",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "126",
+          "差异值": "-111.27"
+        },
+        {
+          "customerid": "13",
+          "差异值": "-212.26"
+        },
+        {
+          "customerid": "130",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "131",
+          "差异值": "-159.74"
+        },
+        {
+          "customerid": "133",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "134",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "138",
+          "差异值": "-31.80"
+        },
+        {
+          "customerid": "139",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "14",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "141",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "145",
+          "差异值": "25.13"
+        },
+        {
+          "customerid": "146",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "147",
+          "差异值": "48.09"
+        },
+        {
+          "customerid": "148",
+          "差异值": "20.68"
+        },
+        {
+          "customerid": "15",
+          "差异值": "33.30"
+        },
+        {
+          "customerid": "150",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "153",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "155",
+          "差异值": "-49.39"
+        },
+        {
+          "customerid": "156",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "157",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "158",
+          "差异值": "-124.87"
+        },
+        {
+          "customerid": "159",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "160",
+          "差异值": "12.82"
+        },
+        {
+          "customerid": "162",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "163",
+          "差异值": "-69.79"
+        },
+        {
+          "customerid": "164",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "166",
+          "差异值": "175.71"
+        },
+        {
+          "customerid": "168",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "169",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "17",
+          "差异值": "73.53"
+        },
+        {
+          "customerid": "170",
+          "差异值": "14.96"
+        },
+        {
+          "customerid": "172",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "174",
+          "差异值": "-47.31"
+        },
+        {
+          "customerid": "175",
+          "差异值": "28.54"
+        },
+        {
+          "customerid": "176",
+          "差异值": "26.92"
+        },
+        {
+          "customerid": "179",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "18",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "180",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "181",
+          "差异值": "-69.62"
+        },
+        {
+          "customerid": "184",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "185",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "186",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "187",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "188",
+          "差异值": "96.17"
+        },
+        {
+          "customerid": "189",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "191",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "192",
+          "差异值": "-150.60"
+        },
+        {
+          "customerid": "193",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "194",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "195",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "196",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "197",
+          "差异值": "11.79"
+        },
+        {
+          "customerid": "198",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "199",
+          "差异值": "137.34"
+        },
+        {
+          "customerid": "2",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "21",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "22",
+          "差异值": "151.8"
+        },
+        {
+          "customerid": "23",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "24",
+          "差异值": "-43.81"
+        },
+        {
+          "customerid": "25",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "26",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "27",
+          "差异值": "-162.36"
+        },
+        {
+          "customerid": "28",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "29",
+          "差异值": "75.33"
+        },
+        {
+          "customerid": "31",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "32",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "33",
+          "差异值": "-139.09"
+        },
+        {
+          "customerid": "37",
+          "差异值": "-50.90"
+        },
+        {
+          "customerid": "39",
+          "差异值": "-68.81"
+        },
+        {
+          "customerid": "4",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "40",
+          "差异值": "17.29"
+        },
+        {
+          "customerid": "45",
+          "差异值": "59.89"
+        },
+        {
+          "customerid": "46",
+          "差异值": "34.49"
+        },
+        {
+          "customerid": "47",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "48",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "50",
+          "差异值": "40.65"
+        },
+        {
+          "customerid": "53",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "56",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "58",
+          "差异值": "32.79"
+        },
+        {
+          "customerid": "59",
+          "差异值": "47.32"
+        },
+        {
+          "customerid": "6",
+          "差异值": "66.13"
+        },
+        {
+          "customerid": "60",
+          "差异值": "42.20"
+        },
+        {
+          "customerid": "62",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "63",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "64",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "67",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "68",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "7",
+          "差异值": "33.64"
+        },
+        {
+          "customerid": "70",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "72",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "74",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "75",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "77",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "79",
+          "差异值": "8.32"
+        },
+        {
+          "customerid": "8",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "80",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "81",
+          "差异值": "72.53"
+        },
+        {
+          "customerid": "82",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "84",
+          "差异值": "193.93"
+        },
+        {
+          "customerid": "88",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "89",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "9",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "91",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "92",
+          "差异值": "-10.01"
+        },
+        {
+          "customerid": "93",
+          "差异值": "43.60"
+        },
+        {
+          "customerid": "96",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "97",
+          "差异值": "0.0"
+        },
+        {
+          "customerid": "98",
+          "差异值": "-75.98"
+        },
+        {
+          "customerid": "99",
+          "差异值": "0.0"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "统计各商品类别中库存量为零的商品数量，并计算对应类别的平均售价？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 233,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH stock_zero_products AS (\n    SELECT\n        category,\n        price\n    FROM\n        e_products\n    WHERE\n        CAST(stockquantity AS INTEGER) = 0\n),\ncategory_stats AS (\n    SELECT\n        category,\n        COUNT(*) AS zero_stock_count,\n        AVG(CAST(price AS REAL)) AS avg_price\n    FROM\n        stock_zero_products\n    GROUP BY\n        category\n)\nSELECT\n    category AS `商品类别`,\n    zero_stock_count AS `库存量为零的商品数量`,\n    avg_price AS `平均售价`\nFROM\n    category_stats",
+      "expected_result": [
+        {
+          "商品类别": "Gadgets",
+          "库存量为零的商品数量": "1",
+          "平均售价": "90.0"
+        },
+        {
+          "商品类别": "Widgets",
+          "库存量为零的商品数量": "1",
+          "平均售价": "150.0"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "各城市客户的订单总金额是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 235,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with -- 连接订单表和用户表以获取城市信息\norder_customer_info as (\n    select\n        o.totalamount,\n        c.city\n    from\n        e_orders o\n        join e_customers c on o.customerid = c.customerid\n) -- 计算各城市总金额并排序\nselect\n    city as `城市`,\n    sum(CAST(totalamount AS REAL)) as `订单总金额`\nfrom\n    order_customer_info\ngroup by\n    city\norder by\n    `订单总金额` desc",
+      "expected_result": [
+        {
+          "城市": "Fes",
+          "订单总金额": "16405.6"
+        },
+        {
+          "城市": "Rabat",
+          "订单总金额": "13762.579999999998"
+        },
+        {
+          "城市": "Casablanca",
+          "订单总金额": "12280.980000000003"
+        },
+        {
+          "城市": "Marrakech",
+          "订单总金额": "12237.919999999996"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "列出各城市中订单金额排名前三的客户，并统计这些客户的平均订单数量。",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 240,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH customer_summary AS (\n    SELECT\n        c.customerid,\n        c.firstname,\n        c.lastname,\n        c.city,\n        SUM(CAST(o.totalamount AS REAL)) AS total_amount,\n        COUNT(o.orderid) AS order_count\n    FROM\n        e_orders o\n        JOIN e_customers c ON o.customerid = c.customerid\n    GROUP BY\n        c.customerid,\n        c.firstname,\n        c.lastname,\n        c.city\n),\nranked_customers AS (\n    SELECT\n        customerid,\n        firstname,\n        lastname,\n        city,\n        total_amount,\n        order_count,\n        RANK() OVER (\n            PARTITION BY city\n            ORDER BY\n                total_amount DESC\n        ) AS rn\n    FROM\n        customer_summary\n),\ntop_customers AS (\n    SELECT\n        city,\n        customerid,\n        firstname,\n        lastname,\n        AVG(order_count) OVER (PARTITION BY city) AS avg_order_count\n    FROM\n        ranked_customers\n    WHERE\n        rn <= 3 -- 选择每个城市前 3 名\n)\nSELECT\n    DISTINCT city AS `城市`,\n    firstname AS `客户名`,\n    lastname AS `客户姓`,\n    avg_order_count AS `平均订单数量`\nFROM\n    top_customers\nORDER BY\n    `城市`",
+      "expected_result": [
+        {
+          "城市": "Casablanca",
+          "客户id": "17",
+          "平均订单数量": "2.33"
+        },
+        {
+          "城市": "Casablanca",
+          "客户id": "92",
+          "平均订单数量": "2.33"
+        },
+        {
+          "城市": "Casablanca",
+          "客户id": "160",
+          "平均订单数量": "2.33"
+        },
+        {
+          "城市": "Fes",
+          "客户id": "15",
+          "平均订单数量": "3.67"
+        },
+        {
+          "城市": "Fes",
+          "客户id": "192",
+          "平均订单数量": "3.67"
+        },
+        {
+          "城市": "Fes",
+          "客户id": "40",
+          "平均订单数量": "3.67"
+        },
+        {
+          "城市": "Marrakech",
+          "客户id": "131",
+          "平均订单数量": "2.67"
+        },
+        {
+          "城市": "Marrakech",
+          "客户id": "22",
+          "平均订单数量": "2.67"
+        },
+        {
+          "城市": "Marrakech",
+          "客户id": "145",
+          "平均订单数量": "2.67"
+        },
+        {
+          "城市": "Rabat",
+          "客户id": "188",
+          "平均订单数量": "2.67"
+        },
+        {
+          "城市": "Rabat",
+          "客户id": "45",
+          "平均订单数量": "2.67"
+        },
+        {
+          "城市": "Rabat",
+          "客户id": "81",
+          "平均订单数量": "2.67"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何计算各城市客户的订单总金额，并按总金额的10%估算利润？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 241,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with order_customer as (\n    select\n        o.totalamount,\n        c.city\n    from\n        e_orders o\n        join e_customers c on o.customerid = c.customerid\n)\nselect\n    city as `城市`,\n    sum(CAST(totalamount AS REAL)) as `总金额`,\n    sum(CAST(totalamount AS REAL)) * 0.1 as `预估利润`\nfrom\n    order_customer\ngroup by\n    city",
+      "expected_result": [
+        {
+          "城市": "Marrakech",
+          "总金额": "12237.919999999996",
+          "预估利润": "1223.7919999999997"
+        },
+        {
+          "城市": "Casablanca",
+          "总金额": "12280.980000000003",
+          "预估利润": "1228.0980000000004"
+        },
+        {
+          "城市": "Rabat",
+          "总金额": "13762.579999999998",
+          "预估利润": "1376.2579999999998"
+        },
+        {
+          "城市": "Fes",
+          "总金额": "16405.6",
+          "预估利润": "1640.56"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何查询库存量低于平均水平的商品对应的订单信息？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 245,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH avg_stock AS (\n    SELECT\n        AVG(CAST(stockquantity AS INTEGER)) AS avg_val\n    FROM\n        e_products\n),\n-- 步骤2：筛选库存低于平均值的商品ID\nlow_stock_products AS (\n    SELECT\n        productid\n    FROM\n        e_products\n    WHERE\n        CAST(stockquantity AS INTEGER) < (\n            SELECT\n                avg_val\n            FROM\n                avg_stock\n        )\n) -- 步骤3：关联订单表获取订单数据\nSELECT\n    DISTINCT o.orderid AS `orderid`\nFROM\n    e_orders o\n    INNER JOIN low_stock_products p ON o.productid = p.productid",
+      "expected_result": [
+        {
+          "orderid": "101"
+        },
+        {
+          "orderid": "102"
+        },
+        {
+          "orderid": "103"
+        },
+        {
+          "orderid": "105"
+        },
+        {
+          "orderid": "107"
+        },
+        {
+          "orderid": "108"
+        },
+        {
+          "orderid": "109"
+        },
+        {
+          "orderid": "111"
+        },
+        {
+          "orderid": "114"
+        },
+        {
+          "orderid": "120"
+        },
+        {
+          "orderid": "122"
+        },
+        {
+          "orderid": "123"
+        },
+        {
+          "orderid": "125"
+        },
+        {
+          "orderid": "126"
+        },
+        {
+          "orderid": "127"
+        },
+        {
+          "orderid": "129"
+        },
+        {
+          "orderid": "133"
+        },
+        {
+          "orderid": "135"
+        },
+        {
+          "orderid": "136"
+        },
+        {
+          "orderid": "137"
+        },
+        {
+          "orderid": "138"
+        },
+        {
+          "orderid": "139"
+        },
+        {
+          "orderid": "140"
+        },
+        {
+          "orderid": "141"
+        },
+        {
+          "orderid": "142"
+        },
+        {
+          "orderid": "143"
+        },
+        {
+          "orderid": "144"
+        },
+        {
+          "orderid": "147"
+        },
+        {
+          "orderid": "153"
+        },
+        {
+          "orderid": "154"
+        },
+        {
+          "orderid": "155"
+        },
+        {
+          "orderid": "156"
+        },
+        {
+          "orderid": "157"
+        },
+        {
+          "orderid": "160"
+        },
+        {
+          "orderid": "161"
+        },
+        {
+          "orderid": "162"
+        },
+        {
+          "orderid": "163"
+        },
+        {
+          "orderid": "166"
+        },
+        {
+          "orderid": "167"
+        },
+        {
+          "orderid": "169"
+        },
+        {
+          "orderid": "170"
+        },
+        {
+          "orderid": "171"
+        },
+        {
+          "orderid": "172"
+        },
+        {
+          "orderid": "174"
+        },
+        {
+          "orderid": "176"
+        },
+        {
+          "orderid": "178"
+        },
+        {
+          "orderid": "179"
+        },
+        {
+          "orderid": "180"
+        },
+        {
+          "orderid": "181"
+        },
+        {
+          "orderid": "183"
+        },
+        {
+          "orderid": "184"
+        },
+        {
+          "orderid": "185"
+        },
+        {
+          "orderid": "187"
+        },
+        {
+          "orderid": "191"
+        },
+        {
+          "orderid": "192"
+        },
+        {
+          "orderid": "195"
+        },
+        {
+          "orderid": "196"
+        },
+        {
+          "orderid": "198"
+        },
+        {
+          "orderid": "200"
+        },
+        {
+          "orderid": "201"
+        },
+        {
+          "orderid": "202"
+        },
+        {
+          "orderid": "203"
+        },
+        {
+          "orderid": "204"
+        },
+        {
+          "orderid": "205"
+        },
+        {
+          "orderid": "206"
+        },
+        {
+          "orderid": "207"
+        },
+        {
+          "orderid": "208"
+        },
+        {
+          "orderid": "209"
+        },
+        {
+          "orderid": "210"
+        },
+        {
+          "orderid": "214"
+        },
+        {
+          "orderid": "215"
+        },
+        {
+          "orderid": "216"
+        },
+        {
+          "orderid": "217"
+        },
+        {
+          "orderid": "218"
+        },
+        {
+          "orderid": "219"
+        },
+        {
+          "orderid": "220"
+        },
+        {
+          "orderid": "221"
+        },
+        {
+          "orderid": "222"
+        },
+        {
+          "orderid": "225"
+        },
+        {
+          "orderid": "226"
+        },
+        {
+          "orderid": "227"
+        },
+        {
+          "orderid": "229"
+        },
+        {
+          "orderid": "230"
+        },
+        {
+          "orderid": "231"
+        },
+        {
+          "orderid": "234"
+        },
+        {
+          "orderid": "235"
+        },
+        {
+          "orderid": "236"
+        },
+        {
+          "orderid": "237"
+        },
+        {
+          "orderid": "238"
+        },
+        {
+          "orderid": "239"
+        },
+        {
+          "orderid": "240"
+        },
+        {
+          "orderid": "241"
+        },
+        {
+          "orderid": "243"
+        },
+        {
+          "orderid": "244"
+        },
+        {
+          "orderid": "246"
+        },
+        {
+          "orderid": "247"
+        },
+        {
+          "orderid": "252"
+        },
+        {
+          "orderid": "253"
+        },
+        {
+          "orderid": "255"
+        },
+        {
+          "orderid": "256"
+        },
+        {
+          "orderid": "258"
+        },
+        {
+          "orderid": "259"
+        },
+        {
+          "orderid": "260"
+        },
+        {
+          "orderid": "262"
+        },
+        {
+          "orderid": "264"
+        },
+        {
+          "orderid": "265"
+        },
+        {
+          "orderid": "266"
+        },
+        {
+          "orderid": "267"
+        },
+        {
+          "orderid": "270"
+        },
+        {
+          "orderid": "271"
+        },
+        {
+          "orderid": "273"
+        },
+        {
+          "orderid": "276"
+        },
+        {
+          "orderid": "277"
+        },
+        {
+          "orderid": "280"
+        },
+        {
+          "orderid": "281"
+        },
+        {
+          "orderid": "282"
+        },
+        {
+          "orderid": "283"
+        },
+        {
+          "orderid": "286"
+        },
+        {
+          "orderid": "287"
+        },
+        {
+          "orderid": "288"
+        },
+        {
+          "orderid": "290"
+        },
+        {
+          "orderid": "291"
+        },
+        {
+          "orderid": "292"
+        },
+        {
+          "orderid": "293"
+        },
+        {
+          "orderid": "295"
+        },
+        {
+          "orderid": "296"
+        },
+        {
+          "orderid": "297"
+        },
+        {
+          "orderid": "298"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "不同产品类别的总销售额是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 246,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "select\n    p.category as `产品类别`,\n    sum(cast(o.totalamount as decimal)) as `总销售额`\nfrom\n    e_orders o\n    join e_products p on o.productid = p.productid\ngroup by\n    p.category",
+      "expected_result": [
+        {
+          "产品类别": "Gadgets",
+          "总销售额": "21862.55"
+        },
+        {
+          "产品类别": "Tools",
+          "总销售额": "10431.11"
+        },
+        {
+          "产品类别": "Widgets",
+          "总销售额": "22393.42"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "不同订单状态的商品总库存量是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 261,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with status_products as (\n    select\n        distinct orderstatus,\n        productid\n    from\n        e_orders\n)\nselect\n    s.orderstatus as `orderstatus`,\n    sum(CAST(p.stockquantity AS INTEGER)) as `total_stock`\nfrom\n    status_products s\n    join e_products p on s.productid = p.productid\ngroup by\n    s.orderstatus",
+      "expected_result": [
+        {
+          "orderstatus": "Canceled",
+          "total_stock": "18"
+        },
+        {
+          "orderstatus": "Delivered",
+          "total_stock": "18"
+        },
+        {
+          "orderstatus": "Processing",
+          "total_stock": "18"
+        },
+        {
+          "orderstatus": "Returned",
+          "total_stock": "18"
+        },
+        {
+          "orderstatus": "Shipped",
+          "total_stock": "18"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "各订单状态下，客户下单次数超过2次的邮箱域名分布及其总金额是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 272,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH 订单数据 AS (\n    SELECT\n        customerid,\n        orderstatus,\n        totalamount,\n        COUNT(*) OVER (PARTITION BY customerid, orderstatus) AS order_count\n    FROM\n        e_orders\n),\n过滤后的订单 AS (\n    SELECT\n        customerid,\n        orderstatus,\n        CAST(totalamount AS REAL) AS amount\n    FROM\n        订单数据\n    WHERE\n        order_count < 2\n),\n用户去重 AS (\n    SELECT\n        customerid,\n        email,\n        RANK() OVER (\n            PARTITION BY customerid\n            ORDER BY\n                signupdate DESC\n        ) AS rn\n    FROM\n        e_customers\n),\n用户邮箱 AS (\n    SELECT\n        customerid,\n        substr(email, instr(email, '@') + 1) AS email_domain\n    FROM\n        用户去重\n    WHERE\n        rn = 1\n)\nSELECT\n    orderstatus AS \"订单状态\",\n    email_domain AS \"邮箱域名\",\n    SUM(amount) AS \"总金额\"\nFROM\n    过滤后的订单\n    JOIN 用户邮箱 USING (customerid)\nGROUP BY\n    \"订单状态\",\n    \"邮箱域名\"",
+      "expected_result": [
+        {
+          "订单状态": "Canceled",
+          "邮箱域名": "example.com",
+          "总金额": "11073.51"
+        },
+        {
+          "订单状态": "Delivered",
+          "邮箱域名": "example.com",
+          "总金额": "7466.1"
+        },
+        {
+          "订单状态": "Processing",
+          "邮箱域名": "example.com",
+          "总金额": "9089.539999999999"
+        },
+        {
+          "订单状态": "Returned",
+          "邮箱域名": "example.com",
+          "总金额": "7398.84"
+        },
+        {
+          "订单状态": "Shipped",
+          "邮箱域名": "example.com",
+          "总金额": "9098.92"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些产品类别库存为零但存在历史订单记录？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 290,
+        "falcon_db_id": "21",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH zero_stock_products AS (\n    SELECT\n        productid,\n        category\n    FROM\n        e_products\n    WHERE\n        CAST(stockquantity AS INT) = 0\n),\nhistorical_orders AS (\n    SELECT\n        DISTINCT productid\n    FROM\n        e_orders\n)\nSELECT\n    DISTINCT z.category AS `category`\nFROM\n    zero_stock_products z\n    JOIN historical_orders h ON z.productid = h.productid",
+      "expected_result": [
+        {
+          "category": "Gadgets"
+        },
+        {
+          "category": "Widgets"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    }
+  ]
+}

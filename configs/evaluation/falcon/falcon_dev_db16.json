@@ -1,0 +1,882 @@
+{
+  "name": "falcon-dev-16",
+  "description": "Falcon benchmark dev split, database 16 (16 questions)",
+  "environment": {
+    "datasource": {
+      "name": "falcon-16",
+      "db_type": "sqlite",
+      "database_name": "datasets/falcon/dev_data/dev_databases/16/16.sqlite"
+    },
+    "semantic_config": {
+      "metrics": [
+        {
+          "name": "StudentID",
+          "expression": "SUM(StudentID)",
+          "source_table": "school_students",
+          "display_name": "StudentID",
+          "synonyms": [],
+          "default_time_column": "DateOfBirth"
+        },
+        {
+          "name": "ContactNumber",
+          "expression": "SUM(ContactNumber)",
+          "source_table": "school_students",
+          "display_name": "ContactNumber",
+          "synonyms": [],
+          "default_time_column": "DateOfBirth"
+        },
+        {
+          "name": "TeacherID",
+          "expression": "SUM(TeacherID)",
+          "source_table": "school_teachers",
+          "display_name": "TeacherID",
+          "synonyms": [],
+          "default_time_column": "DateOfBirth"
+        },
+        {
+          "name": "MarkID",
+          "expression": "SUM(MarkID)",
+          "source_table": "school_marks",
+          "display_name": "MarkID",
+          "synonyms": [],
+          "default_time_column": "ExamDate"
+        },
+        {
+          "name": "SubjectID",
+          "expression": "SUM(SubjectID)",
+          "source_table": "school_marks",
+          "display_name": "SubjectID",
+          "synonyms": [],
+          "default_time_column": "ExamDate"
+        },
+        {
+          "name": "MarkObtained",
+          "expression": "SUM(MarkObtained)",
+          "source_table": "school_marks",
+          "display_name": "MarkObtained",
+          "synonyms": [],
+          "default_time_column": "ExamDate"
+        }
+      ],
+      "dimensions": [
+        {
+          "name": "FirstName",
+          "source_table": "school_students",
+          "column": "FirstName",
+          "display_name": "FirstName",
+          "synonyms": []
+        },
+        {
+          "name": "LastName",
+          "source_table": "school_students",
+          "column": "LastName",
+          "display_name": "LastName",
+          "synonyms": []
+        },
+        {
+          "name": "Address",
+          "source_table": "school_students",
+          "column": "Address",
+          "display_name": "Address",
+          "synonyms": []
+        },
+        {
+          "name": "Email",
+          "source_table": "school_students",
+          "column": "Email",
+          "display_name": "Email",
+          "synonyms": []
+        },
+        {
+          "name": "SubjectName",
+          "source_table": "school_subjects",
+          "column": "SubjectName",
+          "display_name": "SubjectName",
+          "synonyms": []
+        }
+      ],
+      "business_terms": [],
+      "time_rules": [],
+      "sensitive_fields": [],
+      "drilldown_rules": [],
+      "role_policies": [],
+      "default_entity_table": "school_marks"
+    }
+  },
+  "cases": [
+    {
+      "question": "筛选每个科目中成绩排名前三的学生，计算这些学生的平均分及对应科目名称。",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 2,
+        "falcon_db_id": "16",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with StudentSubjectMax as (\n    select\n        m.studentid,\n        m.subjectid,\n        max(cast(m.markobtained as int)) as max_score\n    from\n        school_marks m\n        inner join school_subjects sub on m.subjectid = sub.subjectid\n    group by\n        m.studentid,\n        m.subjectid\n),\nRankedStudents as (\n    select\n        studentid,\n        subjectid,\n        max_score,\n        row_number() over (\n            partition by subjectid\n            order by\n                max_score desc,\n                studentid asc\n        ) as rank\n    from\n        StudentSubjectMax\n),\nTopStudents as (\n    select\n        studentid,\n        subjectid,\n        max_score\n    from\n        RankedStudents\n    where\n        rank <= 3\n)\nselect\n    sub.subjectname as `科目名称`,\n    avg(ts.max_score) as `平均分`\nfrom\n    TopStudents ts\n    inner join school_subjects sub on ts.subjectid = sub.subjectid\ngroup by\n    sub.subjectname",
+      "expected_result": [
+        {
+          "科目名称": "Biology",
+          "平均分": "94.5"
+        },
+        {
+          "科目名称": "Computer Science",
+          "平均分": "82.5"
+        },
+        {
+          "科目名称": "English",
+          "平均分": "80.0"
+        },
+        {
+          "科目名称": "Geography",
+          "平均分": "94.5"
+        },
+        {
+          "科目名称": "History",
+          "平均分": "83.5"
+        },
+        {
+          "科目名称": "Mathematics",
+          "平均分": "80.5"
+        },
+        {
+          "科目名称": "Physics",
+          "平均分": "89.5"
+        },
+        {
+          "科目名称": "Science",
+          "平均分": "90.0"
+        },
+        {
+          "科目名称": "Chemistry",
+          "平均分": "89.0"
+        },
+        {
+          "科目名称": "Swahili",
+          "平均分": "73.0"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "找出各科平均分高于全校总平均分且教师年龄大于40岁（截止2025年12月31号）的科目名称及其平均分",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 3,
+        "falcon_db_id": "16",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH school_avg AS (\n    SELECT\n        AVG(CAST(markobtained AS REAL)) AS avg_mark\n    FROM\n        school_marks\n),\nteacher_age AS (\n    SELECT\n        teacherid\n    FROM\n        school_teachers\n    WHERE\n        (julianday('2025-12-31') - julianday(dateofbirth)) / 365 > 40\n),\nfiltered_marks AS (\n    SELECT\n        m.subjectid,\n        m.markobtained\n    FROM\n        school_marks m\n        INNER JOIN teacher_age t ON m.teacherid = t.teacherid\n),\nsubject_avg AS (\n    SELECT\n        subjectid,\n        AVG(CAST(markobtained AS REAL)) AS subject_avg_mark\n    FROM\n        filtered_marks\n    GROUP BY\n        subjectid\n)\nSELECT\n    s.subjectname AS `科目名称`,\n    sa.subject_avg_mark AS `平均分`\nFROM\n    subject_avg sa\n    INNER JOIN school_subjects s ON sa.subjectid = s.subjectid\nWHERE\n    sa.subject_avg_mark > (\n        SELECT\n            avg_mark\n        FROM\n            school_avg\n    )",
+      "expected_result": [
+        {
+          "科目名称": "Science",
+          "平均分": "90.0"
+        },
+        {
+          "科目名称": "Physics",
+          "平均分": "89.5"
+        },
+        {
+          "科目名称": "Biology",
+          "平均分": "94.5"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "找出每位老师所教学生中成绩高于全校平均成绩的学生数量，并列出老师ID及其学生人数排名。",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 30,
+        "falcon_db_id": "16",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with avg_mark as (\n select\n avg(cast(markobtained as REAL)) as avg\n from\n school_marks\n),\nhigh_marks as (\n select\n m.teacherid,\n m.studentid\n from\n school_marks m\n where\n cast(m.markobtained as REAL) > (\n select\n avg\n from\n avg_mark\n )\n),\nteacher_student_count as (\n select\n teacherid,\n count(distinct studentid) as high_score_students\n from\n high_marks\n group by\n teacherid\n),\nteacher_info as (\n select\n t.teacherid,\n t.firstname,\n t.lastname,\n t.email,\n t.contactnumber,\n t.dateofbirth,\n t.address,\n coalesce(ts.high_score_students, 0) as high_score_students\n from\n school_teachers t\n left join teacher_student_count ts on t.teacherid = ts.teacherid\n)\nselect\n teacherid as teacherid,\n high_score_students as high_score_students,\n rank() over (\n order by\n high_score_students desc\n ) as rank\nfrom\n teacher_info",
+      "expected_result": [
+        {
+          "teacherid": "3",
+          "high_score_students": "2",
+          "rank": "1"
+        },
+        {
+          "teacherid": "5",
+          "high_score_students": "2",
+          "rank": "1"
+        },
+        {
+          "teacherid": "8",
+          "high_score_students": "2",
+          "rank": "1"
+        },
+        {
+          "teacherid": "9",
+          "high_score_students": "2",
+          "rank": "1"
+        },
+        {
+          "teacherid": "10",
+          "high_score_students": "2",
+          "rank": "1"
+        },
+        {
+          "teacherid": "4",
+          "high_score_students": "1",
+          "rank": "6"
+        },
+        {
+          "teacherid": "1",
+          "high_score_students": "0",
+          "rank": "7"
+        },
+        {
+          "teacherid": "2",
+          "high_score_students": "0",
+          "rank": "7"
+        },
+        {
+          "teacherid": "6",
+          "high_score_students": "0",
+          "rank": "7"
+        },
+        {
+          "teacherid": "7",
+          "high_score_students": "0",
+          "rank": "7"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "统计教师Joseph所教学生的斯瓦希里语科目平均分，并列出高于平均分的学生成绩？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 58,
+        "falcon_db_id": "16",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with -- 获取教师Joseph的teacherid\nteachers_cte as (\n    select\n        teacherid\n    from\n        school_teachers\n    where\n        firstname = 'Joseph'\n),\n-- 获取斯瓦希里语科目subjectid\nsubjects_cte as (\n    select\n        subjectid\n    from\n        school_subjects\n    where\n        subjectname = 'Swahili'\n),\n-- 关联成绩表和学生表\nbase_data as (\n    select\n        m.markobtained,\n        m.studentid,\n        s.firstname,\n        s.lastname\n    from\n        school_marks m\n        inner join teachers_cte t on m.teacherid = t.teacherid\n        inner join subjects_cte sub on m.subjectid = sub.subjectid\n        inner join school_students s on m.studentid = s.studentid\n),\n-- 计算科学科目平均分\navg_score as (\n    select\n        avg(CAST(markobtained AS REAL)) as avg_mark\n    from\n        base_data\n) -- 筛选高于平均分的记录\nselect\n    markobtained as `markobtained`,\n    studentid as `studentid`,\n    firstname as `firstname`,\n    lastname as `lastname`\nfrom\n    base_data\nwhere\n    CAST(markobtained AS REAL) > (select avg_mark from avg_score)",
+      "expected_result": [
+        {
+          "markobtained": "75",
+          "firstname": "John",
+          "lastname": "Makori"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "各科目成绩排名前两位的学生姓名和成绩是什么？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 70,
+        "falcon_db_id": "16",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with cte_student_marks as (\n    select\n        s.subjectid,\n        s.subjectname,\n        m.markobtained,\n        m.studentid,\n        st.firstname,\n        st.lastname\n    from\n        school_marks m\n        join school_subjects s on m.subjectid = s.subjectid\n        join school_students st on m.studentid = trim(st.studentid)\n),\ncte_ranked_marks as (\n    select\n        subjectname,\n        concat(firstname, ' ', lastname) as student_fullname,\n        CAST(markobtained AS INTEGER) as markobtained,\n        row_number() over (\n            partition by subjectid\n            order by CAST(markobtained AS INTEGER) desc\n        ) as ranking\n    from\n        cte_student_marks\n)\nselect\n    subjectname as `科目名称`,\n    student_fullname as `学生姓名`,\n    markobtained as `成绩`\nfrom\n    cte_ranked_marks\nwhere\n    ranking <= 2",
+      "expected_result": [
+        {
+          "科目名称": "Mathematics",
+          "学生姓名": "John Makori",
+          "成绩": "85"
+        },
+        {
+          "科目名称": "Mathematics",
+          "学生姓名": "Amina Njoroge",
+          "成绩": "76"
+        },
+        {
+          "科目名称": "Biology",
+          "学生姓名": "Amina Njoroge",
+          "成绩": "96"
+        },
+        {
+          "科目名称": "Biology",
+          "学生姓名": "John Makori",
+          "成绩": "93"
+        },
+        {
+          "科目名称": "English",
+          "学生姓名": "Amina Njoroge",
+          "成绩": "82"
+        },
+        {
+          "科目名称": "English",
+          "学生姓名": "John Makori",
+          "成绩": "78"
+        },
+        {
+          "科目名称": "Science",
+          "学生姓名": "John Makori",
+          "成绩": "92"
+        },
+        {
+          "科目名称": "Science",
+          "学生姓名": "Amina Njoroge",
+          "成绩": "88"
+        },
+        {
+          "科目名称": "History",
+          "学生姓名": "John Makori",
+          "成绩": "88"
+        },
+        {
+          "科目名称": "History",
+          "学生姓名": "Amina Njoroge",
+          "成绩": "79"
+        },
+        {
+          "科目名称": "Geography",
+          "学生姓名": "John Makori",
+          "成绩": "95"
+        },
+        {
+          "科目名称": "Geography",
+          "学生姓名": "Amina Njoroge",
+          "成绩": "94"
+        },
+        {
+          "科目名称": "Computer Science",
+          "学生姓名": "Amina Njoroge",
+          "成绩": "85"
+        },
+        {
+          "科目名称": "Computer Science",
+          "学生姓名": "John Makori",
+          "成绩": "80"
+        },
+        {
+          "科目名称": "Swahili",
+          "学生姓名": "John Makori",
+          "成绩": "75"
+        },
+        {
+          "科目名称": "Swahili",
+          "学生姓名": "Amina Njoroge",
+          "成绩": "71"
+        },
+        {
+          "科目名称": "Physics",
+          "学生姓名": "Amina Njoroge",
+          "成绩": "90"
+        },
+        {
+          "科目名称": "Physics",
+          "学生姓名": "John Makori",
+          "成绩": "89"
+        },
+        {
+          "科目名称": "Chemistry",
+          "学生姓名": "John Makori",
+          "成绩": "91"
+        },
+        {
+          "科目名称": "Chemistry",
+          "学生姓名": "Amina Njoroge",
+          "成绩": "87"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "统计不同地区学生成绩超过该地区平均分的前两名学生信息",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 95,
+        "falcon_db_id": "16",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH StudentMarks AS (\n    SELECT\n        s.address,\n        s.firstname,\n        s.lastname,\n        s.studentid,\n        m.markobtained\n    FROM\n        school_students s\n        JOIN school_marks m ON s.studentid = m.studentid\n),\nRegionAverage AS (\n    SELECT\n        address,\n        AVG(CAST(markobtained AS INTEGER)) AS avg_mark\n    FROM\n        StudentMarks\n    GROUP BY\n        address\n),\nRankedStudents AS (\n    SELECT\n        sm.address,\n        sm.firstname,\n        sm.lastname,\n        sm.studentid,\n        sm.markobtained,\n        ROW_NUMBER() OVER (\n            PARTITION BY sm.address\n            ORDER BY\n                CAST(sm.markobtained AS INTEGER) DESC\n        ) AS rn\n    FROM\n        StudentMarks sm\n        JOIN RegionAverage ra ON sm.address = ra.address\n    WHERE\n        CAST(sm.markobtained AS INTEGER) > ra.avg_mark\n)\nSELECT\n    rs.address AS `地区`,\n    rs.firstname AS `名字`,\n    rs.lastname AS `姓氏`,\n    rs.studentid AS `学生ID`,\n    rs.markobtained AS `成绩`\nFROM\n    RankedStudents rs\nWHERE\n    rs.rn <= 2",
+      "expected_result": [
+        {
+          "地区": "Nairobi, Kenya",
+          "名字": "John",
+          "姓氏": "Makori",
+          "学生id": "1",
+          "成绩": "95"
+        },
+        {
+          "地区": "Nairobi, Kenya",
+          "名字": "John",
+          "姓氏": "Makori",
+          "学生id": "1",
+          "成绩": "93"
+        },
+        {
+          "地区": "Nakuru, Kenya",
+          "名字": "Amina",
+          "姓氏": "Njoroge",
+          "学生id": "2",
+          "成绩": "96"
+        },
+        {
+          "地区": "Nakuru, Kenya",
+          "名字": "Amina",
+          "姓氏": "Njoroge",
+          "学生id": "2",
+          "成绩": "94"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些学生的总成绩超过90分并显示他们的地址",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 119,
+        "falcon_db_id": "16",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with student_total_marks as (\n    select\n        studentid,\n        sum(CAST(markobtained AS INTEGER)) as total_marks\n    from\n        school_marks\n    group by\n        studentid\n    having\n        sum(CAST(markobtained AS INTEGER)) > 90\n)\nselect\n    concat(s.firstname, ' ', s.lastname) as `student_fullname`,\n    s.address as `address`\nfrom\n    student_total_marks tm\n    join school_students s on tm.studentid = s.studentid",
+      "expected_result": [
+        {
+          "student_fullname": "John Makori",
+          "address": "Nairobi, Kenya"
+        },
+        {
+          "student_fullname": "Amina Njoroge",
+          "address": "Nakuru, Kenya"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些科目平均分低于75分且参与学生少于3人？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 122,
+        "falcon_db_id": "16",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH SubjectStats AS (\n    SELECT \n        subjectid,\n        AVG(CAST(markobtained AS REAL)) AS avg_mark,\n        COUNT(DISTINCT studentid) AS student_count\n    FROM \n        school_marks\n    GROUP BY \n        subjectid\n)\nSELECT \n    s.subjectname AS `科目名称`\nFROM \n    SubjectStats ss\nJOIN \n    school_subjects s \nON \n    ss.subjectid = s.subjectid\nWHERE \n    ss.avg_mark < 75 \n    AND ss.student_count < 3",
+      "expected_result": [
+        {
+          "科目名称": "Swahili"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "列出每位学生各科最新考试的最高分，并筛选出排名第一的科目，最后统计每个学生的高分科目数是否超过两门。",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 125,
+        "falcon_db_id": "16",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with LatestExam as (\n    select \n        studentid,\n        subjectid,\n        max(examdate) as latest_examdate\n    from \n        school_marks\n    group by \n        studentid, \n        subjectid\n),\nMaxMarks as (\n    select \n        m.studentid,\n        m.subjectid,\n        max(cast(m.markobtained as int)) as max_mark\n    from \n        school_marks m\n    inner join LatestExam le \n        on m.studentid = le.studentid \n        and m.subjectid = le.subjectid \n        and m.examdate = le.latest_examdate\n    group by \n        m.studentid, \n        m.subjectid\n),\nStudentSubjects as (\n    select \n        mm.studentid,\n        mm.subjectid,\n        sub.subjectname,\n        mm.max_mark\n    from \n        MaxMarks mm\n    inner join school_subjects sub \n        on mm.subjectid = sub.subjectid\n),\nRankedSubjects as (\n    select \n        studentid,\n        subjectid,\n        subjectname,\n        max_mark,\n        dense_rank() over (partition by subjectid order by max_mark desc) as rank_num\n    from \n        StudentSubjects\n),\nTopSubjects as (\n    select \n        studentid,\n        count(*) as high_score_count\n    from \n        RankedSubjects\n    where \n        rank_num = 1\n    group by \n        studentid\n)\nselect \n    st.studentid as `studentid`,\n    st.firstname as `firstname`,\n    st.lastname as `lastname`,\n    ts.high_score_count as `high_score_subject_count`,\n    case \n        when ts.high_score_count > 2 then 'Yes' \n        else 'No' \n    end as `exceeds_two`\nfrom \n    TopSubjects ts\ninner join school_students st \n    on ts.studentid = st.studentid",
+      "expected_result": [
+        {
+          "studentid": "1",
+          "firstname": "John",
+          "lastname": "Makori",
+          "high_score_subject_count": "6",
+          "exceeds_two": "Yes"
+        },
+        {
+          "studentid": "2",
+          "firstname": "Amina",
+          "lastname": "Njoroge",
+          "high_score_subject_count": "4",
+          "exceeds_two": "Yes"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "找出每位老师所教学生中成绩最高的学生及其科目，并显示老师姓名和科目名称。",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 165,
+        "falcon_db_id": "16",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with joined_marks as (\n    select\n        m.teacherid,\n        m.studentid,\n        m.subjectid,\n        cast(m.markobtained as int) as markobtained,\n        t.firstname as teacher_firstname,\n        t.lastname as teacher_lastname\n    from\n        school_marks m\n        join school_teachers t on m.teacherid = t.teacherid\n),\nstudent_max_marks as (\n    select\n        teacherid,\n        teacher_firstname,\n        teacher_lastname,\n        studentid,\n        max(markobtained) as max_mark\n    from\n        joined_marks\n    group by\n        teacherid,\n        teacher_firstname,\n        teacher_lastname,\n        studentid\n),\nranked_records as (\n    select\n        jm.teacherid,\n        smm.teacher_firstname,\n        smm.teacher_lastname,\n        s.studentid,\n        s.firstname as student_firstname,\n        s.lastname as student_lastname,\n        jm.markobtained,\n        sub.subjectname,\n        row_number() over (\n            partition by jm.teacherid\n            order by\n                jm.markobtained desc\n        ) as rn\n    from\n        student_max_marks smm\n        join joined_marks jm on smm.teacherid = jm.teacherid\n        and smm.studentid = jm.studentid\n        and smm.max_mark = jm.markobtained\n        join school_students s on jm.studentid = s.studentid\n        join school_subjects sub on jm.subjectid = sub.subjectid\n)\nselect\n    concat(teacher_firstname, ' ', teacher_lastname) as `老师姓名`,\n    concat(student_firstname, ' ', student_lastname) as `学生姓名`,\n    markobtained as `成绩`,\n    subjectname as `科目名称`\nfrom\n    ranked_records\nwhere\n    rn = 1",
+      "expected_result": [
+        {
+          "老师姓名": "David Mwangi",
+          "学生姓名": "John Makori",
+          "成绩": "85",
+          "科目名称": "Mathematics"
+        },
+        {
+          "老师姓名": "Aisha Said",
+          "学生姓名": "Amina Njoroge",
+          "成绩": "96",
+          "科目名称": "Biology"
+        },
+        {
+          "老师姓名": "Grace Kimani",
+          "学生姓名": "Amina Njoroge",
+          "成绩": "82",
+          "科目名称": "English"
+        },
+        {
+          "老师姓名": "Mohammed Abdi",
+          "学生姓名": "John Makori",
+          "成绩": "92",
+          "科目名称": "Science"
+        },
+        {
+          "老师姓名": "Alice Wambua",
+          "学生姓名": "John Makori",
+          "成绩": "88",
+          "科目名称": "History"
+        },
+        {
+          "老师姓名": "Peter Njoroge",
+          "学生姓名": "John Makori",
+          "成绩": "95",
+          "科目名称": "Geography"
+        },
+        {
+          "老师姓名": "Amina Omar",
+          "学生姓名": "Amina Njoroge",
+          "成绩": "85",
+          "科目名称": "Computer Science"
+        },
+        {
+          "老师姓名": "Joseph Kassim",
+          "学生姓名": "John Makori",
+          "成绩": "75",
+          "科目名称": "Swahili"
+        },
+        {
+          "老师姓名": "Wanjiru Kamau",
+          "学生姓名": "Amina Njoroge",
+          "成绩": "90",
+          "科目名称": "Physics"
+        },
+        {
+          "老师姓名": "Moses Tewolde",
+          "学生姓名": "John Makori",
+          "成绩": "91",
+          "科目名称": "Chemistry"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些学生在所有科目中总成绩超过850分且考试次数不小于10次？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 224,
+        "falcon_db_id": "16",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH science_subject AS (\n    SELECT \n        subjectid\n    FROM \n        school_subjects\n), \n\nfiltered_marks AS (\n    SELECT \n        m.studentid,\n        CAST(m.markobtained AS INTEGER) as mark_value\n    FROM \n        school_marks m\n    INNER JOIN science_subject s\n        ON m.subjectid = s.subjectid\n),\n\nstudent_stats AS (\n    SELECT \n        studentid,\n        SUM(mark_value) as total_marks,\n        COUNT(*) as exam_count\n    FROM \n        filtered_marks\n    GROUP BY \n        studentid\n    HAVING \n        SUM(mark_value) > 850\n        AND COUNT(*) >= 10\n)\n\nSELECT \n    st.studentid as `学生id`\nFROM \n    school_students st\nINNER JOIN student_stats ss\n    ON st.studentid = ss.studentid",
+      "expected_result": [
+        {
+          "学生id": "1"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些教师所教学生平均分高于85？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 228,
+        "falcon_db_id": "16",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with TeacherStudentAvg as (\n    select \n        m.teacherid,\n        avg(CAST(m.markobtained AS REAL)) as student_avg\n    from \n        school_marks m\n    inner join \n        school_students s \n    on \n        m.studentid = s.studentid\n    group by \n        m.teacherid\n    having \n        avg(CAST(m.markobtained AS REAL)) > 85\n)\nselect distinct\n    concat(t.firstname,' ',t.lastname) as `教师姓名`\nfrom \n    school_teachers t\ninner join \n    TeacherStudentAvg a \non \n    t.teacherid = a.teacherid",
+      "expected_result": [
+        {
+          "教师姓名": "Mohammed Abdi"
+        },
+        {
+          "教师姓名": "Wanjiru Kamau"
+        },
+        {
+          "教师姓名": "Peter Njoroge"
+        },
+        {
+          "教师姓名": "Aisha Said"
+        },
+        {
+          "教师姓名": "Moses Tewolde"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "各科考试最高分对应的任课教师是谁？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 269,
+        "falcon_db_id": "16",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with max_marks as (\n    select\n        subjectid,\n        max(CAST(markobtained AS INTEGER)) as max_mark\n    from\n        school_marks\n    group by\n        subjectid\n),\nranked_marks as (\n    select\n        m.subjectid,\n        m.markobtained,\n        m.teacherid,\n        row_number() over (\n            partition by m.subjectid\n            order by CAST(m.markobtained AS INTEGER) desc\n        ) as rn\n    from\n        school_marks m\n    inner join\n        max_marks mm\n        on m.subjectid = mm.subjectid\n        and CAST(m.markobtained AS INTEGER) = mm.max_mark\n)\nselect\n    s.subjectname as `科目名称`,\n    rm.markobtained as `最高分数`,\n    concat(t.firstname,' ',t.lastname) as `教师姓名`\nfrom\n    ranked_marks rm\ninner join\n    school_subjects s\n    on rm.subjectid = s.subjectid\ninner join\n    school_teachers t\n    on rm.teacherid = t.teacherid\nwhere\n    rm.rn = 1",
+      "expected_result": [
+        {
+          "科目名称": "Mathematics",
+          "最高分数": "85",
+          "教师姓名": "David Mwangi"
+        },
+        {
+          "科目名称": "Biology",
+          "最高分数": "96",
+          "教师姓名": "Aisha Said"
+        },
+        {
+          "科目名称": "English",
+          "最高分数": "82",
+          "教师姓名": "Grace Kimani"
+        },
+        {
+          "科目名称": "Science",
+          "最高分数": "92",
+          "教师姓名": "Mohammed Abdi"
+        },
+        {
+          "科目名称": "History",
+          "最高分数": "88",
+          "教师姓名": "Alice Wambua"
+        },
+        {
+          "科目名称": "Geography",
+          "最高分数": "95",
+          "教师姓名": "Peter Njoroge"
+        },
+        {
+          "科目名称": "Computer Science",
+          "最高分数": "85",
+          "教师姓名": "Amina Omar"
+        },
+        {
+          "科目名称": "Swahili",
+          "最高分数": "75",
+          "教师姓名": "Joseph Kassim"
+        },
+        {
+          "科目名称": "Physics",
+          "最高分数": "90",
+          "教师姓名": "Wanjiru Kamau"
+        },
+        {
+          "科目名称": "Chemistry",
+          "最高分数": "91",
+          "教师姓名": "Moses Tewolde"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "不同教师所教科目中学生成绩的平均分是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 271,
+        "falcon_db_id": "16",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with cte_teacher_marks as (\n    select\n        m.teacherid,\n        m.subjectid,\n        CAST(m.markobtained AS REAL) as mark_value\n    from\n        school_marks m\n        join school_subjects s on m.subjectid = s.subjectid\n        join school_teachers t on m.teacherid = t.teacherid\n)\nselect\n    concat(t.lastname, ' ', t.firstname) as `教师姓名`,\n    s.subjectname as `科目名称`,\n    avg(ct.mark_value) as `平均分`\nfrom\n    cte_teacher_marks ct\n    join school_teachers t on ct.teacherid = t.teacherid\n    join school_subjects s on ct.subjectid = s.subjectid\ngroup by\n    `教师姓名`,\n    `科目名称`",
+      "expected_result": [
+        {
+          "教师姓名": "Abdi Mohammed",
+          "科目名称": "Science",
+          "平均分": "90.0"
+        },
+        {
+          "教师姓名": "Kamau Wanjiru",
+          "科目名称": "Physics",
+          "平均分": "89.5"
+        },
+        {
+          "教师姓名": "Kassim Joseph",
+          "科目名称": "Swahili",
+          "平均分": "73.0"
+        },
+        {
+          "教师姓名": "Kimani Grace",
+          "科目名称": "English",
+          "平均分": "80.0"
+        },
+        {
+          "教师姓名": "Mwangi David",
+          "科目名称": "Mathematics",
+          "平均分": "80.5"
+        },
+        {
+          "教师姓名": "Njoroge Peter",
+          "科目名称": "Geography",
+          "平均分": "94.5"
+        },
+        {
+          "教师姓名": "Omar Amina",
+          "科目名称": "Computer Science",
+          "平均分": "82.5"
+        },
+        {
+          "教师姓名": "Said Aisha",
+          "科目名称": "Biology",
+          "平均分": "94.5"
+        },
+        {
+          "教师姓名": "Tewolde Moses",
+          "科目名称": "Chemistry",
+          "平均分": "89.0"
+        },
+        {
+          "教师姓名": "Wambua Alice",
+          "科目名称": "History",
+          "平均分": "83.5"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何统计来自肯尼亚的教师所教学生的各科平均分？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 287,
+        "falcon_db_id": "16",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with kenyan_teachers as (\n    select \n        teacherid\n    from \n        school_teachers\n    where \n        address like '%Kenya%'\n)\nselect\n    s.subjectname as `科目名称`,\n    avg(CAST(m.markobtained AS REAL)) as `平均分`\nfrom\n    school_marks m\n    join kenyan_teachers kt on m.teacherid = kt.teacherid\n    join school_subjects s on m.subjectid = s.subjectid\ngroup by\n    s.subjectname",
+      "expected_result": [
+        {
+          "科目名称": "Geography",
+          "平均分": "94.5"
+        },
+        {
+          "科目名称": "Mathematics",
+          "平均分": "80.5"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何比较学生数学成绩与所在城市其他学生的平均分差异？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 296,
+        "falcon_db_id": "16",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH math_student_marks AS (\n    SELECT\n        m.studentid,\n        m.markobtained,\n        s.address\n    FROM\n        school_marks m\n        JOIN school_subjects sub ON m.subjectid = sub.subjectid\n        JOIN school_students s ON m.studentid = s.studentid\n    WHERE\n        sub.subjectname = 'Mathematics'\n),\ncity_avg_marks AS (\n    SELECT\n        CASE \n            WHEN instr(t1.address, ',') > 0 \n            THEN substr(t1.address, 1, instr(t1.address, ',') - 1)\n            ELSE t1.address\n        END as city,\n        AVG(CAST(t1.markobtained AS REAL)) as avg_score\n    FROM\n        math_student_marks t1\n    GROUP BY\n        CASE \n            WHEN instr(t1.address, ',') > 0 \n            THEN substr(t1.address, 1, instr(t1.address, ',') - 1)\n            ELSE t1.address\n        END\n)\nSELECT\n    s.studentid as `学生id`,\n    CAST(m.markobtained AS REAL) - c.avg_score as `分数差异`\nFROM\n    math_student_marks m\n    JOIN school_students s ON m.studentid = s.studentid\n    JOIN city_avg_marks c ON \n        CASE \n            WHEN instr(m.address, ',') > 0 \n            THEN substr(m.address, 1, instr(m.address, ',') - 1)\n            ELSE m.address\n        END = c.city",
+      "expected_result": [
+        {
+          "学生姓名": "John Makori",
+          "分数差异": "0.0"
+        },
+        {
+          "学生姓名": "Amina Njoroge",
+          "分数差异": "0.0"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    }
+  ]
+}

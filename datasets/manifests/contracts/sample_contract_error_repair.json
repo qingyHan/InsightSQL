@@ -1,0 +1,33 @@
+{
+  "contract_name": "sample_contract_error_repair",
+  "version": "1.0",
+  "description": "用于 Error -> Repair 微调、修复策略评测和失败案例归档的统一样本契约。",
+  "required_fields": {
+    "sample_id": "string，样本唯一标识",
+    "source_type": "string，样本来源",
+    "target_ir": "object，原始 IR",
+    "grounding_context": "object，出错前的 grounding 摘要",
+    "broken_sql": "string，原始错误 SQL",
+    "error_type": "string，如 syntax/object_not_found/permission/empty_result/join_path",
+    "error_message": "string，执行阶段返回的原始报错",
+    "repair_decision": {
+      "strategy": "string，如 retry_regenerate/column_mapping/join_path_switch/time_expand/ask_clarification",
+      "reason": "string",
+      "requires_replan": "boolean"
+    },
+    "repaired_sql": "string|null，修复后 SQL，如无法修复则为 null",
+    "repair_result": "string，如 fixed/failed/escalated"
+  },
+  "optional_fields": {
+    "repair_trace": "object[]",
+    "final_execution_status": "string|null",
+    "final_error_message": "string|null",
+    "review_notes": "string"
+  },
+  "validation_rules": [
+    "broken_sql 不允许为空",
+    "error_type 必须明确归类",
+    "repair_result=fixed 时 repaired_sql 不能为空",
+    "repair_result=escalated 时 requires_replan 或人工介入说明必须存在"
+  ]
+}

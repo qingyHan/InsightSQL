@@ -1,0 +1,4031 @@
+{
+  "name": "falcon-dev-9",
+  "description": "Falcon benchmark dev split, database 9 (8 questions)",
+  "environment": {
+    "datasource": {
+      "name": "falcon-9",
+      "db_type": "sqlite",
+      "database_name": "datasets/falcon/dev_data/dev_databases/9/9.sqlite"
+    },
+    "semantic_config": {
+      "metrics": [
+        {
+          "name": "year",
+          "expression": "SUM(year)",
+          "source_table": "internet_users_data",
+          "display_name": "year",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "cellular subscription",
+          "expression": "SUM(cellular_subscription)",
+          "source_table": "internet_users_data",
+          "display_name": "cellular subscription",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "internet users",
+          "expression": "SUM(internet_users)",
+          "source_table": "internet_users_data",
+          "display_name": "internet users",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "no of internet users",
+          "expression": "SUM(no_of_internet_users)",
+          "source_table": "internet_users_data",
+          "display_name": "no of internet users",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "broadband subscription",
+          "expression": "SUM(broadband_subscription)",
+          "source_table": "internet_users_data",
+          "display_name": "broadband subscription",
+          "synonyms": [],
+          "default_time_column": null
+        }
+      ],
+      "dimensions": [
+        {
+          "name": "entity",
+          "source_table": "internet_users_data",
+          "column": "entity",
+          "display_name": "entity",
+          "synonyms": []
+        },
+        {
+          "name": "code",
+          "source_table": "internet_users_data",
+          "column": "code",
+          "display_name": "code",
+          "synonyms": []
+        }
+      ],
+      "business_terms": [],
+      "time_rules": [],
+      "sensitive_fields": [],
+      "drilldown_rules": [],
+      "role_policies": [],
+      "default_entity_table": "internet_users_data"
+    }
+  },
+  "cases": [
+    {
+      "question": "哪些国家的互联网用户渗透率在连续三年内增长超过50%？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 51,
+        "falcon_db_id": "9",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with yearly_data as (\n  select\n    entity,\n    cast(year as int) as year,\n    CAST(no_of_internet_users AS INTEGER) as current_users\n  from\n    internet_users_data\n  where\n    year is not null\n    and year != ''\n    and no_of_internet_users is not null\n    and no_of_internet_users != ''\n),\ngrowth_rates as (\n  select\n    entity,\n    year,\n    (\n      current_users - lag(current_users) over (\n        partition by entity\n        order by\n          year\n      )\n    ) * 100.0 / nullif(\n      lag(current_users) over (\n        partition by entity\n        order by\n          year\n      ),\n      0\n    ) as growth_rate\n  from\n    yearly_data\n)\nselect\n  distinct gr1.entity as `国家`\nfrom\n  growth_rates gr1\n  inner join growth_rates gr2 on gr1.entity = gr2.entity\n  and gr2.year = gr1.year + 1\n  inner join growth_rates gr3 on gr2.entity = gr3.entity\n  and gr3.year = gr2.year + 1\nwhere\n  gr1.growth_rate > 50\n  and gr2.growth_rate > 50\n  and gr3.growth_rate > 50",
+      "expected_result": [
+        {
+          "国家": "Albania"
+        },
+        {
+          "国家": "Algeria"
+        },
+        {
+          "国家": "Angola"
+        },
+        {
+          "国家": "Argentina"
+        },
+        {
+          "国家": "Azerbaijan"
+        },
+        {
+          "国家": "Bahamas"
+        },
+        {
+          "国家": "Bahrain"
+        },
+        {
+          "国家": "Bangladesh"
+        },
+        {
+          "国家": "Barbados"
+        },
+        {
+          "国家": "Belarus"
+        },
+        {
+          "国家": "Belgium"
+        },
+        {
+          "国家": "Belize"
+        },
+        {
+          "国家": "Benin"
+        },
+        {
+          "国家": "Bhutan"
+        },
+        {
+          "国家": "Botswana"
+        },
+        {
+          "国家": "Brazil"
+        },
+        {
+          "国家": "Bulgaria"
+        },
+        {
+          "国家": "Burundi"
+        },
+        {
+          "国家": "Cambodia"
+        },
+        {
+          "国家": "Cameroon"
+        },
+        {
+          "国家": "Canada"
+        },
+        {
+          "国家": "Cape Verde"
+        },
+        {
+          "国家": "Central African Republic"
+        },
+        {
+          "国家": "Chad"
+        },
+        {
+          "国家": "Chile"
+        },
+        {
+          "国家": "China"
+        },
+        {
+          "国家": "Colombia"
+        },
+        {
+          "国家": "Comoros"
+        },
+        {
+          "国家": "Congo"
+        },
+        {
+          "国家": "Costa Rica"
+        },
+        {
+          "国家": "Cote d'Ivoire"
+        },
+        {
+          "国家": "Croatia"
+        },
+        {
+          "国家": "Cuba"
+        },
+        {
+          "国家": "Cyprus"
+        },
+        {
+          "国家": "Democratic Republic of Congo"
+        },
+        {
+          "国家": "Dominican Republic"
+        },
+        {
+          "国家": "Ecuador"
+        },
+        {
+          "国家": "Egypt"
+        },
+        {
+          "国家": "El Salvador"
+        },
+        {
+          "国家": "Equatorial Guinea"
+        },
+        {
+          "国家": "Estonia"
+        },
+        {
+          "国家": "Ethiopia"
+        },
+        {
+          "国家": "Faeroe Islands"
+        },
+        {
+          "国家": "Fiji"
+        },
+        {
+          "国家": "France"
+        },
+        {
+          "国家": "French Polynesia"
+        },
+        {
+          "国家": "Gabon"
+        },
+        {
+          "国家": "Georgia"
+        },
+        {
+          "国家": "Germany"
+        },
+        {
+          "国家": "Greece"
+        },
+        {
+          "国家": "Greenland"
+        },
+        {
+          "国家": "Grenada"
+        },
+        {
+          "国家": "Guam"
+        },
+        {
+          "国家": "Guatemala"
+        },
+        {
+          "国家": "Guinea"
+        },
+        {
+          "国家": "Guyana"
+        },
+        {
+          "国家": "Haiti"
+        },
+        {
+          "国家": "Honduras"
+        },
+        {
+          "国家": "Hong Kong"
+        },
+        {
+          "国家": "Hungary"
+        },
+        {
+          "国家": "Iceland"
+        },
+        {
+          "国家": "India"
+        },
+        {
+          "国家": "Indonesia"
+        },
+        {
+          "国家": "Iran"
+        },
+        {
+          "国家": "Ireland"
+        },
+        {
+          "国家": "Israel"
+        },
+        {
+          "国家": "Italy"
+        },
+        {
+          "国家": "Japan"
+        },
+        {
+          "国家": "Jordan"
+        },
+        {
+          "国家": "Kazakhstan"
+        },
+        {
+          "国家": "Kenya"
+        },
+        {
+          "国家": "Kyrgyzstan"
+        },
+        {
+          "国家": "Laos"
+        },
+        {
+          "国家": "Lebanon"
+        },
+        {
+          "国家": "Lesotho"
+        },
+        {
+          "国家": "Liberia"
+        },
+        {
+          "国家": "Luxembourg"
+        },
+        {
+          "国家": "Macao"
+        },
+        {
+          "国家": "Madagascar"
+        },
+        {
+          "国家": "Malawi"
+        },
+        {
+          "国家": "Malaysia"
+        },
+        {
+          "国家": "Maldives"
+        },
+        {
+          "国家": "Mali"
+        },
+        {
+          "国家": "Malta"
+        },
+        {
+          "国家": "Mauritania"
+        },
+        {
+          "国家": "Mauritius"
+        },
+        {
+          "国家": "Mexico"
+        },
+        {
+          "国家": "Micronesia (country)"
+        },
+        {
+          "国家": "Moldova"
+        },
+        {
+          "国家": "Morocco"
+        },
+        {
+          "国家": "Mozambique"
+        },
+        {
+          "国家": "Namibia"
+        },
+        {
+          "国家": "Nepal"
+        },
+        {
+          "国家": "Netherlands"
+        },
+        {
+          "国家": "New Caledonia"
+        },
+        {
+          "国家": "New Zealand"
+        },
+        {
+          "国家": "Nicaragua"
+        },
+        {
+          "国家": "Niger"
+        },
+        {
+          "国家": "Nigeria"
+        },
+        {
+          "国家": "North America"
+        },
+        {
+          "国家": "North Macedonia"
+        },
+        {
+          "国家": "Norway"
+        },
+        {
+          "国家": "Pakistan"
+        },
+        {
+          "国家": "Panama"
+        },
+        {
+          "国家": "Papua New Guinea"
+        },
+        {
+          "国家": "Paraguay"
+        },
+        {
+          "国家": "Peru"
+        },
+        {
+          "国家": "Philippines"
+        },
+        {
+          "国家": "Poland"
+        },
+        {
+          "国家": "Portugal"
+        },
+        {
+          "国家": "Puerto Rico"
+        },
+        {
+          "国家": "Romania"
+        },
+        {
+          "国家": "Russia"
+        },
+        {
+          "国家": "Rwanda"
+        },
+        {
+          "国家": "Saint Lucia"
+        },
+        {
+          "国家": "Saint Vincent and the Grenadines"
+        },
+        {
+          "国家": "Saudi Arabia"
+        },
+        {
+          "国家": "Senegal"
+        },
+        {
+          "国家": "Seychelles"
+        },
+        {
+          "国家": "Sierra Leone"
+        },
+        {
+          "国家": "Singapore"
+        },
+        {
+          "国家": "Slovakia"
+        },
+        {
+          "国家": "Slovenia"
+        },
+        {
+          "国家": "Somalia"
+        },
+        {
+          "国家": "South Africa"
+        },
+        {
+          "国家": "South Korea"
+        },
+        {
+          "国家": "Spain"
+        },
+        {
+          "国家": "Sri Lanka"
+        },
+        {
+          "国家": "Sudan"
+        },
+        {
+          "国家": "Suriname"
+        },
+        {
+          "国家": "Syria"
+        },
+        {
+          "国家": "Tajikistan"
+        },
+        {
+          "国家": "Tanzania"
+        },
+        {
+          "国家": "Thailand"
+        },
+        {
+          "国家": "Timor"
+        },
+        {
+          "国家": "Trinidad and Tobago"
+        },
+        {
+          "国家": "Tunisia"
+        },
+        {
+          "国家": "Turkey"
+        },
+        {
+          "国家": "Uganda"
+        },
+        {
+          "国家": "Ukraine"
+        },
+        {
+          "国家": "United Arab Emirates"
+        },
+        {
+          "国家": "United Kingdom"
+        },
+        {
+          "国家": "United States"
+        },
+        {
+          "国家": "Uruguay"
+        },
+        {
+          "国家": "Uzbekistan"
+        },
+        {
+          "国家": "Vanuatu"
+        },
+        {
+          "国家": "Venezuela"
+        },
+        {
+          "国家": "Vietnam"
+        },
+        {
+          "国家": "World"
+        },
+        {
+          "国家": "Yemen"
+        },
+        {
+          "国家": "Zimbabwe"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些国家的蜂窝网络订阅用户占比连续三年位居全球前十？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 102,
+        "falcon_db_id": "9",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with annual_rankings as (\n    select \n        entity,\n        code,\n        year,\n        row_number() over (partition by year order by cellular_subscription desc) as rank\n    from \n        internet_users_data\n), top_10_years as (\n    select \n        entity,\n        code,\n        year\n    from \n        annual_rankings\n    where \n        rank <= 10\n), consecutive_groups as (\n    select \n        entity,\n        code,\n        year,\n        year - row_number() over (partition by entity order by year) as grp\n    from \n        top_10_years\n), consecutive_counts as (\n    select \n        entity,\n        code,\n        count(*) as consecutive_count\n    from \n        consecutive_groups\n    group by \n        entity, code, grp\n    having \n        count(*) >= 3\n)\nselect \n    distinct entity as `国家`\nfrom \n    consecutive_counts",
+      "expected_result": [
+        {
+          "国家": "Antigua and Barbuda"
+        },
+        {
+          "国家": "Australia"
+        },
+        {
+          "国家": "Austria"
+        },
+        {
+          "国家": "Bahrain"
+        },
+        {
+          "国家": "British Virgin Islands"
+        },
+        {
+          "国家": "Cayman Islands"
+        },
+        {
+          "国家": "Costa Rica"
+        },
+        {
+          "国家": "Czechia"
+        },
+        {
+          "国家": "Denmark"
+        },
+        {
+          "国家": "Europe and Central Asia"
+        },
+        {
+          "国家": "European Union"
+        },
+        {
+          "国家": "Finland"
+        },
+        {
+          "国家": "High income"
+        },
+        {
+          "国家": "Hong Kong"
+        },
+        {
+          "国家": "Iceland"
+        },
+        {
+          "国家": "Israel"
+        },
+        {
+          "国家": "Italy"
+        },
+        {
+          "国家": "Japan"
+        },
+        {
+          "国家": "Kazakhstan"
+        },
+        {
+          "国家": "Kuwait"
+        },
+        {
+          "国家": "Lithuania"
+        },
+        {
+          "国家": "Luxembourg"
+        },
+        {
+          "国家": "Macao"
+        },
+        {
+          "国家": "Maldives"
+        },
+        {
+          "国家": "Monaco"
+        },
+        {
+          "国家": "Montenegro"
+        },
+        {
+          "国家": "North America"
+        },
+        {
+          "国家": "Norway"
+        },
+        {
+          "国家": "Panama"
+        },
+        {
+          "国家": "Portugal"
+        },
+        {
+          "国家": "Russia"
+        },
+        {
+          "国家": "Saudi Arabia"
+        },
+        {
+          "国家": "Seychelles"
+        },
+        {
+          "国家": "Sweden"
+        },
+        {
+          "国家": "Thailand"
+        },
+        {
+          "国家": "United Arab Emirates"
+        },
+        {
+          "国家": "United Kingdom"
+        },
+        {
+          "国家": "United States"
+        },
+        {
+          "国家": "World"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "2020年全球各国家的互联网用户数是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 104,
+        "falcon_db_id": "9",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH yearly_data AS (\n    SELECT\n        code,\n        entity,\n        CAST(no_of_internet_users AS INTEGER) AS users\n    FROM\n        internet_users_data\n    WHERE\n        year = 2020\n)\nSELECT\n    entity AS `国家名称`,\n    sum(users) AS `2020年互联网用户数`\nFROM\n    yearly_data\ngroup by\n    entity",
+      "expected_result": [
+        {
+          "国家名称": "Afghanistan",
+          "2020年互联网用户数": "7170891"
+        },
+        {
+          "国家名称": "Albania",
+          "2020年互联网用户数": "2071012"
+        },
+        {
+          "国家名称": "Algeria",
+          "2020年互联网用户数": "27331100"
+        },
+        {
+          "国家名称": "Andorra",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Angola",
+          "2020年互联网用户数": "12034256"
+        },
+        {
+          "国家名称": "Antigua and Barbuda",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Argentina",
+          "2020年互联网用户数": "38505807"
+        },
+        {
+          "国家名称": "Armenia",
+          "2020年互联网用户数": "2146572"
+        },
+        {
+          "国家名称": "Aruba",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Australia",
+          "2020年互联网用户数": "23000366"
+        },
+        {
+          "国家名称": "Austria",
+          "2020年互联网用户数": "7796929"
+        },
+        {
+          "国家名称": "Azerbaijan",
+          "2020年互联网用户数": "8701069"
+        },
+        {
+          "国家名称": "Bahamas",
+          "2020年互联网用户数": "353636"
+        },
+        {
+          "国家名称": "Bahrain",
+          "2020年互联网用户数": "1472602"
+        },
+        {
+          "国家名称": "Bangladesh",
+          "2020年互联网用户数": "41520393"
+        },
+        {
+          "国家名称": "Barbados",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Belarus",
+          "2020年互联网用户数": "8197353"
+        },
+        {
+          "国家名称": "Belgium",
+          "2020年互联网用户数": "10582024"
+        },
+        {
+          "国家名称": "Belize",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Benin",
+          "2020年互联网用户数": "3261925"
+        },
+        {
+          "国家名称": "Bermuda",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Bhutan",
+          "2020年互联网用户数": "413294"
+        },
+        {
+          "国家名称": "Bolivia",
+          "2020年互联网用户数": "7154552"
+        },
+        {
+          "国家名称": "Bosnia and Herzegovina",
+          "2020年互联网用户数": "2429408"
+        },
+        {
+          "国家名称": "Botswana",
+          "2020年互联网用户数": "1629699"
+        },
+        {
+          "国家名称": "Brazil",
+          "2020年互联网用户数": "173419624"
+        },
+        {
+          "国家名称": "British Virgin Islands",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Brunei",
+          "2020年互联网用户数": "419649"
+        },
+        {
+          "国家名称": "Bulgaria",
+          "2020年互联网用户数": "4896594"
+        },
+        {
+          "国家名称": "Burkina Faso",
+          "2020年互联网用户数": "4734979"
+        },
+        {
+          "国家名称": "Burundi",
+          "2020年互联网用户数": "1148701"
+        },
+        {
+          "国家名称": "Cambodia",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Cameroon",
+          "2020年互联网用户数": "10013632"
+        },
+        {
+          "国家名称": "Canada",
+          "2020年互联网用户数": "36740677"
+        },
+        {
+          "国家名称": "Cape Verde",
+          "2020年互联网用户数": "375807"
+        },
+        {
+          "国家名称": "Cayman Islands",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Central African Republic",
+          "2020年互联网用户数": "555674"
+        },
+        {
+          "国家名称": "Chad",
+          "2020年互联网用户数": "1731049"
+        },
+        {
+          "国家名称": "Chile",
+          "2020年互联网用户数": "17042181"
+        },
+        {
+          "国家名称": "China",
+          "2020年互联网用户数": "1003218650"
+        },
+        {
+          "国家名称": "Colombia",
+          "2020年互联网用户数": "35544505"
+        },
+        {
+          "国家名称": "Comoros",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Congo",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Costa Rica",
+          "2020年互联网用户数": "4125648"
+        },
+        {
+          "国家名称": "Cote d'Ivoire",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Croatia",
+          "2020年互联网用户数": "3208708"
+        },
+        {
+          "国家名称": "Cuba",
+          "2020年互联网用户数": "8362514"
+        },
+        {
+          "国家名称": "Curacao",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Cyprus",
+          "2020年互联网用户数": "1123710"
+        },
+        {
+          "国家名称": "Czechia",
+          "2020年互联网用户数": "8565759"
+        },
+        {
+          "国家名称": "Democratic Republic of Congo",
+          "2020年互联网用户数": "12628031"
+        },
+        {
+          "国家名称": "Denmark",
+          "2020年互联网用户数": "5624604"
+        },
+        {
+          "国家名称": "Djibouti",
+          "2020年互联网用户数": "643196"
+        },
+        {
+          "国家名称": "Dominica",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Dominican Republic",
+          "2020年互联网用户数": "8458745"
+        },
+        {
+          "国家名称": "East Asia and Pacific",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Ecuador",
+          "2020年互联网用户数": "11362233"
+        },
+        {
+          "国家名称": "Egypt",
+          "2020年互联网用户数": "77282687"
+        },
+        {
+          "国家名称": "El Salvador",
+          "2020年互联网用户数": "3435919"
+        },
+        {
+          "国家名称": "Equatorial Guinea",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Eritrea",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Estonia",
+          "2020年互联网用户数": "1183985"
+        },
+        {
+          "国家名称": "Eswatini",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Ethiopia",
+          "2020年互联网用户数": "28125821"
+        },
+        {
+          "国家名称": "Europe and Central Asia",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "European Union",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Faeroe Islands",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Fiji",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Finland",
+          "2020年互联网用户数": "5096511"
+        },
+        {
+          "国家名称": "France",
+          "2020年互联网用户数": "54679086"
+        },
+        {
+          "国家名称": "French Polynesia",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Gabon",
+          "2020年互联网用户数": "1421401"
+        },
+        {
+          "国家名称": "Gambia",
+          "2020年互联网用户数": "939512"
+        },
+        {
+          "国家名称": "Georgia",
+          "2020年互联网用户数": "2731476"
+        },
+        {
+          "国家名称": "Germany",
+          "2020年互联网用户数": "74840220"
+        },
+        {
+          "国家名称": "Ghana",
+          "2020年互联网用户数": "18664633"
+        },
+        {
+          "国家名称": "Gibraltar",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Greece",
+          "2020年互联网用户数": "8211719"
+        },
+        {
+          "国家名称": "Greenland",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Grenada",
+          "2020年互联网用户数": "70369"
+        },
+        {
+          "国家名称": "Guatemala",
+          "2020年互联网用户数": "8676149"
+        },
+        {
+          "国家名称": "Guinea",
+          "2020年互联网用户数": "3433341"
+        },
+        {
+          "国家名称": "Guinea-Bissau",
+          "2020年互联网用户数": "461627"
+        },
+        {
+          "国家名称": "Guyana",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Haiti",
+          "2020年互联网用户数": "3900847"
+        },
+        {
+          "国家名称": "High income",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Honduras",
+          "2020年互联网用户数": "4256201"
+        },
+        {
+          "国家名称": "Hong Kong",
+          "2020年互联网用户数": "6931868"
+        },
+        {
+          "国家名称": "Hungary",
+          "2020年互联网用户数": "8265671"
+        },
+        {
+          "国家名称": "Iceland",
+          "2020年互联网用户数": "363015"
+        },
+        {
+          "国家名称": "India",
+          "2020年互联网用户数": "600446441"
+        },
+        {
+          "国家名称": "Indonesia",
+          "2020年互联网用户数": "146059763"
+        },
+        {
+          "国家名称": "Iran",
+          "2020年互联网用户数": "73420540"
+        },
+        {
+          "国家名称": "Iraq",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Ireland",
+          "2020年互联网用户数": "4550428"
+        },
+        {
+          "国家名称": "Israel",
+          "2020年互联网用户数": "7892890"
+        },
+        {
+          "国家名称": "Italy",
+          "2020年互联网用户数": "41938046"
+        },
+        {
+          "国家名称": "Jamaica",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Japan",
+          "2020年互联网用户数": "112995146"
+        },
+        {
+          "国家名称": "Jordan",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Kazakhstan",
+          "2020年互联网用户数": "16311260"
+        },
+        {
+          "国家名称": "Kenya",
+          "2020年互联网用户数": "15335805"
+        },
+        {
+          "国家名称": "Kiribati",
+          "2020年互联网用户数": "48060"
+        },
+        {
+          "国家名称": "Kuwait",
+          "2020年互联网用户数": "4321463"
+        },
+        {
+          "国家名称": "Kyrgyzstan",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Laos",
+          "2020年互联网用户数": "2473956"
+        },
+        {
+          "国家名称": "Latin America and Caribbean",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Latvia",
+          "2020年互联网用户数": "1686484"
+        },
+        {
+          "国家名称": "Lebanon",
+          "2020年互联网用户数": "4762519"
+        },
+        {
+          "国家名称": "Lesotho",
+          "2020年互联网用户数": "969265"
+        },
+        {
+          "国家名称": "Liberia",
+          "2020年互联网用户数": "1302423"
+        },
+        {
+          "国家名称": "Libya",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Liechtenstein",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Lithuania",
+          "2020年互联网用户数": "2342390"
+        },
+        {
+          "国家名称": "Low and middle income",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Low income",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Lower middle income",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Luxembourg",
+          "2020年互联网用户数": "622978"
+        },
+        {
+          "国家名称": "Macao",
+          "2020年互联网用户数": "595809"
+        },
+        {
+          "国家名称": "Madagascar",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Malawi",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Malaysia",
+          "2020年互联网用户数": "29732254"
+        },
+        {
+          "国家名称": "Maldives",
+          "2020年互联网用户数": "323744"
+        },
+        {
+          "国家名称": "Mali",
+          "2020年互联网用户数": "5815387"
+        },
+        {
+          "国家名称": "Malta",
+          "2020年互联网用户数": "447639"
+        },
+        {
+          "国家名称": "Marshall Islands",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Mauritania",
+          "2020年互联网用户数": "1835431"
+        },
+        {
+          "国家名称": "Mauritius",
+          "2020年互联网用户数": "842096"
+        },
+        {
+          "国家名称": "Mexico",
+          "2020年互联网用户数": "90678697"
+        },
+        {
+          "国家名称": "Micronesia (country)",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Middle East and North Africa",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Middle income",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Moldova",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Monaco",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Mongolia",
+          "2020年互联网用户数": "2058963"
+        },
+        {
+          "国家名称": "Montenegro",
+          "2020年互联网用户数": "488204"
+        },
+        {
+          "国家名称": "Morocco",
+          "2020年互联网用户数": "30862724"
+        },
+        {
+          "国家名称": "Mozambique",
+          "2020年互联网用户数": "5144410"
+        },
+        {
+          "国家名称": "Myanmar",
+          "2020年互联网用户数": "18751542"
+        },
+        {
+          "国家名称": "Namibia",
+          "2020年互联网用户数": "1020531"
+        },
+        {
+          "国家名称": "Nauru",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Nepal",
+          "2020年互联网用户数": "11064432"
+        },
+        {
+          "国家名称": "Netherlands",
+          "2020年互联网用户数": "15923567"
+        },
+        {
+          "国家名称": "New Caledonia",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "New Zealand",
+          "2020年互联网用户数": "4630934"
+        },
+        {
+          "国家名称": "Nicaragua",
+          "2020年互联网用户数": "3053667"
+        },
+        {
+          "国家名称": "Niger",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Nigeria",
+          "2020年互联网用户数": "73956230"
+        },
+        {
+          "国家名称": "North America",
+          "2020年互联网用户数": "480339051"
+        },
+        {
+          "国家名称": "North Korea",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "North Macedonia",
+          "2020年互联网用户数": "1718534"
+        },
+        {
+          "国家名称": "Norway",
+          "2020年互联网用户数": "5218441"
+        },
+        {
+          "国家名称": "Oman",
+          "2020年互联网用户数": "4326686"
+        },
+        {
+          "国家名称": "Pakistan",
+          "2020年互联网用户数": "56799184"
+        },
+        {
+          "国家名称": "Palau",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Palestine",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Panama",
+          "2020年互联网用户数": "2759146"
+        },
+        {
+          "国家名称": "Papua New Guinea",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Paraguay",
+          "2020年互联网用户数": "4895026"
+        },
+        {
+          "国家名称": "Peru",
+          "2020年互联网用户数": "21731361"
+        },
+        {
+          "国家名称": "Philippines",
+          "2020年互联网用户数": "55871109"
+        },
+        {
+          "国家名称": "Poland",
+          "2020年互联网用户数": "31966596"
+        },
+        {
+          "国家名称": "Portugal",
+          "2020年互联网用户数": "8059531"
+        },
+        {
+          "国家名称": "Puerto Rico",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Qatar",
+          "2020年互联网用户数": "2750807"
+        },
+        {
+          "国家名称": "Romania",
+          "2020年互联网用户数": "15253305"
+        },
+        {
+          "国家名称": "Russia",
+          "2020年互联网用户数": "123766963"
+        },
+        {
+          "国家名称": "Rwanda",
+          "2020年互联网用户数": "3483787"
+        },
+        {
+          "国家名称": "Saint Kitts and Nevis",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Saint Lucia",
+          "2020年互联网用户数": "95538"
+        },
+        {
+          "国家名称": "Saint Vincent and the Grenadines",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Samoa",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "San Marino",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Sao Tome and Principe",
+          "2020年互联网用户数": "72154"
+        },
+        {
+          "国家名称": "Saudi Arabia",
+          "2020年互联网用户数": "35226770"
+        },
+        {
+          "国家名称": "Senegal",
+          "2020年互联网用户数": "7001787"
+        },
+        {
+          "国家名称": "Serbia",
+          "2020年互联网用户数": "5766328"
+        },
+        {
+          "国家名称": "Seychelles",
+          "2020年互联网用户数": "83381"
+        },
+        {
+          "国家名称": "Sierra Leone",
+          "2020年互联网用户数": "1482115"
+        },
+        {
+          "国家名称": "Singapore",
+          "2020年互联网用户数": "5437341"
+        },
+        {
+          "国家名称": "Slovakia",
+          "2020年互联网用户数": "4906697"
+        },
+        {
+          "国家名称": "Slovenia",
+          "2020年互联网用户数": "1833911"
+        },
+        {
+          "国家名称": "Solomon Islands",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Somalia",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "South Africa",
+          "2020年互联网用户数": "41161350"
+        },
+        {
+          "国家名称": "South Asia",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "South Korea",
+          "2020年互联网用户数": "50032746"
+        },
+        {
+          "国家名称": "South Sudan",
+          "2020年互联网用户数": "689405"
+        },
+        {
+          "国家名称": "Spain",
+          "2020年互联网用户数": "44145745"
+        },
+        {
+          "国家名称": "Sri Lanka",
+          "2020年互联网用户数": "7600277"
+        },
+        {
+          "国家名称": "Sub-Saharan Africa",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Sudan",
+          "2020年互联网用户数": "12621097"
+        },
+        {
+          "国家名称": "Suriname",
+          "2020年互联网用户数": "425312"
+        },
+        {
+          "国家名称": "Sweden",
+          "2020年互联网用户数": "9802763"
+        },
+        {
+          "国家名称": "Switzerland",
+          "2020年互联网用户数": "8137569"
+        },
+        {
+          "国家名称": "Syria",
+          "2020年互联网用户数": "7432437"
+        },
+        {
+          "国家名称": "Tajikistan",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Tanzania",
+          "2020年互联网用户数": "13574994"
+        },
+        {
+          "国家名称": "Thailand",
+          "2020年互联网用户数": "55639332"
+        },
+        {
+          "国家名称": "Timor",
+          "2020年互联网用户数": "378299"
+        },
+        {
+          "国家名称": "Togo",
+          "2020年互联网用户数": "2026220"
+        },
+        {
+          "国家名称": "Tonga",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Trinidad and Tobago",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Tunisia",
+          "2020年互联网用户数": "8744277"
+        },
+        {
+          "国家名称": "Turkey",
+          "2020年互联网用户数": "65347988"
+        },
+        {
+          "国家名称": "Turkmenistan",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Tuvalu",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Uganda",
+          "2020年互联网用户数": "8836517"
+        },
+        {
+          "国家名称": "Ukraine",
+          "2020年互联网用户数": "32948894"
+        },
+        {
+          "国家名称": "United Arab Emirates",
+          "2020年互联网用户数": "9287286"
+        },
+        {
+          "国家名称": "United Kingdom",
+          "2020年互联网用户数": "63584584"
+        },
+        {
+          "国家名称": "United States",
+          "2020年互联网用户数": "305371298"
+        },
+        {
+          "国家名称": "United States Virgin Islands",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Upper middle income",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Uruguay",
+          "2020年互联网用户数": "2952444"
+        },
+        {
+          "国家名称": "Uzbekistan",
+          "2020年互联网用户数": "23837456"
+        },
+        {
+          "国家名称": "Vanuatu",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Venezuela",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Vietnam",
+          "2020年互联网用户数": "67944025"
+        },
+        {
+          "国家名称": "World",
+          "2020年互联网用户数": "4699886462"
+        },
+        {
+          "国家名称": "Yemen",
+          "2020年互联网用户数": "0"
+        },
+        {
+          "国家名称": "Zambia",
+          "2020年互联网用户数": "3747688"
+        },
+        {
+          "国家名称": "Zimbabwe",
+          "2020年互联网用户数": "4591211"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "2020年宽带订阅用户数超过50的国家中，排列前10名是哪些？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 108,
+        "falcon_db_id": "9",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with filtered_data as (\n    select\n        entity,\n        broadband_subscription\n    from\n        internet_users_data\n    where\n        year = '2020'\n),\naggregated_data as (\n    select\n        entity,\n        sum(CAST(broadband_subscription AS REAL)) as total_broadband\n    from\n        filtered_data\n    group by\n        entity\n)\nselect\n    entity as `国家`\nfrom\n    aggregated_data\nwhere\n    total_broadband > 50\norder by\n    `total_broadband` desc\nlimit 10",
+      "expected_result": [
+        {
+          "国家": "Gibraltar"
+        },
+        {
+          "国家": "Saint Kitts and Nevis"
+        },
+        {
+          "国家": "Monaco"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": false,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "2020年各国家的蜂窝订阅用户数排名情况如何？并计算各国家的平均订阅量？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 197,
+        "falcon_db_id": "9",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH filtered_data AS\n(\n    SELECT  entity\n            ,cellular_subscription\n    FROM    internet_users_data\n    WHERE   year = '2020'\n)\n,converted_data AS\n(\n    SELECT  entity\n            ,CAST(cellular_subscription AS INTEGER) AS cellular_subscription\n    FROM    filtered_data\n)\nSELECT  entity                                                   AS `国家`\n        ,cellular_subscription                                   AS `蜂窝订阅用户数`\n        ,ROW_NUMBER() OVER (ORDER BY cellular_subscription DESC) AS `排名`\n        ,AVG(cellular_subscription) OVER (PARTITION BY entity)   AS `平均订阅量`\nFROM    converted_data\nORDER BY `排名`",
+      "expected_result": [
+        {
+          "国家": "Macao",
+          "蜂窝订阅用户数": "430",
+          "排名": "1",
+          "平均订阅量": "430.0"
+        },
+        {
+          "国家": "Hong Kong",
+          "蜂窝订阅用户数": "291",
+          "排名": "2",
+          "平均订阅量": "291.0"
+        },
+        {
+          "国家": "Antigua and Barbuda",
+          "蜂窝订阅用户数": "187",
+          "排名": "3",
+          "平均订阅量": "187.0"
+        },
+        {
+          "国家": "Seychelles",
+          "蜂窝订阅用户数": "186",
+          "排名": "4",
+          "平均订阅量": "186.0"
+        },
+        {
+          "国家": "United Arab Emirates",
+          "蜂窝订阅用户数": "185",
+          "排名": "5",
+          "平均订阅量": "185.0"
+        },
+        {
+          "国家": "Montenegro",
+          "蜂窝订阅用户数": "171",
+          "排名": "6",
+          "平均订阅量": "171.0"
+        },
+        {
+          "国家": "Thailand",
+          "蜂窝订阅用户数": "166",
+          "排名": "7",
+          "平均订阅量": "166.0"
+        },
+        {
+          "国家": "Russia",
+          "蜂窝订阅用户数": "163",
+          "排名": "8",
+          "平均订阅量": "163.0"
+        },
+        {
+          "国家": "Botswana",
+          "蜂窝订阅用户数": "162",
+          "排名": "9",
+          "平均订阅量": "162.0"
+        },
+        {
+          "国家": "South Africa",
+          "蜂窝订阅用户数": "161",
+          "排名": "10",
+          "平均订阅量": "161.0"
+        },
+        {
+          "国家": "Kuwait",
+          "蜂窝订阅用户数": "158",
+          "排名": "11",
+          "平均订阅量": "158.0"
+        },
+        {
+          "国家": "Turkmenistan",
+          "蜂窝订阅用户数": "155",
+          "排名": "12",
+          "平均订阅量": "155.0"
+        },
+        {
+          "国家": "Japan",
+          "蜂窝订阅用户数": "154",
+          "排名": "13",
+          "平均订阅量": "154.0"
+        },
+        {
+          "国家": "El Salvador",
+          "蜂窝订阅用户数": "153",
+          "排名": "14",
+          "平均订阅量": "153.0"
+        },
+        {
+          "国家": "Suriname",
+          "蜂窝订阅用户数": "153",
+          "排名": "15",
+          "平均订阅量": "153.0"
+        },
+        {
+          "国家": "Cayman Islands",
+          "蜂窝订阅用户数": "152",
+          "排名": "16",
+          "平均订阅量": "152.0"
+        },
+        {
+          "国家": "Cote d'Ivoire",
+          "蜂窝订阅用户数": "152",
+          "排名": "17",
+          "平均订阅量": "152.0"
+        },
+        {
+          "国家": "Iran",
+          "蜂窝订阅用户数": "151",
+          "排名": "18",
+          "平均订阅量": "151.0"
+        },
+        {
+          "国家": "Mauritius",
+          "蜂窝订阅用户数": "150",
+          "排名": "19",
+          "平均订阅量": "150.0"
+        },
+        {
+          "国家": "Costa Rica",
+          "蜂窝订阅用户数": "147",
+          "排名": "20",
+          "平均订阅量": "147.0"
+        },
+        {
+          "国家": "Saint Kitts and Nevis",
+          "蜂窝订阅用户数": "146",
+          "排名": "21",
+          "平均订阅量": "146.0"
+        },
+        {
+          "国家": "Estonia",
+          "蜂窝订阅用户数": "145",
+          "排名": "22",
+          "平均订阅量": "145.0"
+        },
+        {
+          "国家": "Myanmar",
+          "蜂窝订阅用户数": "144",
+          "排名": "23",
+          "平均订阅量": "144.0"
+        },
+        {
+          "国家": "Singapore",
+          "蜂窝订阅用户数": "144",
+          "排名": "24",
+          "平均订阅量": "144.0"
+        },
+        {
+          "国家": "Malta",
+          "蜂窝订阅用户数": "143",
+          "排名": "25",
+          "平均订阅量": "143.0"
+        },
+        {
+          "国家": "Luxembourg",
+          "蜂窝订阅用户数": "142",
+          "排名": "26",
+          "平均订阅量": "142.0"
+        },
+        {
+          "国家": "Trinidad and Tobago",
+          "蜂窝订阅用户数": "142",
+          "排名": "27",
+          "平均订阅量": "142.0"
+        },
+        {
+          "国家": "Vietnam",
+          "蜂窝订阅用户数": "142",
+          "排名": "28",
+          "平均订阅量": "142.0"
+        },
+        {
+          "国家": "Israel",
+          "蜂窝订阅用户数": "141",
+          "排名": "29",
+          "平均订阅量": "141.0"
+        },
+        {
+          "国家": "Cyprus",
+          "蜂窝订阅用户数": "139",
+          "排名": "30",
+          "平均订阅量": "139.0"
+        },
+        {
+          "国家": "Sri Lanka",
+          "蜂窝订阅用户数": "138",
+          "排名": "31",
+          "平均订阅量": "138.0"
+        },
+        {
+          "国家": "Gabon",
+          "蜂窝订阅用户数": "137",
+          "排名": "32",
+          "平均订阅量": "137.0"
+        },
+        {
+          "国家": "South Korea",
+          "蜂窝订阅用户数": "137",
+          "排名": "33",
+          "平均订阅量": "137.0"
+        },
+        {
+          "国家": "Philippines",
+          "蜂窝订阅用户数": "136",
+          "排名": "34",
+          "平均订阅量": "136.0"
+        },
+        {
+          "国家": "Malaysia",
+          "蜂窝订阅用户数": "135",
+          "排名": "35",
+          "平均订阅量": "135.0"
+        },
+        {
+          "国家": "Panama",
+          "蜂窝订阅用户数": "135",
+          "排名": "36",
+          "平均订阅量": "135.0"
+        },
+        {
+          "国家": "Lithuania",
+          "蜂窝订阅用户数": "134",
+          "排名": "37",
+          "平均订阅量": "134.0"
+        },
+        {
+          "国家": "Mongolia",
+          "蜂窝订阅用户数": "133",
+          "排名": "38",
+          "平均订阅量": "133.0"
+        },
+        {
+          "国家": "Morocco",
+          "蜂窝订阅用户数": "133",
+          "排名": "39",
+          "平均订阅量": "133.0"
+        },
+        {
+          "国家": "Oman",
+          "蜂窝订阅用户数": "133",
+          "排名": "40",
+          "平均订阅量": "133.0"
+        },
+        {
+          "国家": "Peru",
+          "蜂窝订阅用户数": "133",
+          "排名": "41",
+          "平均订阅量": "133.0"
+        },
+        {
+          "国家": "Slovakia",
+          "蜂窝订阅用户数": "133",
+          "排名": "42",
+          "平均订阅量": "133.0"
+        },
+        {
+          "国家": "Aruba",
+          "蜂窝订阅用户数": "132",
+          "排名": "43",
+          "平均订阅量": "132.0"
+        },
+        {
+          "国家": "Colombia",
+          "蜂窝订阅用户数": "132",
+          "排名": "44",
+          "平均订阅量": "132.0"
+        },
+        {
+          "国家": "Maldives",
+          "蜂窝订阅用户数": "132",
+          "排名": "45",
+          "平均订阅量": "132.0"
+        },
+        {
+          "国家": "Palau",
+          "蜂窝订阅用户数": "132",
+          "排名": "46",
+          "平均订阅量": "132.0"
+        },
+        {
+          "国家": "Chile",
+          "蜂窝订阅用户数": "131",
+          "排名": "47",
+          "平均订阅量": "131.0"
+        },
+        {
+          "国家": "Nepal",
+          "蜂窝订阅用户数": "131",
+          "排名": "48",
+          "平均订阅量": "131.0"
+        },
+        {
+          "国家": "Qatar",
+          "蜂窝订阅用户数": "131",
+          "排名": "49",
+          "平均订阅量": "131.0"
+        },
+        {
+          "国家": "Uruguay",
+          "蜂窝订阅用户数": "131",
+          "排名": "50",
+          "平均订阅量": "131.0"
+        },
+        {
+          "国家": "Ghana",
+          "蜂窝订阅用户数": "130",
+          "排名": "51",
+          "平均订阅量": "130.0"
+        },
+        {
+          "国家": "Indonesia",
+          "蜂窝订阅用户数": "130",
+          "排名": "52",
+          "平均订阅量": "130.0"
+        },
+        {
+          "国家": "Kyrgyzstan",
+          "蜂窝订阅用户数": "130",
+          "排名": "53",
+          "平均订阅量": "130.0"
+        },
+        {
+          "国家": "Poland",
+          "蜂窝订阅用户数": "130",
+          "排名": "54",
+          "平均订阅量": "130.0"
+        },
+        {
+          "国家": "Kazakhstan",
+          "蜂窝订阅用户数": "129",
+          "排名": "55",
+          "平均订阅量": "129.0"
+        },
+        {
+          "国家": "Ukraine",
+          "蜂窝订阅用户数": "129",
+          "排名": "56",
+          "平均订阅量": "129.0"
+        },
+        {
+          "国家": "Finland",
+          "蜂窝订阅用户数": "128",
+          "排名": "57",
+          "平均订阅量": "128.0"
+        },
+        {
+          "国家": "Germany",
+          "蜂窝订阅用户数": "128",
+          "排名": "58",
+          "平均订阅量": "128.0"
+        },
+        {
+          "国家": "Italy",
+          "蜂窝订阅用户数": "128",
+          "排名": "59",
+          "平均订阅量": "128.0"
+        },
+        {
+          "国家": "Liechtenstein",
+          "蜂窝订阅用户数": "128",
+          "排名": "60",
+          "平均订阅量": "128.0"
+        },
+        {
+          "国家": "Georgia",
+          "蜂窝订阅用户数": "127",
+          "排名": "61",
+          "平均订阅量": "127.0"
+        },
+        {
+          "国家": "New Zealand",
+          "蜂窝订阅用户数": "127",
+          "排名": "62",
+          "平均订阅量": "127.0"
+        },
+        {
+          "国家": "Switzerland",
+          "蜂窝订阅用户数": "127",
+          "排名": "63",
+          "平均订阅量": "127.0"
+        },
+        {
+          "国家": "Cambodia",
+          "蜂窝订阅用户数": "126",
+          "排名": "64",
+          "平均订阅量": "126.0"
+        },
+        {
+          "国家": "Sweden",
+          "蜂窝订阅用户数": "126",
+          "排名": "65",
+          "平均订阅量": "126.0"
+        },
+        {
+          "国家": "Denmark",
+          "蜂窝订阅用户数": "125",
+          "排名": "66",
+          "平均订阅量": "125.0"
+        },
+        {
+          "国家": "East Asia and Pacific",
+          "蜂窝订阅用户数": "125",
+          "排名": "67",
+          "平均订阅量": "125.0"
+        },
+        {
+          "国家": "Europe and Central Asia",
+          "蜂窝订阅用户数": "125",
+          "排名": "68",
+          "平均订阅量": "125.0"
+        },
+        {
+          "国家": "Mali",
+          "蜂窝订阅用户数": "125",
+          "排名": "69",
+          "平均订阅量": "125.0"
+        },
+        {
+          "国家": "Tunisia",
+          "蜂窝订阅用户数": "125",
+          "排名": "70",
+          "平均订阅量": "125.0"
+        },
+        {
+          "国家": "Netherlands",
+          "蜂窝订阅用户数": "124",
+          "排名": "71",
+          "平均订阅量": "124.0"
+        },
+        {
+          "国家": "Saudi Arabia",
+          "蜂窝订阅用户数": "124",
+          "排名": "72",
+          "平均订阅量": "124.0"
+        },
+        {
+          "国家": "Belarus",
+          "蜂窝订阅用户数": "123",
+          "排名": "73",
+          "平均订阅量": "123.0"
+        },
+        {
+          "国家": "Iceland",
+          "蜂窝订阅用户数": "123",
+          "排名": "74",
+          "平均订阅量": "123.0"
+        },
+        {
+          "国家": "Brunei",
+          "蜂窝订阅用户数": "122",
+          "排名": "75",
+          "平均订阅量": "122.0"
+        },
+        {
+          "国家": "High income",
+          "蜂窝订阅用户数": "122",
+          "排名": "76",
+          "平均订阅量": "122.0"
+        },
+        {
+          "国家": "Slovenia",
+          "蜂窝订阅用户数": "122",
+          "排名": "77",
+          "平均订阅量": "122.0"
+        },
+        {
+          "国家": "Andorra",
+          "蜂窝订阅用户数": "121",
+          "排名": "78",
+          "平均订阅量": "121.0"
+        },
+        {
+          "国家": "Argentina",
+          "蜂窝订阅用户数": "121",
+          "排名": "79",
+          "平均订阅量": "121.0"
+        },
+        {
+          "国家": "Czechia",
+          "蜂窝订阅用户数": "121",
+          "排名": "80",
+          "平均订阅量": "121.0"
+        },
+        {
+          "国家": "European Union",
+          "蜂窝订阅用户数": "121",
+          "排名": "81",
+          "平均订阅量": "121.0"
+        },
+        {
+          "国家": "Faeroe Islands",
+          "蜂窝订阅用户数": "121",
+          "排名": "82",
+          "平均订阅量": "121.0"
+        },
+        {
+          "国家": "Puerto Rico",
+          "蜂窝订阅用户数": "121",
+          "排名": "83",
+          "平均订阅量": "121.0"
+        },
+        {
+          "国家": "Tajikistan",
+          "蜂窝订阅用户数": "121",
+          "排名": "84",
+          "平均订阅量": "121.0"
+        },
+        {
+          "国家": "Serbia",
+          "蜂窝订阅用户数": "120",
+          "排名": "85",
+          "平均订阅量": "120.0"
+        },
+        {
+          "国家": "China",
+          "蜂窝订阅用户数": "119",
+          "排名": "86",
+          "平均订阅量": "119.0"
+        },
+        {
+          "国家": "French Polynesia",
+          "蜂窝订阅用户数": "119",
+          "排名": "87",
+          "平均订阅量": "119.0"
+        },
+        {
+          "国家": "Spain",
+          "蜂窝订阅用户数": "119",
+          "排名": "88",
+          "平均订阅量": "119.0"
+        },
+        {
+          "国家": "Upper middle income",
+          "蜂窝订阅用户数": "119",
+          "排名": "89",
+          "平均订阅量": "119.0"
+        },
+        {
+          "国家": "Austria",
+          "蜂窝订阅用户数": "118",
+          "排名": "90",
+          "平均订阅量": "118.0"
+        },
+        {
+          "国家": "Bahamas",
+          "蜂窝订阅用户数": "118",
+          "排名": "91",
+          "平均订阅量": "118.0"
+        },
+        {
+          "国家": "Armenia",
+          "蜂窝订阅用户数": "117",
+          "排名": "92",
+          "平均订阅量": "117.0"
+        },
+        {
+          "国家": "Romania",
+          "蜂窝订阅用户数": "117",
+          "排名": "93",
+          "平均订阅量": "117.0"
+        },
+        {
+          "国家": "British Virgin Islands",
+          "蜂窝订阅用户数": "116",
+          "排名": "94",
+          "平均订阅量": "116.0"
+        },
+        {
+          "国家": "Greenland",
+          "蜂窝订阅用户数": "116",
+          "排名": "95",
+          "平均订阅量": "116.0"
+        },
+        {
+          "国家": "Portugal",
+          "蜂窝订阅用户数": "116",
+          "排名": "96",
+          "平均订阅量": "116.0"
+        },
+        {
+          "国家": "United Kingdom",
+          "蜂窝订阅用户数": "116",
+          "排名": "97",
+          "平均订阅量": "116.0"
+        },
+        {
+          "国家": "Bulgaria",
+          "蜂窝订阅用户数": "114",
+          "排名": "98",
+          "平均订阅量": "114.0"
+        },
+        {
+          "国家": "Kenya",
+          "蜂窝订阅用户数": "114",
+          "排名": "99",
+          "平均订阅量": "114.0"
+        },
+        {
+          "国家": "Namibia",
+          "蜂窝订阅用户数": "114",
+          "排名": "100",
+          "平均订阅量": "114.0"
+        },
+        {
+          "国家": "San Marino",
+          "蜂窝订阅用户数": "114",
+          "排名": "101",
+          "平均订阅量": "114.0"
+        },
+        {
+          "国家": "Guatemala",
+          "蜂窝订阅用户数": "113",
+          "排名": "102",
+          "平均订阅量": "113.0"
+        },
+        {
+          "国家": "Senegal",
+          "蜂窝订阅用户数": "113",
+          "排名": "103",
+          "平均订阅量": "113.0"
+        },
+        {
+          "国家": "France",
+          "蜂窝订阅用户数": "111",
+          "排名": "104",
+          "平均订阅量": "111.0"
+        },
+        {
+          "国家": "Curacao",
+          "蜂窝订阅用户数": "110",
+          "排名": "105",
+          "平均订阅量": "110.0"
+        },
+        {
+          "国家": "Fiji",
+          "蜂窝订阅用户数": "110",
+          "排名": "106",
+          "平均订阅量": "110.0"
+        },
+        {
+          "国家": "Gambia",
+          "蜂窝订阅用户数": "110",
+          "排名": "107",
+          "平均订阅量": "110.0"
+        },
+        {
+          "国家": "Middle East and North Africa",
+          "蜂窝订阅用户数": "110",
+          "排名": "108",
+          "平均订阅量": "110.0"
+        },
+        {
+          "国家": "Paraguay",
+          "蜂窝订阅用户数": "110",
+          "排名": "109",
+          "平均订阅量": "110.0"
+        },
+        {
+          "国家": "Saint Lucia",
+          "蜂窝订阅用户数": "110",
+          "排名": "110",
+          "平均订阅量": "110.0"
+        },
+        {
+          "国家": "Bermuda",
+          "蜂窝订阅用户数": "109",
+          "排名": "111",
+          "平均订阅量": "109.0"
+        },
+        {
+          "国家": "Greece",
+          "蜂窝订阅用户数": "109",
+          "排名": "112",
+          "平均订阅量": "109.0"
+        },
+        {
+          "国家": "Grenada",
+          "蜂窝订阅用户数": "108",
+          "排名": "113",
+          "平均订阅量": "108.0"
+        },
+        {
+          "国家": "Guyana",
+          "蜂窝订阅用户数": "108",
+          "排名": "114",
+          "平均订阅量": "108.0"
+        },
+        {
+          "国家": "Latvia",
+          "蜂窝订阅用户数": "108",
+          "排名": "115",
+          "平均订阅量": "108.0"
+        },
+        {
+          "国家": "Middle income",
+          "蜂窝订阅用户数": "108",
+          "排名": "116",
+          "平均订阅量": "108.0"
+        },
+        {
+          "国家": "Australia",
+          "蜂窝订阅用户数": "107",
+          "排名": "117",
+          "平均订阅量": "107.0"
+        },
+        {
+          "国家": "Bangladesh",
+          "蜂窝订阅用户数": "107",
+          "排名": "118",
+          "平均订阅量": "107.0"
+        },
+        {
+          "国家": "Eswatini",
+          "蜂窝订阅用户数": "107",
+          "排名": "119",
+          "平均订阅量": "107.0"
+        },
+        {
+          "国家": "Norway",
+          "蜂窝订阅用户数": "107",
+          "排名": "120",
+          "平均订阅量": "107.0"
+        },
+        {
+          "国家": "Bosnia and Herzegovina",
+          "蜂窝订阅用户数": "106",
+          "排名": "121",
+          "平均订阅量": "106.0"
+        },
+        {
+          "国家": "Croatia",
+          "蜂窝订阅用户数": "106",
+          "排名": "122",
+          "平均订阅量": "106.0"
+        },
+        {
+          "国家": "Hungary",
+          "蜂窝订阅用户数": "106",
+          "排名": "123",
+          "平均订阅量": "106.0"
+        },
+        {
+          "国家": "Mauritania",
+          "蜂窝订阅用户数": "106",
+          "排名": "124",
+          "平均订阅量": "106.0"
+        },
+        {
+          "国家": "United States",
+          "蜂窝订阅用户数": "106",
+          "排名": "125",
+          "平均订阅量": "106.0"
+        },
+        {
+          "国家": "World",
+          "蜂窝订阅用户数": "106",
+          "排名": "126",
+          "平均订阅量": "106.0"
+        },
+        {
+          "国家": "Burkina Faso",
+          "蜂窝订阅用户数": "105",
+          "排名": "127",
+          "平均订阅量": "105.0"
+        },
+        {
+          "国家": "Dominica",
+          "蜂窝订阅用户数": "105",
+          "排名": "128",
+          "平均订阅量": "105.0"
+        },
+        {
+          "国家": "Gibraltar",
+          "蜂窝订阅用户数": "105",
+          "排名": "129",
+          "平均订阅量": "105.0"
+        },
+        {
+          "国家": "Guinea",
+          "蜂窝订阅用户数": "105",
+          "排名": "130",
+          "平均订阅量": "105.0"
+        },
+        {
+          "国家": "Ireland",
+          "蜂窝订阅用户数": "105",
+          "排名": "131",
+          "平均订阅量": "105.0"
+        },
+        {
+          "国家": "North America",
+          "蜂窝订阅用户数": "104",
+          "排名": "132",
+          "平均订阅量": "104.0"
+        },
+        {
+          "国家": "Timor",
+          "蜂窝订阅用户数": "104",
+          "排名": "133",
+          "平均订阅量": "104.0"
+        },
+        {
+          "国家": "Algeria",
+          "蜂窝订阅用户数": "103",
+          "排名": "134",
+          "平均订阅量": "103.0"
+        },
+        {
+          "国家": "Low and middle income",
+          "蜂窝订阅用户数": "103",
+          "排名": "135",
+          "平均订阅量": "103.0"
+        },
+        {
+          "国家": "Zambia",
+          "蜂窝订阅用户数": "103",
+          "排名": "136",
+          "平均订阅量": "103.0"
+        },
+        {
+          "国家": "Azerbaijan",
+          "蜂窝订阅用户数": "102",
+          "排名": "137",
+          "平均订阅量": "102.0"
+        },
+        {
+          "国家": "Bahrain",
+          "蜂窝订阅用户数": "102",
+          "排名": "138",
+          "平均订阅量": "102.0"
+        },
+        {
+          "国家": "Barbados",
+          "蜂窝订阅用户数": "102",
+          "排名": "139",
+          "平均订阅量": "102.0"
+        },
+        {
+          "国家": "Latin America and Caribbean",
+          "蜂窝订阅用户数": "102",
+          "排名": "140",
+          "平均订阅量": "102.0"
+        },
+        {
+          "国家": "Bolivia",
+          "蜂窝订阅用户数": "101",
+          "排名": "141",
+          "平均订阅量": "101.0"
+        },
+        {
+          "国家": "Lower middle income",
+          "蜂窝订阅用户数": "100",
+          "排名": "142",
+          "平均订阅量": "100.0"
+        },
+        {
+          "国家": "Belgium",
+          "蜂窝订阅用户数": "99",
+          "排名": "143",
+          "平均订阅量": "99.0"
+        },
+        {
+          "国家": "Nigeria",
+          "蜂窝订阅用户数": "99",
+          "排名": "144",
+          "平均订阅量": "99.0"
+        },
+        {
+          "国家": "Uzbekistan",
+          "蜂窝订阅用户数": "99",
+          "排名": "145",
+          "平均订阅量": "99.0"
+        },
+        {
+          "国家": "Cape Verde",
+          "蜂窝订阅用户数": "97",
+          "排名": "146",
+          "平均订阅量": "97.0"
+        },
+        {
+          "国家": "Guinea-Bissau",
+          "蜂窝订阅用户数": "97",
+          "排名": "147",
+          "平均订阅量": "97.0"
+        },
+        {
+          "国家": "Jamaica",
+          "蜂窝订阅用户数": "97",
+          "排名": "148",
+          "平均订阅量": "97.0"
+        },
+        {
+          "国家": "Turkey",
+          "蜂窝订阅用户数": "97",
+          "排名": "149",
+          "平均订阅量": "97.0"
+        },
+        {
+          "国家": "Bhutan",
+          "蜂窝订阅用户数": "96",
+          "排名": "150",
+          "平均订阅量": "96.0"
+        },
+        {
+          "国家": "Brazil",
+          "蜂窝订阅用户数": "96",
+          "排名": "151",
+          "平均订阅量": "96.0"
+        },
+        {
+          "国家": "Mexico",
+          "蜂窝订阅用户数": "95",
+          "排名": "152",
+          "平均订阅量": "95.0"
+        },
+        {
+          "国家": "Syria",
+          "蜂窝订阅用户数": "95",
+          "排名": "153",
+          "平均订阅量": "95.0"
+        },
+        {
+          "国家": "Egypt",
+          "蜂窝订阅用户数": "93",
+          "排名": "154",
+          "平均订阅量": "93.0"
+        },
+        {
+          "国家": "Iraq",
+          "蜂窝订阅用户数": "93",
+          "排名": "155",
+          "平均订阅量": "93.0"
+        },
+        {
+          "国家": "Nauru",
+          "蜂窝订阅用户数": "92",
+          "排名": "156",
+          "平均订阅量": "92.0"
+        },
+        {
+          "国家": "Albania",
+          "蜂窝订阅用户数": "91",
+          "排名": "157",
+          "平均订阅量": "91.0"
+        },
+        {
+          "国家": "Benin",
+          "蜂窝订阅用户数": "91",
+          "排名": "158",
+          "平均订阅量": "91.0"
+        },
+        {
+          "国家": "New Caledonia",
+          "蜂窝订阅用户数": "91",
+          "排名": "159",
+          "平均订阅量": "91.0"
+        },
+        {
+          "国家": "Monaco",
+          "蜂窝订阅用户数": "90",
+          "排名": "160",
+          "平均订阅量": "90.0"
+        },
+        {
+          "国家": "Nicaragua",
+          "蜂窝订阅用户数": "90",
+          "排名": "161",
+          "平均订阅量": "90.0"
+        },
+        {
+          "国家": "Comoros",
+          "蜂窝订阅用户数": "89",
+          "排名": "162",
+          "平均订阅量": "89.0"
+        },
+        {
+          "国家": "North Macedonia",
+          "蜂窝订阅用户数": "89",
+          "排名": "163",
+          "平均订阅量": "89.0"
+        },
+        {
+          "国家": "Congo",
+          "蜂窝订阅用户数": "88",
+          "排名": "164",
+          "平均订阅量": "88.0"
+        },
+        {
+          "国家": "Zimbabwe",
+          "蜂窝订阅用户数": "88",
+          "排名": "165",
+          "平均订阅量": "88.0"
+        },
+        {
+          "国家": "Ecuador",
+          "蜂窝订阅用户数": "87",
+          "排名": "166",
+          "平均订阅量": "87.0"
+        },
+        {
+          "国家": "Saint Vincent and the Grenadines",
+          "蜂窝订阅用户数": "87",
+          "排名": "167",
+          "平均订阅量": "87.0"
+        },
+        {
+          "国家": "Sierra Leone",
+          "蜂窝订阅用户数": "86",
+          "排名": "168",
+          "平均订阅量": "86.0"
+        },
+        {
+          "国家": "South Asia",
+          "蜂窝订阅用户数": "86",
+          "排名": "169",
+          "平均订阅量": "86.0"
+        },
+        {
+          "国家": "Canada",
+          "蜂窝订阅用户数": "85",
+          "排名": "170",
+          "平均订阅量": "85.0"
+        },
+        {
+          "国家": "Tanzania",
+          "蜂窝订阅用户数": "85",
+          "排名": "171",
+          "平均订阅量": "85.0"
+        },
+        {
+          "国家": "Cameroon",
+          "蜂窝订阅用户数": "84",
+          "排名": "172",
+          "平均订阅量": "84.0"
+        },
+        {
+          "国家": "Moldova",
+          "蜂窝订阅用户数": "84",
+          "排名": "173",
+          "平均订阅量": "84.0"
+        },
+        {
+          "国家": "India",
+          "蜂窝订阅用户数": "83",
+          "排名": "174",
+          "平均订阅量": "83.0"
+        },
+        {
+          "国家": "Palestine",
+          "蜂窝订阅用户数": "83",
+          "排名": "175",
+          "平均订阅量": "83.0"
+        },
+        {
+          "国家": "Sub-Saharan Africa",
+          "蜂窝订阅用户数": "83",
+          "排名": "176",
+          "平均订阅量": "83.0"
+        },
+        {
+          "国家": "Dominican Republic",
+          "蜂窝订阅用户数": "82",
+          "排名": "177",
+          "平均订阅量": "82.0"
+        },
+        {
+          "国家": "Rwanda",
+          "蜂窝订阅用户数": "81",
+          "排名": "178",
+          "平均订阅量": "81.0"
+        },
+        {
+          "国家": "Sudan",
+          "蜂窝订阅用户数": "80",
+          "排名": "179",
+          "平均订阅量": "80.0"
+        },
+        {
+          "国家": "Vanuatu",
+          "蜂窝订阅用户数": "80",
+          "排名": "180",
+          "平均订阅量": "80.0"
+        },
+        {
+          "国家": "Pakistan",
+          "蜂窝订阅用户数": "79",
+          "排名": "181",
+          "平均订阅量": "79.0"
+        },
+        {
+          "国家": "Sao Tome and Principe",
+          "蜂窝订阅用户数": "79",
+          "排名": "182",
+          "平均订阅量": "79.0"
+        },
+        {
+          "国家": "Togo",
+          "蜂窝订阅用户数": "78",
+          "排名": "183",
+          "平均订阅量": "78.0"
+        },
+        {
+          "国家": "Tuvalu",
+          "蜂窝订阅用户数": "76",
+          "排名": "184",
+          "平均订阅量": "76.0"
+        },
+        {
+          "国家": "United States Virgin Islands",
+          "蜂窝订阅用户数": "76",
+          "排名": "185",
+          "平均订阅量": "76.0"
+        },
+        {
+          "国家": "Lesotho",
+          "蜂窝订阅用户数": "72",
+          "排名": "186",
+          "平均订阅量": "72.0"
+        },
+        {
+          "国家": "Honduras",
+          "蜂窝订阅用户数": "70",
+          "排名": "187",
+          "平均订阅量": "70.0"
+        },
+        {
+          "国家": "Solomon Islands",
+          "蜂窝订阅用户数": "69",
+          "排名": "188",
+          "平均订阅量": "69.0"
+        },
+        {
+          "国家": "Jordan",
+          "蜂窝订阅用户数": "68",
+          "排名": "189",
+          "平均订阅量": "68.0"
+        },
+        {
+          "国家": "Belize",
+          "蜂窝订阅用户数": "66",
+          "排名": "190",
+          "平均订阅量": "66.0"
+        },
+        {
+          "国家": "Haiti",
+          "蜂窝订阅用户数": "64",
+          "排名": "191",
+          "平均订阅量": "64.0"
+        },
+        {
+          "国家": "Lebanon",
+          "蜂窝订阅用户数": "62",
+          "排名": "192",
+          "平均订阅量": "62.0"
+        },
+        {
+          "国家": "Uganda",
+          "蜂窝订阅用户数": "60",
+          "排名": "193",
+          "平均订阅量": "60.0"
+        },
+        {
+          "国家": "Afghanistan",
+          "蜂窝订阅用户数": "58",
+          "排名": "194",
+          "平均订阅量": "58.0"
+        },
+        {
+          "国家": "Cuba",
+          "蜂窝订阅用户数": "58",
+          "排名": "195",
+          "平均订阅量": "58.0"
+        },
+        {
+          "国家": "Niger",
+          "蜂窝订阅用户数": "58",
+          "排名": "196",
+          "平均订阅量": "58.0"
+        },
+        {
+          "国家": "Tonga",
+          "蜂窝订阅用户数": "58",
+          "排名": "197",
+          "平均订阅量": "58.0"
+        },
+        {
+          "国家": "Venezuela",
+          "蜂窝订阅用户数": "58",
+          "排名": "198",
+          "平均订阅量": "58.0"
+        },
+        {
+          "国家": "Low income",
+          "蜂窝订阅用户数": "57",
+          "排名": "199",
+          "平均订阅量": "57.0"
+        },
+        {
+          "国家": "Madagascar",
+          "蜂窝订阅用户数": "57",
+          "排名": "200",
+          "平均订阅量": "57.0"
+        },
+        {
+          "国家": "Laos",
+          "蜂窝订阅用户数": "56",
+          "排名": "201",
+          "平均订阅量": "56.0"
+        },
+        {
+          "国家": "Burundi",
+          "蜂窝订阅用户数": "55",
+          "排名": "202",
+          "平均订阅量": "55.0"
+        },
+        {
+          "国家": "Somalia",
+          "蜂窝订阅用户数": "55",
+          "排名": "203",
+          "平均订阅量": "55.0"
+        },
+        {
+          "国家": "Papua New Guinea",
+          "蜂窝订阅用户数": "53",
+          "排名": "204",
+          "平均订阅量": "53.0"
+        },
+        {
+          "国家": "Chad",
+          "蜂窝订阅用户数": "52",
+          "排名": "205",
+          "平均订阅量": "52.0"
+        },
+        {
+          "国家": "Malawi",
+          "蜂窝订阅用户数": "52",
+          "排名": "206",
+          "平均订阅量": "52.0"
+        },
+        {
+          "国家": "Eritrea",
+          "蜂窝订阅用户数": "50",
+          "排名": "207",
+          "平均订阅量": "50.0"
+        },
+        {
+          "国家": "Yemen",
+          "蜂窝订阅用户数": "50",
+          "排名": "208",
+          "平均订阅量": "50.0"
+        },
+        {
+          "国家": "Mozambique",
+          "蜂窝订阅用户数": "49",
+          "排名": "209",
+          "平均订阅量": "49.0"
+        },
+        {
+          "国家": "Democratic Republic of Congo",
+          "蜂窝订阅用户数": "45",
+          "排名": "210",
+          "平均订阅量": "45.0"
+        },
+        {
+          "国家": "Equatorial Guinea",
+          "蜂窝订阅用户数": "45",
+          "排名": "211",
+          "平均订阅量": "45.0"
+        },
+        {
+          "国家": "Kiribati",
+          "蜂窝订阅用户数": "45",
+          "排名": "212",
+          "平均订阅量": "45.0"
+        },
+        {
+          "国家": "Angola",
+          "蜂窝订阅用户数": "44",
+          "排名": "213",
+          "平均订阅量": "44.0"
+        },
+        {
+          "国家": "Djibouti",
+          "蜂窝订阅用户数": "43",
+          "排名": "214",
+          "平均订阅量": "43.0"
+        },
+        {
+          "国家": "Libya",
+          "蜂窝订阅用户数": "42",
+          "排名": "215",
+          "平均订阅量": "42.0"
+        },
+        {
+          "国家": "Ethiopia",
+          "蜂窝订阅用户数": "38",
+          "排名": "216",
+          "平均订阅量": "38.0"
+        },
+        {
+          "国家": "Central African Republic",
+          "蜂窝订阅用户数": "37",
+          "排名": "217",
+          "平均订阅量": "37.0"
+        },
+        {
+          "国家": "Samoa",
+          "蜂窝订阅用户数": "34",
+          "排名": "218",
+          "平均订阅量": "34.0"
+        },
+        {
+          "国家": "Liberia",
+          "蜂窝订阅用户数": "32",
+          "排名": "219",
+          "平均订阅量": "32.0"
+        },
+        {
+          "国家": "Marshall Islands",
+          "蜂窝订阅用户数": "27",
+          "排名": "220",
+          "平均订阅量": "27.0"
+        },
+        {
+          "国家": "North Korea",
+          "蜂窝订阅用户数": "23",
+          "排名": "221",
+          "平均订阅量": "23.0"
+        },
+        {
+          "国家": "Micronesia (country)",
+          "蜂窝订阅用户数": "19",
+          "排名": "222",
+          "平均订阅量": "19.0"
+        },
+        {
+          "国家": "South Sudan",
+          "蜂窝订阅用户数": "12",
+          "排名": "223",
+          "平均订阅量": "12.0"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些国家宽带订阅量的年度环比增幅连续两年超过移动蜂窝订阅量增幅？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 231,
+        "falcon_db_id": "9",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with data_prep as (\n    select \n        code,\n        cast(year as int) as year,\n        CAST(broadband_subscription AS REAL) as broadband_subscription,\n        CAST(cellular_subscription AS REAL) as cellular_subscription\n    from \n        internet_users_data\n    where \n        year is not null \n        and broadband_subscription is not null \n        and cellular_subscription is not null\n),\nprev_year_data as (\n    select \n        code,\n        year,\n        broadband_subscription,\n        cellular_subscription,\n        lag(broadband_subscription) over (partition by code order by year) as prev_broadband,\n        lag(cellular_subscription) over (partition by code order by year) as prev_cellular,\n        lag(year) over (partition by code order by year) as prev_year\n    from \n        data_prep\n),\ngrowth_rates as (\n    select \n        code,\n        year,\n        (broadband_subscription - prev_broadband) / prev_broadband * 100 as broadband_growth,\n        (cellular_subscription - prev_cellular) / prev_cellular * 100 as cellular_growth\n    from \n        prev_year_data\n    where \n        prev_year is not null \n        and prev_broadband is not null \n        and prev_cellular is not null \n        and year = prev_year + 1\n),\nannual_comparison as (\n    select \n        code,\n        year,\n        case when broadband_growth > cellular_growth then 1 else 0 end as is_higher\n    from \n        growth_rates\n),\nconsecutive_years as (\n    select \n        code,\n        year,\n        is_higher,\n        lag(is_higher) over (partition by code order by year) as prev_is_higher\n    from \n        annual_comparison\n)\nselect distinct\n    code as `国家代码`\nfrom \n    consecutive_years\nwhere \n    is_higher = 1 \n    and prev_is_higher = 1",
+      "expected_result": [
+        {
+          "国家代码": "ABW"
+        },
+        {
+          "国家代码": "AFG"
+        },
+        {
+          "国家代码": "AGO"
+        },
+        {
+          "国家代码": "ALB"
+        },
+        {
+          "国家代码": "AND"
+        },
+        {
+          "国家代码": "ARE"
+        },
+        {
+          "国家代码": "ARG"
+        },
+        {
+          "国家代码": "ARM"
+        },
+        {
+          "国家代码": "ATG"
+        },
+        {
+          "国家代码": "AUS"
+        },
+        {
+          "国家代码": "AUT"
+        },
+        {
+          "国家代码": "AZE"
+        },
+        {
+          "国家代码": "BDI"
+        },
+        {
+          "国家代码": "BEL"
+        },
+        {
+          "国家代码": "BEN"
+        },
+        {
+          "国家代码": "BFA"
+        },
+        {
+          "国家代码": "BGD"
+        },
+        {
+          "国家代码": "BGR"
+        },
+        {
+          "国家代码": "BHR"
+        },
+        {
+          "国家代码": "BHS"
+        },
+        {
+          "国家代码": "BIH"
+        },
+        {
+          "国家代码": "BLR"
+        },
+        {
+          "国家代码": "BLZ"
+        },
+        {
+          "国家代码": "BMU"
+        },
+        {
+          "国家代码": "BOL"
+        },
+        {
+          "国家代码": "BRA"
+        },
+        {
+          "国家代码": "BRB"
+        },
+        {
+          "国家代码": "BRN"
+        },
+        {
+          "国家代码": "BTN"
+        },
+        {
+          "国家代码": "BWA"
+        },
+        {
+          "国家代码": "CAN"
+        },
+        {
+          "国家代码": "CHE"
+        },
+        {
+          "国家代码": "CHL"
+        },
+        {
+          "国家代码": "CHN"
+        },
+        {
+          "国家代码": "CIV"
+        },
+        {
+          "国家代码": "CMR"
+        },
+        {
+          "国家代码": "COD"
+        },
+        {
+          "国家代码": "COG"
+        },
+        {
+          "国家代码": "COL"
+        },
+        {
+          "国家代码": "CPV"
+        },
+        {
+          "国家代码": "CRI"
+        },
+        {
+          "国家代码": "CUB"
+        },
+        {
+          "国家代码": "CUW"
+        },
+        {
+          "国家代码": "CYM"
+        },
+        {
+          "国家代码": "CYP"
+        },
+        {
+          "国家代码": "CZE"
+        },
+        {
+          "国家代码": "DEU"
+        },
+        {
+          "国家代码": "DJI"
+        },
+        {
+          "国家代码": "DMA"
+        },
+        {
+          "国家代码": "DNK"
+        },
+        {
+          "国家代码": "DOM"
+        },
+        {
+          "国家代码": "DZA"
+        },
+        {
+          "国家代码": "ECU"
+        },
+        {
+          "国家代码": "EGY"
+        },
+        {
+          "国家代码": "ERI"
+        },
+        {
+          "国家代码": "ESP"
+        },
+        {
+          "国家代码": "EST"
+        },
+        {
+          "国家代码": "ETH"
+        },
+        {
+          "国家代码": "FIN"
+        },
+        {
+          "国家代码": "FJI"
+        },
+        {
+          "国家代码": "FRA"
+        },
+        {
+          "国家代码": "FRO"
+        },
+        {
+          "国家代码": "FSM"
+        },
+        {
+          "国家代码": "GAB"
+        },
+        {
+          "国家代码": "GBR"
+        },
+        {
+          "国家代码": "GEO"
+        },
+        {
+          "国家代码": "GHA"
+        },
+        {
+          "国家代码": "GIB"
+        },
+        {
+          "国家代码": "GMB"
+        },
+        {
+          "国家代码": "GNQ"
+        },
+        {
+          "国家代码": "GRC"
+        },
+        {
+          "国家代码": "GRD"
+        },
+        {
+          "国家代码": "GRL"
+        },
+        {
+          "国家代码": "GTM"
+        },
+        {
+          "国家代码": "GUY"
+        },
+        {
+          "国家代码": "HKG"
+        },
+        {
+          "国家代码": "HND"
+        },
+        {
+          "国家代码": "HRV"
+        },
+        {
+          "国家代码": "HTI"
+        },
+        {
+          "国家代码": "HUN"
+        },
+        {
+          "国家代码": "IDN"
+        },
+        {
+          "国家代码": "IND"
+        },
+        {
+          "国家代码": "IRL"
+        },
+        {
+          "国家代码": "IRN"
+        },
+        {
+          "国家代码": "IRQ"
+        },
+        {
+          "国家代码": "ISL"
+        },
+        {
+          "国家代码": "ISR"
+        },
+        {
+          "国家代码": "ITA"
+        },
+        {
+          "国家代码": "JAM"
+        },
+        {
+          "国家代码": "JOR"
+        },
+        {
+          "国家代码": "JPN"
+        },
+        {
+          "国家代码": "KAZ"
+        },
+        {
+          "国家代码": "KEN"
+        },
+        {
+          "国家代码": "KGZ"
+        },
+        {
+          "国家代码": "KHM"
+        },
+        {
+          "国家代码": "KIR"
+        },
+        {
+          "国家代码": "KNA"
+        },
+        {
+          "国家代码": "KOR"
+        },
+        {
+          "国家代码": "KWT"
+        },
+        {
+          "国家代码": "LAO"
+        },
+        {
+          "国家代码": "LBN"
+        },
+        {
+          "国家代码": "LBR"
+        },
+        {
+          "国家代码": "LBY"
+        },
+        {
+          "国家代码": "LCA"
+        },
+        {
+          "国家代码": "LIE"
+        },
+        {
+          "国家代码": "LKA"
+        },
+        {
+          "国家代码": "LSO"
+        },
+        {
+          "国家代码": "LTU"
+        },
+        {
+          "国家代码": "LUX"
+        },
+        {
+          "国家代码": "LVA"
+        },
+        {
+          "国家代码": "MAC"
+        },
+        {
+          "国家代码": "MAR"
+        },
+        {
+          "国家代码": "MCO"
+        },
+        {
+          "国家代码": "MDA"
+        },
+        {
+          "国家代码": "MDG"
+        },
+        {
+          "国家代码": "MDV"
+        },
+        {
+          "国家代码": "MEX"
+        },
+        {
+          "国家代码": "MKD"
+        },
+        {
+          "国家代码": "MLI"
+        },
+        {
+          "国家代码": "MLT"
+        },
+        {
+          "国家代码": "MMR"
+        },
+        {
+          "国家代码": "MNE"
+        },
+        {
+          "国家代码": "MNG"
+        },
+        {
+          "国家代码": "MOZ"
+        },
+        {
+          "国家代码": "MRT"
+        },
+        {
+          "国家代码": "MUS"
+        },
+        {
+          "国家代码": "MWI"
+        },
+        {
+          "国家代码": "MYS"
+        },
+        {
+          "国家代码": "NAM"
+        },
+        {
+          "国家代码": "NCL"
+        },
+        {
+          "国家代码": "NER"
+        },
+        {
+          "国家代码": "NGA"
+        },
+        {
+          "国家代码": "NIC"
+        },
+        {
+          "国家代码": "NLD"
+        },
+        {
+          "国家代码": "NOR"
+        },
+        {
+          "国家代码": "NPL"
+        },
+        {
+          "国家代码": "NZL"
+        },
+        {
+          "国家代码": "OMN"
+        },
+        {
+          "国家代码": "OWID_WRL"
+        },
+        {
+          "国家代码": "PAK"
+        },
+        {
+          "国家代码": "PAN"
+        },
+        {
+          "国家代码": "PER"
+        },
+        {
+          "国家代码": "PHL"
+        },
+        {
+          "国家代码": "PLW"
+        },
+        {
+          "国家代码": "PNG"
+        },
+        {
+          "国家代码": "POL"
+        },
+        {
+          "国家代码": "PRI"
+        },
+        {
+          "国家代码": "PRT"
+        },
+        {
+          "国家代码": "PRY"
+        },
+        {
+          "国家代码": "PSE"
+        },
+        {
+          "国家代码": "PYF"
+        },
+        {
+          "国家代码": "QAT"
+        },
+        {
+          "国家代码": "ROU"
+        },
+        {
+          "国家代码": "RUS"
+        },
+        {
+          "国家代码": "RWA"
+        },
+        {
+          "国家代码": "Region"
+        },
+        {
+          "国家代码": "SAU"
+        },
+        {
+          "国家代码": "SDN"
+        },
+        {
+          "国家代码": "SEN"
+        },
+        {
+          "国家代码": "SGP"
+        },
+        {
+          "国家代码": "SLB"
+        },
+        {
+          "国家代码": "SLV"
+        },
+        {
+          "国家代码": "SMR"
+        },
+        {
+          "国家代码": "SOM"
+        },
+        {
+          "国家代码": "SRB"
+        },
+        {
+          "国家代码": "SSD"
+        },
+        {
+          "国家代码": "STP"
+        },
+        {
+          "国家代码": "SUR"
+        },
+        {
+          "国家代码": "SVK"
+        },
+        {
+          "国家代码": "SVN"
+        },
+        {
+          "国家代码": "SWE"
+        },
+        {
+          "国家代码": "SWZ"
+        },
+        {
+          "国家代码": "SYC"
+        },
+        {
+          "国家代码": "SYR"
+        },
+        {
+          "国家代码": "TCD"
+        },
+        {
+          "国家代码": "TGO"
+        },
+        {
+          "国家代码": "THA"
+        },
+        {
+          "国家代码": "TJK"
+        },
+        {
+          "国家代码": "TKM"
+        },
+        {
+          "国家代码": "TLS"
+        },
+        {
+          "国家代码": "TON"
+        },
+        {
+          "国家代码": "TTO"
+        },
+        {
+          "国家代码": "TUN"
+        },
+        {
+          "国家代码": "TUR"
+        },
+        {
+          "国家代码": "TUV"
+        },
+        {
+          "国家代码": "TZA"
+        },
+        {
+          "国家代码": "UGA"
+        },
+        {
+          "国家代码": "UKR"
+        },
+        {
+          "国家代码": "URY"
+        },
+        {
+          "国家代码": "USA"
+        },
+        {
+          "国家代码": "UZB"
+        },
+        {
+          "国家代码": "VCT"
+        },
+        {
+          "国家代码": "VEN"
+        },
+        {
+          "国家代码": "VGB"
+        },
+        {
+          "国家代码": "VNM"
+        },
+        {
+          "国家代码": "VUT"
+        },
+        {
+          "国家代码": "WSM"
+        },
+        {
+          "国家代码": "YEM"
+        },
+        {
+          "国家代码": "ZAF"
+        },
+        {
+          "国家代码": "ZMB"
+        },
+        {
+          "国家代码": "ZWE"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "最新年份里互联网用户数大于一千万的国家有哪些，请列出其互联网用户数并从多到少排列",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 249,
+        "falcon_db_id": "9",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with latest_years as (\n  select\n    code,\n    max(year) as latest_year\n  from\n    internet_users_data\n  group by\n    code\n)\nselect\n  a.entity as `国家名称`,\n  CAST(a.no_of_internet_users AS INTEGER) as `互联网用户数量`\nfrom\n  internet_users_data a\n  join latest_years b on a.code = b.code\n  and a.year = b.latest_year\nwhere\n  CAST(a.no_of_internet_users AS INTEGER) > 10000000\norder by\n  `互联网用户数量` desc",
+      "expected_result": [
+        {
+          "国家名称": "World",
+          "互联网用户数量": "4699886462"
+        },
+        {
+          "国家名称": "China",
+          "互联网用户数量": "1003218650"
+        },
+        {
+          "国家名称": "India",
+          "互联网用户数量": "600446441"
+        },
+        {
+          "国家名称": "North America",
+          "互联网用户数量": "480339051"
+        },
+        {
+          "国家名称": "United States",
+          "互联网用户数量": "305371298"
+        },
+        {
+          "国家名称": "Brazil",
+          "互联网用户数量": "173419624"
+        },
+        {
+          "国家名称": "Indonesia",
+          "互联网用户数量": "146059763"
+        },
+        {
+          "国家名称": "Russia",
+          "互联网用户数量": "123766963"
+        },
+        {
+          "国家名称": "Japan",
+          "互联网用户数量": "112995146"
+        },
+        {
+          "国家名称": "Mexico",
+          "互联网用户数量": "90678697"
+        },
+        {
+          "国家名称": "Egypt",
+          "互联网用户数量": "77282687"
+        },
+        {
+          "国家名称": "Germany",
+          "互联网用户数量": "74840220"
+        },
+        {
+          "国家名称": "Nigeria",
+          "互联网用户数量": "73956230"
+        },
+        {
+          "国家名称": "Iran",
+          "互联网用户数量": "73420540"
+        },
+        {
+          "国家名称": "Vietnam",
+          "互联网用户数量": "67944025"
+        },
+        {
+          "国家名称": "Turkey",
+          "互联网用户数量": "65347988"
+        },
+        {
+          "国家名称": "United Kingdom",
+          "互联网用户数量": "63584584"
+        },
+        {
+          "国家名称": "Pakistan",
+          "互联网用户数量": "56799184"
+        },
+        {
+          "国家名称": "Philippines",
+          "互联网用户数量": "55871109"
+        },
+        {
+          "国家名称": "Thailand",
+          "互联网用户数量": "55639332"
+        },
+        {
+          "国家名称": "France",
+          "互联网用户数量": "54679086"
+        },
+        {
+          "国家名称": "South Korea",
+          "互联网用户数量": "50032746"
+        },
+        {
+          "国家名称": "Spain",
+          "互联网用户数量": "44145745"
+        },
+        {
+          "国家名称": "Italy",
+          "互联网用户数量": "41938046"
+        },
+        {
+          "国家名称": "Bangladesh",
+          "互联网用户数量": "41520393"
+        },
+        {
+          "国家名称": "South Africa",
+          "互联网用户数量": "41161350"
+        },
+        {
+          "国家名称": "Argentina",
+          "互联网用户数量": "38505807"
+        },
+        {
+          "国家名称": "Canada",
+          "互联网用户数量": "36740677"
+        },
+        {
+          "国家名称": "Colombia",
+          "互联网用户数量": "35544505"
+        },
+        {
+          "国家名称": "Saudi Arabia",
+          "互联网用户数量": "35226770"
+        },
+        {
+          "国家名称": "Ukraine",
+          "互联网用户数量": "32948894"
+        },
+        {
+          "国家名称": "Poland",
+          "互联网用户数量": "31966596"
+        },
+        {
+          "国家名称": "Morocco",
+          "互联网用户数量": "30862724"
+        },
+        {
+          "国家名称": "Malaysia",
+          "互联网用户数量": "29732254"
+        },
+        {
+          "国家名称": "Ethiopia",
+          "互联网用户数量": "28125821"
+        },
+        {
+          "国家名称": "Algeria",
+          "互联网用户数量": "27331100"
+        },
+        {
+          "国家名称": "Uzbekistan",
+          "互联网用户数量": "23837456"
+        },
+        {
+          "国家名称": "Australia",
+          "互联网用户数量": "23000366"
+        },
+        {
+          "国家名称": "Peru",
+          "互联网用户数量": "21731361"
+        },
+        {
+          "国家名称": "Myanmar",
+          "互联网用户数量": "18751542"
+        },
+        {
+          "国家名称": "Ghana",
+          "互联网用户数量": "18664633"
+        },
+        {
+          "国家名称": "Chile",
+          "互联网用户数量": "17042181"
+        },
+        {
+          "国家名称": "Kazakhstan",
+          "互联网用户数量": "16311260"
+        },
+        {
+          "国家名称": "Netherlands",
+          "互联网用户数量": "15923567"
+        },
+        {
+          "国家名称": "Kenya",
+          "互联网用户数量": "15335805"
+        },
+        {
+          "国家名称": "Romania",
+          "互联网用户数量": "15253305"
+        },
+        {
+          "国家名称": "Tanzania",
+          "互联网用户数量": "13574994"
+        },
+        {
+          "国家名称": "Democratic Republic of Congo",
+          "互联网用户数量": "12628031"
+        },
+        {
+          "国家名称": "Sudan",
+          "互联网用户数量": "12621097"
+        },
+        {
+          "国家名称": "Angola",
+          "互联网用户数量": "12034256"
+        },
+        {
+          "国家名称": "Ecuador",
+          "互联网用户数量": "11362233"
+        },
+        {
+          "国家名称": "Nepal",
+          "互联网用户数量": "11064432"
+        },
+        {
+          "国家名称": "Belgium",
+          "互联网用户数量": "10582024"
+        },
+        {
+          "国家名称": "Cameroon",
+          "互联网用户数量": "10013632"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": false,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "按年份统计蜂窝订阅数超过宽带订阅数10%的国家有多少？请确保蜂窝订阅数和宽带订阅数都不为空值",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 288,
+        "falcon_db_id": "9",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH filtered_data AS\n(\n    SELECT  year\n            ,code\n            ,CAST(broadband_subscription AS REAL) AS broadband\n            ,CAST(cellular_subscription AS REAL)  AS cellular\n    FROM    internet_users_data\n    WHERE   broadband_subscription IS NOT NULL\n    AND     cellular_subscription IS NOT NULL\n    AND     broadband_subscription != ''\n    AND     cellular_subscription != ''\n)\n,qualified_countries AS\n(\n    SELECT  year\n            ,code\n    FROM    filtered_data\n    WHERE   cellular > broadband * 1.1\n)\nSELECT  year                  AS `year`\n        ,COUNT(DISTINCT code) AS `country_count`\nFROM    qualified_countries\nGROUP BY year",
+      "expected_result": [
+        {
+          "year": "1980",
+          "country_count": "3"
+        },
+        {
+          "year": "1981",
+          "country_count": "6"
+        },
+        {
+          "year": "1982",
+          "country_count": "8"
+        },
+        {
+          "year": "1983",
+          "country_count": "8"
+        },
+        {
+          "year": "1984",
+          "country_count": "11"
+        },
+        {
+          "year": "1985",
+          "country_count": "20"
+        },
+        {
+          "year": "1986",
+          "country_count": "30"
+        },
+        {
+          "year": "1987",
+          "country_count": "38"
+        },
+        {
+          "year": "1988",
+          "country_count": "42"
+        },
+        {
+          "year": "1989",
+          "country_count": "48"
+        },
+        {
+          "year": "1990",
+          "country_count": "65"
+        },
+        {
+          "year": "1991",
+          "country_count": "79"
+        },
+        {
+          "year": "1992",
+          "country_count": "101"
+        },
+        {
+          "year": "1993",
+          "country_count": "119"
+        },
+        {
+          "year": "1994",
+          "country_count": "132"
+        },
+        {
+          "year": "1995",
+          "country_count": "150"
+        },
+        {
+          "year": "1996",
+          "country_count": "170"
+        },
+        {
+          "year": "1997",
+          "country_count": "178"
+        },
+        {
+          "year": "1998",
+          "country_count": "186"
+        },
+        {
+          "year": "1999",
+          "country_count": "190"
+        },
+        {
+          "year": "2000",
+          "country_count": "196"
+        },
+        {
+          "year": "2001",
+          "country_count": "196"
+        },
+        {
+          "year": "2002",
+          "country_count": "202"
+        },
+        {
+          "year": "2003",
+          "country_count": "205"
+        },
+        {
+          "year": "2004",
+          "country_count": "208"
+        },
+        {
+          "year": "2005",
+          "country_count": "205"
+        },
+        {
+          "year": "2006",
+          "country_count": "202"
+        },
+        {
+          "year": "2007",
+          "country_count": "205"
+        },
+        {
+          "year": "2008",
+          "country_count": "203"
+        },
+        {
+          "year": "2009",
+          "country_count": "206"
+        },
+        {
+          "year": "2010",
+          "country_count": "209"
+        },
+        {
+          "year": "2011",
+          "country_count": "205"
+        },
+        {
+          "year": "2012",
+          "country_count": "209"
+        },
+        {
+          "year": "2013",
+          "country_count": "206"
+        },
+        {
+          "year": "2014",
+          "country_count": "207"
+        },
+        {
+          "year": "2015",
+          "country_count": "209"
+        },
+        {
+          "year": "2016",
+          "country_count": "204"
+        },
+        {
+          "year": "2017",
+          "country_count": "206"
+        },
+        {
+          "year": "2018",
+          "country_count": "192"
+        },
+        {
+          "year": "2019",
+          "country_count": "210"
+        },
+        {
+          "year": "2020",
+          "country_count": "210"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    }
+  ]
+}

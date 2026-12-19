@@ -1,0 +1,36 @@
+{
+  "contract_name": "real_holdout_review_contract",
+  "version": "1.0",
+  "description": "真实 holdout 候选进入最终评测集前的人审契约。",
+  "required_fields": {
+    "candidate_id": "string，候选样本唯一标识",
+    "question": "string，原始问题",
+    "source_session_id": "string|null，来源查询会话",
+    "source_datasource": "string|null，来源数据源标识",
+    "reviewer": "string，审核人",
+    "review_status": "string，approved/rejected/revise",
+    "decision_reason": "string，审核结论说明",
+    "sensitivity_check": {
+      "contains_sensitive_data": "boolean",
+      "de_identified": "boolean",
+      "notes": "string"
+    },
+    "quality_check": {
+      "question_is_realistic": "boolean",
+      "expected_ir_is_clear": "boolean",
+      "expected_sql_is_verifiable": "boolean",
+      "suitable_for_holdout": "boolean"
+    }
+  },
+  "optional_fields": {
+    "expected_ir": "object|null",
+    "expected_sql": "string|null",
+    "expected_result_signature": "object|null",
+    "revision_notes": "string"
+  },
+  "validation_rules": [
+    "review_status=approved 时 suitable_for_holdout 必须为 true",
+    "contains_sensitive_data=true 且 de_identified=false 时不允许批准",
+    "question_is_realistic、expected_ir_is_clear、expected_sql_is_verifiable 三者至少两项为 true 时才能进入人工复核通过候选"
+  ]
+}

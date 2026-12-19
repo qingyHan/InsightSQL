@@ -1,0 +1,31 @@
+用户问题：
+{raw_question}
+
+结构化请求（IR）：
+{structured_request}
+
+查询计划：
+{query_plan}
+
+可用指标（name / expression / source_table）：
+{semantic_metrics}
+
+请求涉及的维度映射（name / column / source_table）：
+{semantic_dimensions}
+
+Schema 摘要（表、列、外键关系）：
+{schema_summary}
+
+主指标时间列提示：
+{time_column_hint}
+
+允许访问的表名白名单：
+{allowed_tables}
+
+主查询行数上限：
+{row_limit}
+
+启发式复杂度评估（供参考）：
+{complexity}
+
+请输出符合 system 指令的 JSON。

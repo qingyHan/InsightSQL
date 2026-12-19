@@ -1,0 +1,239 @@
+[
+  {
+    "id": "insight_top_store",
+    "intent": "reason",
+    "question": "海淀店在营收上表现最显著",
+    "keywords": ["海淀店", "营收", "最显著"],
+    "expected_output": {
+      "summary": "系统已识别出主结果中的关键贡献维度，并给出证据绑定结论。",
+      "reasons": [
+        {
+          "level": "A",
+          "statement": "主查询第一行往往对应本轮最值得优先复盘的维度值。",
+          "evidence_refs": ["dataset:main:row:0"],
+          "confidence": 0.86,
+          "actionability": true
+        }
+      ],
+      "suggestions": [
+        {
+          "level": "B",
+          "statement": "建议沿语义层定义的下钻路径继续查看品类或渠道贡献。",
+          "evidence_refs": ["dataset:main"],
+          "confidence": 0.72,
+          "actionability": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "insight_comparison_decline",
+    "intent": "comparison",
+    "question": "当前值与基线相比下滑",
+    "keywords": ["下滑", "基线", "变化"],
+    "expected_output": {
+      "summary": "当当前值显著低于基线时，应优先输出变化幅度并提示继续下钻。",
+      "comparison": [
+        {
+          "level": "A",
+          "statement": "先报告当前值与基线之间的差额和相对变化。",
+          "evidence_refs": ["derived:comparison_delta"],
+          "confidence": 0.9,
+          "actionability": false
+        }
+      ],
+      "suggestions": [
+        {
+          "level": "B",
+          "statement": "如果变化为负，应建议继续查看主要贡献维度。",
+          "evidence_refs": ["derived:comparison_delta"],
+          "confidence": 0.75,
+          "actionability": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "insight_overview_summary",
+    "intent": "overview",
+    "question": "各门店营收整体概览",
+    "keywords": ["概览", "整体", "各门店"],
+    "expected_output": {
+      "summary": "展示核心统计指标（总量、均值、极值），并突出头部和尾部差异。",
+      "overview": [
+        {
+          "level": "A",
+          "statement": "总营收为 XX 万元，共覆盖 N 家门店，均值 XX 万。",
+          "evidence_refs": ["dataset:main:aggregate"],
+          "confidence": 0.92,
+          "actionability": false
+        },
+        {
+          "level": "A",
+          "statement": "排名第一的门店营收是末位的 N 倍，头尾差距显著。",
+          "evidence_refs": ["dataset:main:row:0", "dataset:main:row:-1"],
+          "confidence": 0.85,
+          "actionability": true
+        }
+      ],
+      "suggestions": [
+        {
+          "level": "B",
+          "statement": "建议按区域或渠道进一步拆解，定位高/低业绩集中区。",
+          "evidence_refs": ["dataset:main"],
+          "confidence": 0.7,
+          "actionability": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "insight_anomaly_detection",
+    "intent": "anomaly",
+    "question": "近期是否有异常波动的指标",
+    "keywords": ["异常", "波动", "下滑", "激增"],
+    "expected_output": {
+      "summary": "检测到显著偏离历史基线的数据点，标记异常并提示根因方向。",
+      "anomalies": [
+        {
+          "level": "A",
+          "statement": "XX门店上月营收环比下降 XX%，偏离历史均值 XX 个标准差。",
+          "evidence_refs": ["dataset:main:row:anomaly"],
+          "confidence": 0.88,
+          "actionability": true
+        }
+      ],
+      "suggestions": [
+        {
+          "level": "B",
+          "statement": "建议检查该门店近期是否有促销中断、人员变动或供应链问题。",
+          "evidence_refs": ["dataset:main:row:anomaly"],
+          "confidence": 0.65,
+          "actionability": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "insight_ranking_concentration",
+    "intent": "ranking",
+    "question": "排名前几的门店营收集中度如何",
+    "keywords": ["排名", "前几", "集中度", "Top"],
+    "expected_output": {
+      "summary": "Top N 门店占总营收的比例，判断业绩是否过度集中。",
+      "ranking": [
+        {
+          "level": "A",
+          "statement": "Top 3 门店合计贡献 XX% 营收，呈现一定集中趋势。",
+          "evidence_refs": ["dataset:main:row:0", "dataset:main:row:1", "dataset:main:row:2"],
+          "confidence": 0.87,
+          "actionability": false
+        }
+      ],
+      "suggestions": [
+        {
+          "level": "B",
+          "statement": "若集中度超过 60%，建议关注尾部门店的提升空间。",
+          "evidence_refs": ["dataset:main"],
+          "confidence": 0.7,
+          "actionability": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "insight_trend_direction",
+    "intent": "trend",
+    "question": "近几个月营收走势如何",
+    "keywords": ["趋势", "走势", "近几个月", "变化"],
+    "expected_output": {
+      "summary": "分析时间序列的方向性（上升/下降/平稳），并给出斜率判断。",
+      "trend": [
+        {
+          "level": "A",
+          "statement": "近 3 个月整体营收呈持续上升趋势，月均增长 XX%。",
+          "evidence_refs": ["dataset:main:time_series"],
+          "confidence": 0.83,
+          "actionability": false
+        }
+      ],
+      "suggestions": [
+        {
+          "level": "B",
+          "statement": "建议关注增长是否具有可持续性，检查是否由促销活动驱动。",
+          "evidence_refs": ["dataset:main:time_series"],
+          "confidence": 0.6,
+          "actionability": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "insight_contribution_breakdown",
+    "intent": "reason",
+    "question": "营收差异主要由哪些品类贡献",
+    "keywords": ["贡献", "品类", "差异", "构成"],
+    "expected_output": {
+      "summary": "拆解营收差异的品类贡献度，定位主要驱动因子。",
+      "reasons": [
+        {
+          "level": "A",
+          "statement": "XX品类贡献了总差异的 XX%，是本期差异的最大驱动项。",
+          "evidence_refs": ["dataset:main:row:0"],
+          "confidence": 0.89,
+          "actionability": true
+        },
+        {
+          "level": "A",
+          "statement": "前三大品类合计贡献 XX%，差异来源相对集中。",
+          "evidence_refs": ["dataset:main:row:0", "dataset:main:row:1", "dataset:main:row:2"],
+          "confidence": 0.82,
+          "actionability": false
+        }
+      ],
+      "suggestions": [
+        {
+          "level": "B",
+          "statement": "建议进一步查看贡献最大的品类在各门店的表现。",
+          "evidence_refs": ["dataset:main"],
+          "confidence": 0.73,
+          "actionability": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "insight_comparison_growth",
+    "intent": "comparison",
+    "question": "各门店环比增长情况",
+    "keywords": ["环比", "增长", "变化", "对比"],
+    "expected_output": {
+      "summary": "对比当期与上期数据，输出增减变化并标记显著变化项。",
+      "comparison": [
+        {
+          "level": "A",
+          "statement": "整体营收环比增长 XX%，其中 N 家门店正增长，M 家负增长。",
+          "evidence_refs": ["derived:comparison_delta"],
+          "confidence": 0.88,
+          "actionability": false
+        },
+        {
+          "level": "A",
+          "statement": "增长最快的门店为 XX（+XX%），下降最多的为 YY（-YY%）。",
+          "evidence_refs": ["derived:comparison_delta:max", "derived:comparison_delta:min"],
+          "confidence": 0.85,
+          "actionability": true
+        }
+      ],
+      "suggestions": [
+        {
+          "level": "B",
+          "statement": "建议重点关注下降幅度超过 10% 的门店，分析下降原因。",
+          "evidence_refs": ["derived:comparison_delta"],
+          "confidence": 0.72,
+          "actionability": true
+        }
+      ]
+    }
+  }
+]

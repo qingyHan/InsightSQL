@@ -1,0 +1,1201 @@
+{
+  "name": "independent_eval_current",
+  "description": "Independent colloquial Chinese evaluation set for heuristic vs model-backed comparison.",
+  "case_count": 50,
+  "distribution": {
+    "simple": 10,
+    "medium": 25,
+    "complex": 15
+  },
+  "cases": [
+    {
+      "id": "ind_simple_001",
+      "question": "上个月每家店总共赚了多少",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "门店"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "simple",
+        "tags": [
+          "baseline",
+          "explicit"
+        ],
+        "source": "independent_eval_current"
+      },
+      "reference_sql": "SELECT store_name AS 门店, SUM(order_amount) AS 营收 FROM sales_orders GROUP BY store_name ORDER BY 营收 DESC LIMIT 200"
+    },
+    {
+      "id": "ind_simple_002",
+      "question": "最近30天按品类看收入",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "品类"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "simple",
+        "tags": [
+          "baseline",
+          "explicit"
+        ],
+        "source": "independent_eval_current"
+      },
+      "reference_sql": "SELECT category_name AS 品类, SUM(order_amount) AS 营收 FROM sales_orders GROUP BY category_name ORDER BY 营收 DESC LIMIT 200"
+    },
+    {
+      "id": "ind_simple_003",
+      "question": "今年不同渠道卖了多少钱",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "渠道"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "simple",
+        "tags": [
+          "baseline",
+          "explicit"
+        ],
+        "source": "independent_eval_current"
+      },
+      "reference_sql": "SELECT channel_name AS 渠道, SUM(order_amount) AS 营收 FROM sales_orders GROUP BY channel_name ORDER BY 营收 DESC LIMIT 200"
+    },
+    {
+      "id": "ind_simple_004",
+      "question": "最近30天会员和新客的毛利",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "毛利"
+        ],
+        "dimensions": [
+          "客户等级"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "simple",
+        "tags": [
+          "baseline",
+          "explicit"
+        ],
+        "source": "independent_eval_current"
+      },
+      "reference_sql": "SELECT customer_level AS 客户等级, SUM(gross_profit) AS 毛利 FROM sales_orders GROUP BY customer_level ORDER BY 毛利 DESC LIMIT 200"
+    },
+    {
+      "id": "ind_simple_005",
+      "question": "哪个门店最近30天卖得最好",
+      "execute": true,
+      "expected": {
+        "intent_type": "ranking",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "门店"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "simple",
+        "tags": [
+          "baseline",
+          "explicit"
+        ],
+        "source": "independent_eval_current"
+      },
+      "reference_sql": "SELECT store_name AS 门店, SUM(order_amount) AS 营收 FROM sales_orders GROUP BY store_name ORDER BY 营收 DESC LIMIT 200"
+    },
+    {
+      "id": "ind_simple_006",
+      "question": "上个月哪个品类最赚钱",
+      "execute": true,
+      "expected": {
+        "intent_type": "ranking",
+        "metrics": [
+          "毛利"
+        ],
+        "dimensions": [
+          "品类"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "simple",
+        "tags": [
+          "baseline",
+          "explicit"
+        ],
+        "source": "independent_eval_current"
+      },
+      "reference_sql": "SELECT category_name AS 品类, SUM(gross_profit) AS 毛利 FROM sales_orders GROUP BY category_name ORDER BY 毛利 DESC LIMIT 200"
+    },
+    {
+      "id": "ind_simple_007",
+      "question": "上个月门店层面的毛利分布",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "毛利"
+        ],
+        "dimensions": [
+          "门店"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "simple",
+        "tags": [
+          "baseline",
+          "explicit"
+        ],
+        "source": "independent_eval_current"
+      },
+      "reference_sql": "SELECT store_name AS 门店, SUM(gross_profit) AS 毛利 FROM sales_orders GROUP BY store_name ORDER BY 毛利 DESC LIMIT 200"
+    },
+    {
+      "id": "ind_simple_008",
+      "question": "最近30天按渠道统计毛利",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "毛利"
+        ],
+        "dimensions": [
+          "渠道"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "simple",
+        "tags": [
+          "baseline",
+          "explicit"
+        ],
+        "source": "independent_eval_current"
+      },
+      "reference_sql": "SELECT channel_name AS 渠道, SUM(gross_profit) AS 毛利 FROM sales_orders GROUP BY channel_name ORDER BY 毛利 DESC LIMIT 200"
+    },
+    {
+      "id": "ind_simple_009",
+      "question": "今年客户等级对应的营收",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "客户等级"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "simple",
+        "tags": [
+          "baseline",
+          "explicit"
+        ],
+        "source": "independent_eval_current"
+      },
+      "reference_sql": "SELECT customer_level AS 客户等级, SUM(order_amount) AS 营收 FROM sales_orders GROUP BY customer_level ORDER BY 营收 DESC LIMIT 200"
+    },
+    {
+      "id": "ind_simple_010",
+      "question": "最近30天各品类的销售额排行",
+      "execute": true,
+      "expected": {
+        "intent_type": "ranking",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "品类"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "simple",
+        "tags": [
+          "baseline",
+          "explicit"
+        ],
+        "source": "independent_eval_current"
+      },
+      "reference_sql": "SELECT category_name AS 品类, SUM(order_amount) AS 营收 FROM sales_orders GROUP BY category_name ORDER BY 营收 DESC LIMIT 200"
+    },
+    {
+      "id": "ind_medium_011",
+      "question": "上个月每家店到底挣了多少钱",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "门店"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "synonym"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_012",
+      "question": "最近30天哪个渠道最能带来收入",
+      "execute": true,
+      "expected": {
+        "intent_type": "ranking",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "渠道"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "synonym"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_013",
+      "question": "按门店看最近30天利润表现",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "毛利"
+        ],
+        "dimensions": [
+          "门店"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "paraphrase"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_014",
+      "question": "今年品类维度的挣钱能力",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "毛利"
+        ],
+        "dimensions": [
+          "品类"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "paraphrase"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_015",
+      "question": "最近30天各等级客户贡献了多少销售额",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "客户等级"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "paraphrase"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_016",
+      "question": "门店这一个月谁在拖后腿",
+      "execute": true,
+      "expected": {
+        "intent_type": "anomaly",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "门店"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "ambiguity"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_017",
+      "question": "哪个品类最近30天有点不对劲",
+      "execute": true,
+      "expected": {
+        "intent_type": "anomaly",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "品类"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "ambiguity"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_018",
+      "question": "渠道侧上个月哪里掉得厉害",
+      "execute": true,
+      "expected": {
+        "intent_type": "anomaly",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "渠道"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "ambiguity"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_019",
+      "question": "最近30天门店收入高低顺序",
+      "execute": true,
+      "expected": {
+        "intent_type": "ranking",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "门店"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "spoken"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_020",
+      "question": "上个月客户等级利润高低排一下",
+      "execute": true,
+      "expected": {
+        "intent_type": "ranking",
+        "metrics": [
+          "毛利"
+        ],
+        "dimensions": [
+          "客户等级"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "spoken"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_021",
+      "question": "看下这段时间各门店卖货情况",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "门店"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "spoken"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_022",
+      "question": "最近30天按品类拆开看毛利",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "毛利"
+        ],
+        "dimensions": [
+          "品类"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "spoken"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_023",
+      "question": "按渠道拆分最近30天销售",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "渠道"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "spoken"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_024",
+      "question": "会员和新客最近30天谁更值钱",
+      "execute": true,
+      "expected": {
+        "intent_type": "ranking",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "客户等级"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "spoken"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_025",
+      "question": "门店层面最近30天利润排行",
+      "execute": true,
+      "expected": {
+        "intent_type": "ranking",
+        "metrics": [
+          "毛利"
+        ],
+        "dimensions": [
+          "门店"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "spoken"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_026",
+      "question": "各门店最近30天表现怎么样",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "门店"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "ambiguity"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_027",
+      "question": "各品类最近30天表现怎么样",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "品类"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "ambiguity"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_028",
+      "question": "最近30天渠道表现如何",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "渠道"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "ambiguity"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_029",
+      "question": "客户层最近30天表现如何",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "客户等级"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "ambiguity"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_030",
+      "question": "上个月门店利润有没有异常",
+      "execute": true,
+      "expected": {
+        "intent_type": "anomaly",
+        "metrics": [
+          "毛利"
+        ],
+        "dimensions": [
+          "门店"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "anomaly"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_031",
+      "question": "上个月品类利润有没有异常",
+      "execute": true,
+      "expected": {
+        "intent_type": "anomaly",
+        "metrics": [
+          "毛利"
+        ],
+        "dimensions": [
+          "品类"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "anomaly"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_032",
+      "question": "最近30天渠道利润有没有异常",
+      "execute": true,
+      "expected": {
+        "intent_type": "anomaly",
+        "metrics": [
+          "毛利"
+        ],
+        "dimensions": [
+          "渠道"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "anomaly"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_033",
+      "question": "最近30天客户等级利润有没有异常",
+      "execute": true,
+      "expected": {
+        "intent_type": "anomaly",
+        "metrics": [
+          "毛利"
+        ],
+        "dimensions": [
+          "客户等级"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "anomaly"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_034",
+      "question": "最近30天门店和品类一起看营收",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "门店",
+          "品类"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "multi_dimension"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_medium_035",
+      "question": "最近30天门店和渠道一起看毛利",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "毛利"
+        ],
+        "dimensions": [
+          "门店",
+          "渠道"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "complexity": "medium",
+        "tags": [
+          "multi_dimension"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_complex_036",
+      "question": "为什么华东门店上个月业绩下滑",
+      "execute": true,
+      "expected": {
+        "intent_type": "reason",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "门店"
+        ],
+        "requires_clarification": false,
+        "strategy": "multi_step"
+      },
+      "metadata": {
+        "complexity": "complex",
+        "tags": [
+          "reasoning",
+          "context"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_complex_037",
+      "question": "最近30天各门店营收差异主要由哪些品类贡献",
+      "execute": true,
+      "expected": {
+        "intent_type": "reason",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "门店",
+          "品类"
+        ],
+        "requires_clarification": false,
+        "strategy": "multi_step"
+      },
+      "metadata": {
+        "complexity": "complex",
+        "tags": [
+          "multi_step",
+          "contribution"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_complex_038",
+      "question": "上个月门店营收下降最多的是谁并给出原因",
+      "execute": true,
+      "expected": {
+        "intent_type": "reason",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "门店"
+        ],
+        "requires_clarification": false,
+        "strategy": "multi_step"
+      },
+      "metadata": {
+        "complexity": "complex",
+        "tags": [
+          "multi_step",
+          "anomaly"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_complex_039",
+      "question": "最近30天品类里营收占比最高的前三个门店",
+      "execute": true,
+      "expected": {
+        "intent_type": "ranking",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "品类",
+          "门店"
+        ],
+        "requires_clarification": false,
+        "strategy": "multi_step"
+      },
+      "metadata": {
+        "complexity": "complex",
+        "tags": [
+          "topn",
+          "window"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_complex_040",
+      "question": "按渠道看最近30天营收变化原因",
+      "execute": true,
+      "expected": {
+        "intent_type": "reason",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "渠道"
+        ],
+        "requires_clarification": false,
+        "strategy": "multi_step"
+      },
+      "metadata": {
+        "complexity": "complex",
+        "tags": [
+          "reasoning"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_complex_041",
+      "question": "哪些客户等级导致最近30天毛利下降",
+      "execute": true,
+      "expected": {
+        "intent_type": "reason",
+        "metrics": [
+          "毛利"
+        ],
+        "dimensions": [
+          "客户等级"
+        ],
+        "requires_clarification": false,
+        "strategy": "multi_step"
+      },
+      "metadata": {
+        "complexity": "complex",
+        "tags": [
+          "reasoning"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_complex_042",
+      "question": "最近30天每个门店中营收最高的品类",
+      "execute": true,
+      "expected": {
+        "intent_type": "ranking",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "门店",
+          "品类"
+        ],
+        "requires_clarification": false,
+        "strategy": "multi_step"
+      },
+      "metadata": {
+        "complexity": "complex",
+        "tags": [
+          "window"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_complex_043",
+      "question": "上个月门店和渠道双维度的营收贡献差异",
+      "execute": true,
+      "expected": {
+        "intent_type": "reason",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "门店",
+          "渠道"
+        ],
+        "requires_clarification": false,
+        "strategy": "multi_step"
+      },
+      "metadata": {
+        "complexity": "complex",
+        "tags": [
+          "multi_step"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_complex_044",
+      "question": "最近30天毛利异常主要集中在哪些品类和门店",
+      "execute": true,
+      "expected": {
+        "intent_type": "anomaly",
+        "metrics": [
+          "毛利"
+        ],
+        "dimensions": [
+          "品类",
+          "门店"
+        ],
+        "requires_clarification": false,
+        "strategy": "multi_step"
+      },
+      "metadata": {
+        "complexity": "complex",
+        "tags": [
+          "multi_step"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_complex_045",
+      "question": "按客户等级看各门店上个月营收下滑原因",
+      "execute": true,
+      "expected": {
+        "intent_type": "reason",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "客户等级",
+          "门店"
+        ],
+        "requires_clarification": false,
+        "strategy": "multi_step"
+      },
+      "metadata": {
+        "complexity": "complex",
+        "tags": [
+          "multi_step"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_complex_046",
+      "question": "最近30天哪个渠道拉低了门店整体毛利",
+      "execute": true,
+      "expected": {
+        "intent_type": "reason",
+        "metrics": [
+          "毛利"
+        ],
+        "dimensions": [
+          "渠道",
+          "门店"
+        ],
+        "requires_clarification": false,
+        "strategy": "multi_step"
+      },
+      "metadata": {
+        "complexity": "complex",
+        "tags": [
+          "reasoning"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_complex_047",
+      "question": "上个月门店营收与去年同期相比变化最大的是谁",
+      "execute": true,
+      "expected": {
+        "intent_type": "anomaly",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "门店"
+        ],
+        "requires_clarification": false,
+        "strategy": "multi_step"
+      },
+      "metadata": {
+        "complexity": "complex",
+        "tags": [
+          "comparison",
+          "time_shift"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_complex_048",
+      "question": "最近30天品类毛利贡献结构是否发生变化",
+      "execute": true,
+      "expected": {
+        "intent_type": "trend",
+        "metrics": [
+          "毛利"
+        ],
+        "dimensions": [
+          "品类"
+        ],
+        "requires_clarification": false,
+        "strategy": "multi_step"
+      },
+      "metadata": {
+        "complexity": "complex",
+        "tags": [
+          "trend",
+          "composition"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_complex_049",
+      "question": "门店营收前3名在不同渠道的分布",
+      "execute": true,
+      "expected": {
+        "intent_type": "ranking",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "门店",
+          "渠道"
+        ],
+        "requires_clarification": false,
+        "strategy": "multi_step"
+      },
+      "metadata": {
+        "complexity": "complex",
+        "tags": [
+          "topn",
+          "multi_step"
+        ],
+        "source": "independent_eval_current"
+      }
+    },
+    {
+      "id": "ind_complex_050",
+      "question": "最近30天如果看门店表现，哪些品类是主要拖累",
+      "execute": true,
+      "expected": {
+        "intent_type": "reason",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "门店",
+          "品类"
+        ],
+        "requires_clarification": false,
+        "strategy": "multi_step"
+      },
+      "metadata": {
+        "complexity": "complex",
+        "tags": [
+          "reasoning",
+          "multi_step"
+        ],
+        "source": "independent_eval_current"
+      }
+    }
+  ]
+}

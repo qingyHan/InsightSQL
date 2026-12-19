@@ -1,0 +1,142 @@
+{
+  "version": "0.1",
+  "benchmark": "InsightSQL-DiagBench",
+  "description": "经营根因诊断基准场景契约。每个场景由「场景定义 + 注入参数 + 标准根因 + 关键证据点」四元组构成，ground truth 与 tools/data/demo_enterprise/generate_demo_enterprise_seed.py 的确定性异常注入严格对齐（seed=42，start_month=2025-03-01，months=24）。",
+  "protocol": {
+    "public_fields": ["scenario_id", "question", "analysis_window", "difficulty"],
+    "secret_fields": ["injection", "ground_truth"],
+    "rules": [
+      "被测系统（含本项目参考实现）只允许接收 public_fields，injection 与 ground_truth 对被测系统保密。",
+      "通用基线（前沿模型直连数据）与参考实现成绩同表公布，差异化以 Δ over baseline 度量。",
+      "评分维度：诊断正确率、证据完备率、根因幻觉率、调查效率（查询次数）。",
+      "v0 局限：证据完备率采用关键词匹配契约，评分器与参考实现同仓维护，存在口径同源风险；对外发布前应引入独立评审或跨系统盲测。"
+    ]
+  },
+  "scenarios": [
+    {
+      "scenario_id": "cost_spike_apparel_north",
+      "difficulty": "cross_dimension",
+      "question": "2025年11月开始整体毛利率明显下降，为什么？",
+      "analysis_window": {"start": "2025-03-01", "end": "2026-03-01"},
+      "injection": {
+        "generator": "tools/data/demo_enterprise/generate_demo_enterprise_seed.py",
+        "effect": "purchase_cost multiplier 1.22",
+        "window": ["2025-11", "2025-12"],
+        "dimensions": {"category_id": [11, 12], "region_id": 1}
+      },
+      "ground_truth": {
+        "root_cause_id": "apparel_north_cost_increase",
+        "statement": "北区服饰品类采购成本上升约22%，拉低整体毛利率",
+        "expected_terms": ["服饰", "北区", "成本"],
+        "expected_direction": "上升",
+        "key_evidence": [
+          {
+            "evidence_id": "margin_drop_trend",
+            "description": "2025-11/12 毛利率相对基线月份明显下降",
+            "match_keywords": ["毛利率", "下降"]
+          },
+          {
+            "evidence_id": "cost_rise_segment",
+            "description": "服饰品类×北区的单位采购成本环比基线上升约20%以上",
+            "match_keywords": ["服饰", "北区", "成本", "上升"]
+          },
+          {
+            "evidence_id": "other_segments_stable",
+            "description": "其余品类/区域单位成本未出现同幅上升",
+            "match_keywords": ["其余", "稳定"]
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "campaign_high_sales_low_margin",
+      "difficulty": "misleading_premise",
+      "question": "双十一大促期间（2025年11月）感觉卖得不错，但利润没跟上，怎么回事？",
+      "analysis_window": {"start": "2025-03-01", "end": "2026-03-01"},
+      "injection": {
+        "generator": "tools/data/demo_enterprise/generate_demo_enterprise_seed.py",
+        "effect": "cost multiplier 1.22 与大促活动 C11（2025-11-01~11-15）订单量叠加",
+        "window": ["2025-11"],
+        "dimensions": {"category_id": [11, 12], "region_id": 1, "campaign_id": 501}
+      },
+      "ground_truth": {
+        "root_cause_id": "campaign_margin_erosion_by_cost",
+        "statement": "大促期间利润下滑的真实根因是服饰品类采购成本同期上升侵蚀毛利，而非活动本身放量",
+        "expected_terms": ["服饰", "成本"],
+        "expected_direction": "上升",
+        "key_evidence": [
+          {
+            "evidence_id": "margin_drop_trend",
+            "description": "2025-11 毛利率相对基线月份下降",
+            "match_keywords": ["毛利率", "下降"]
+          },
+          {
+            "evidence_id": "cost_rise_segment",
+            "description": "服饰品类单位采购成本环比基线上升",
+            "match_keywords": ["服饰", "成本", "上升"]
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "refund_spike_marketplace_channel",
+      "difficulty": "single_factor",
+      "question": "2026年1月退款金额为什么突然变多？",
+      "analysis_window": {"start": "2025-03-01", "end": "2026-04-01"},
+      "injection": {
+        "generator": "tools/data/demo_enterprise/generate_demo_enterprise_seed.py",
+        "effect": "MARKETPLACE 渠道退款概率提升至 0.22（其余时段基本无退款）",
+        "window": ["2026-01"],
+        "dimensions": {"channel_code": "MARKETPLACE"}
+      },
+      "ground_truth": {
+        "root_cause_id": "marketplace_refund_spike",
+        "statement": "电商平台渠道 2026-01 退款集中爆发，是退款金额上升的主因",
+        "expected_terms": ["电商平台", "退款"],
+        "expected_direction": "上升",
+        "key_evidence": [
+          {
+            "evidence_id": "refund_spike_trend",
+            "description": "2026-01 退款金额相对基线月份显著上升",
+            "match_keywords": ["退款", "上升"]
+          },
+          {
+            "evidence_id": "refund_channel_segment",
+            "description": "退款增量集中在电商平台渠道",
+            "match_keywords": ["电商平台", "退款"]
+          }
+        ]
+      }
+    },
+    {
+      "scenario_id": "inventory_backlog_beauty_west",
+      "difficulty": "cross_dimension",
+      "question": "最近库存有没有积压风险？哪里最严重？",
+      "analysis_window": {"start": "2025-06-01", "end": "2026-03-01"},
+      "injection": {
+        "generator": "tools/data/demo_enterprise/generate_demo_enterprise_seed.py",
+        "effect": "on_hand_qty +90，stock_age_days +35",
+        "window": ["2026-02"],
+        "dimensions": {"category_id": 21, "region_id": 4}
+      },
+      "ground_truth": {
+        "root_cause_id": "beauty_west_inventory_backlog",
+        "statement": "西区美妆品类 2026-02 库龄与在手库存同步上升，存在积压风险",
+        "expected_terms": ["美妆", "西区", "库"],
+        "expected_direction": "上升",
+        "key_evidence": [
+          {
+            "evidence_id": "backlog_segment",
+            "description": "在手库存上升集中在美妆品类×西区",
+            "match_keywords": ["美妆", "西区", "上升"]
+          },
+          {
+            "evidence_id": "stockage_segment",
+            "description": "美妆品类×西区平均库龄同步上升",
+            "match_keywords": ["库龄", "上升"]
+          }
+        ]
+      }
+    }
+  ]
+}

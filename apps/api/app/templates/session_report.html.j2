@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InsightSQL 报告 - {{ session_title }}</title>
+  <style>
+    {{ inline_css }}
+  </style>
+</head>
+<body>
+  <main class="page">
+    {{ header_section|safe }}
+    {{ overview_section|safe }}
+    {% if performance_section %}
+      {{ performance_section|safe }}
+    {% endif %}
+    {% if diagnostic_section %}
+      {{ diagnostic_section|safe }}
+    {% endif %}
+    {% if handoff_section %}
+      {{ handoff_section|safe }}
+    {% endif %}
+    {% if trust_section %}
+      {{ trust_section|safe }}
+    {% endif %}
+    {{ sql_section|safe }}
+    {{ chart_section|safe }}
+    {{ dataset_section|safe }}
+    {{ insight_section|safe }}
+  </main>
+</body>
+</html>

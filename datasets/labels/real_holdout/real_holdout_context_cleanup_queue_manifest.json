@@ -1,0 +1,11 @@
+{
+  "candidate_count": 0,
+  "unique_question_count": 0,
+  "high_priority_count": 0,
+  "medium_priority_count": 0,
+  "pending_count": 0,
+  "resolved_count": 0,
+  "excluded_count": 0,
+  "output_csv_path": "datasets/labels/real_holdout/real_holdout_context_cleanup_queue.csv",
+  "source_candidates_path": "configs/evaluation/real_holdout_candidates.json"
+}

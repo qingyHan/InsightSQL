@@ -1,0 +1,48 @@
+{
+  "name": "insightsql-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:e2e:chart": "playwright test e2e/chartview.spec.ts",
+    "test:watch": "vitest",
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
+    "format": "prettier --write src",
+    "format:check": "prettier --check src",
+    "gen:types": "openapi-typescript ../../packages/contracts/openapi/openapi.json -o src/types/api.gen.ts",
+    "check:types": "node scripts/check-openapi-types.mjs"
+  },
+  "dependencies": {
+    "antd": "^5.27.2",
+    "echarts": "^5.6.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^5.0.12"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.4",
+    "@playwright/test": "^1.60.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.2.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "@vitest/coverage-v8": "^3.2.4",
+    "eslint": "^9.39.4",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.26",
+    "jsdom": "^26.0.0",
+    "openapi-typescript": "^7.13.0",
+    "prettier": "^3.8.2",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.58.1",
+    "vite": "^6.4.2",
+    "vitest": "^3.2.4"
+  }
+}

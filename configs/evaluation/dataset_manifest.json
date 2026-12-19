@@ -1,0 +1,27 @@
+{
+  "suite": {
+    "count": 183,
+    "categories": {
+      "aggregate": 8,
+      "anomaly": 16,
+      "comparison": 10,
+      "complex": 3,
+      "cte": 2,
+      "having": 3,
+      "join": 4,
+      "join_having": 1,
+      "overview": 80,
+      "ranking": 32,
+      "reason": 18,
+      "subquery": 2,
+      "window": 3,
+      "window_join": 1
+    },
+    "complexities": {
+      "L1": 128,
+      "L2": 39,
+      "L3": 12,
+      "L4": 4
+    }
+  }
+}

@@ -1,0 +1,71 @@
+# Local OS / editor noise
+.DS_Store
+**/.DS_Store
+.*/
+
+# Migration source and non-product materials
+/old/
+/作业/
+/documents/
+/learn/
+/docs/learn/
+/runtime/
+/outputs/
+/plan/*
+!/plan/0.用户需求.md
+!/plan/1.架构治理与API治理执行计划.md
+
+# AI / IDE assistant local state
+/.agents/
+/.claude/
+/.codex/
+/.cursor/
+/.joycode/
+/.runtime/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+!.env.local.example
+
+# Python
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+apps/api/tests/.runtime/
+.coverage
+coverage.xml
+htmlcov/
+.venv/
+venv/
+apps/api/.venv/
+*.egg-info/
+
+# Node / frontend
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+coverage/
+test-results/
+playwright-report/
+
+# Runtime databases and local generated data
+*.sqlite
+*.sqlite3
+*.db
+*.log
+datasets/falcon/
+
+# Modeling / evaluation generated outputs
+evaluation/.runtime/
+evaluation/reports/
+modeling/exports/
+modeling/reports/
+modeling/training/runs/
+datasets/demo_enterprise/generated/

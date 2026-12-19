@@ -1,0 +1,870 @@
+{
+  "name": "falcon-dev-18",
+  "description": "Falcon benchmark dev split, database 18 (16 questions)",
+  "environment": {
+    "datasource": {
+      "name": "falcon-18",
+      "db_type": "sqlite",
+      "database_name": "datasets/falcon/dev_data/dev_databases/18/18.sqlite"
+    },
+    "semantic_config": {
+      "metrics": [
+        {
+          "name": "tourists in millions",
+          "expression": "SUM(tourists_in_millions)",
+          "source_table": "world_economic_tourism",
+          "display_name": "tourists in millions",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "receipts in billions",
+          "expression": "SUM(receipts_in_billions)",
+          "source_table": "world_economic_tourism",
+          "display_name": "receipts in billions",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "receipts per tourist",
+          "expression": "SUM(receipts_per_tourist)",
+          "source_table": "world_economic_tourism",
+          "display_name": "receipts per tourist",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "percentage of gdp",
+          "expression": "SUM(percentage_of_gdp)",
+          "source_table": "world_economic_tourism",
+          "display_name": "percentage of gdp",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "cost index",
+          "expression": "SUM(cost_index)",
+          "source_table": "world_economic_cost_of_living",
+          "display_name": "cost index",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "monthly income",
+          "expression": "SUM(monthly_income)",
+          "source_table": "world_economic_cost_of_living",
+          "display_name": "monthly income",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "purchasing power index",
+          "expression": "SUM(purchasing_power_index)",
+          "source_table": "world_economic_cost_of_living",
+          "display_name": "purchasing power index",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "gdp per capita",
+          "expression": "SUM(gdp_per_capita)",
+          "source_table": "world_economic_richest_countries",
+          "display_name": "gdp per capita",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "unemployment rate",
+          "expression": "SUM(unemployment_rate)",
+          "source_table": "world_economic_unemployment",
+          "display_name": "unemployment rate",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "annual income",
+          "expression": "SUM(annual_income)",
+          "source_table": "world_economic_corruption",
+          "display_name": "annual income",
+          "synonyms": [],
+          "default_time_column": null
+        },
+        {
+          "name": "corruption index",
+          "expression": "SUM(corruption_index)",
+          "source_table": "world_economic_corruption",
+          "display_name": "corruption index",
+          "synonyms": [],
+          "default_time_column": null
+        }
+      ],
+      "dimensions": [
+        {
+          "name": "country",
+          "source_table": "world_economic_tourism",
+          "column": "country",
+          "display_name": "country",
+          "synonyms": []
+        }
+      ],
+      "business_terms": [],
+      "time_rules": [],
+      "sensitive_fields": [],
+      "drilldown_rules": [],
+      "role_policies": [],
+      "default_entity_table": "world_economic_corruption"
+    }
+  },
+  "cases": [
+    {
+      "question": "哪些国家的平均月收入超过3000且游客数量超过1000万？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 32,
+        "falcon_db_id": "18",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with cost_filter as (\n    select \n        country\n    from \n        world_economic_cost_of_living \n    where \n        CAST(monthly_income AS REAL) > 3000\n),\ntourism_filter as (\n    select \n        country \n    from \n        world_economic_tourism \n    where \n        CAST(tourists_in_millions AS REAL) > 10\n)\nselect \n    c.country as `country`\nfrom \n    cost_filter c\ninner join \n    tourism_filter t \non \n    c.country = t.country",
+      "expected_result": [
+        {
+          "country": "United States"
+        },
+        {
+          "country": "France"
+        },
+        {
+          "country": "Austria"
+        },
+        {
+          "country": "Germany"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些国家的生活成本指数高于100且旅游业占GDP的比例超过1%？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 33,
+        "falcon_db_id": "18",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with \n-- 筛选生活成本指数高于30的国家\ncost_of_living_filtered as (\n    select \n        country,\n        cost_index\n    from \n        world_economic_cost_of_living\n    where \n        CAST(cost_index AS REAL) > 100\n),\n\n-- 筛选旅游业GDP占比超过1%的国家\ntourism_filtered as (\n    select \n        country,\n        percentage_of_gdp\n    from \n        world_economic_tourism\n    where \n        CAST(percentage_of_gdp AS REAL) > 1.0\n)\n\n-- 关联两个筛选结果集\nselect distinct\n    cof.country as `国家`\nfrom \n    cost_of_living_filtered cof\njoin \n    tourism_filtered tf \non \n    cof.country = tf.country\nwhere \n    -- 确保两个条件同时满足\n    CAST(cof.cost_index AS REAL) > 100\n    and CAST(tf.percentage_of_gdp AS REAL) > 1.0",
+      "expected_result": [
+        {
+          "国家": "Australia"
+        },
+        {
+          "国家": "Bermuda"
+        },
+        {
+          "国家": "Luxembourg"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "旅游业收入占GDP比例超过3%的国家中，人均GDP最高的国家是哪个？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 35,
+        "falcon_db_id": "18",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH filtered_tourism AS (\n    SELECT country\n    FROM world_economic_tourism\n    WHERE CAST(percentage_of_gdp AS REAL) > 3.0\n),\njoined_gdp AS (\n    SELECT \n        r.country,\n        CAST(r.gdp_per_capita AS REAL) AS `gdp_per_capita`\n    FROM filtered_tourism t\n    INNER JOIN world_economic_richest_countries r\n    ON t.country = r.country\n)\nSELECT \n    country AS `country`\nFROM (\n    SELECT \n        country,\n        ROW_NUMBER() OVER (ORDER BY `gdp_per_capita` DESC) AS rank\n    FROM joined_gdp\n) ranked_data\nWHERE rank = 1",
+      "expected_result": [
+        {
+          "country": "Luxembourg"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "旅游收入超过10亿美元的国家中，游客人均消费最高的前五个是哪些？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 62,
+        "falcon_db_id": "18",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with filtered_countries as (\n    select\n        t.country,\n        t.receipts_per_tourist\n    from\n        world_economic_tourism t\n    where\n        CAST(t.receipts_in_billions AS REAL) > 1.0\n)\nselect\n    country as `国家`,\n    receipts_per_tourist as `游客人均消费`\nfrom\n    filtered_countries\norder by\n    CAST(receipts_per_tourist AS REAL) desc\nlimit 5",
+      "expected_result": [
+        {
+          "国家": "Qatar",
+          "游客人均消费": "24601"
+        },
+        {
+          "国家": "Australia",
+          "游客人均消费": "14351"
+        },
+        {
+          "国家": "Hong Kong",
+          "游客人均消费": "9161"
+        },
+        {
+          "国家": "Luxembourg",
+          "游客人均消费": "8484"
+        },
+        {
+          "国家": "Germany",
+          "游客人均消费": "4689"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": false,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "腐败指数高于50的国家中，人均GDP排名前三的是哪些？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 63,
+        "falcon_db_id": "18",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH corruption_filtered AS (\n    SELECT country\n    FROM world_economic_corruption\n    WHERE CAST(corruption_index AS REAL) > 50\n),\nunemployment_joined AS (\n    SELECT u.country\n    FROM world_economic_unemployment u\n    INNER JOIN corruption_filtered cf ON u.country = cf.country\n),\nrichest_filtered AS (\n    SELECT r.country, r.gdp_per_capita\n    FROM world_economic_richest_countries r\n    INNER JOIN unemployment_joined uj ON r.country = uj.country\n)\nSELECT \n    country as `country`,\n    CAST(gdp_per_capita AS REAL) as `gdp_per_capita`\nFROM richest_filtered\nORDER BY CAST(gdp_per_capita AS REAL) DESC \nLIMIT 3",
+      "expected_result": [
+        {
+          "country": "Romania",
+          "gdp_per_capita": "35414.0"
+        },
+        {
+          "country": "Russia",
+          "gdp_per_capita": "33361.0"
+        },
+        {
+          "country": "Greece",
+          "gdp_per_capita": "31295.0"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": false,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些国家的腐败指数低于50且失业率高于8%？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 94,
+        "falcon_db_id": "18",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with corruption_data as (\n    select \n        country,\n        corruption_index\n    from \n        world_economic_corruption\n    where \n        cast(corruption_index as decimal) < 50\n),\nunemployment_data as (\n    select \n        country,\n        unemployment_rate\n    from \n        world_economic_unemployment\n    where \n        cast(unemployment_rate as decimal) > 8\n)\nselect\n    c.country as `country`\nfrom\n    corruption_data c\njoin\n    unemployment_data u\non\n    c.country = u.country",
+      "expected_result": [
+        {
+          "country": "Sweden"
+        },
+        {
+          "country": "France"
+        },
+        {
+          "country": "Spain"
+        },
+        {
+          "country": "Italy"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "统计每个州使用信用卡支付且运费超过平均值的订单总金额",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 103,
+        "falcon_db_id": "18",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with tourism_top10 as (\n    select\n        country,\n        receipts_in_billions,\n        receipts_per_tourist\n    from\n        world_economic_tourism\n    order by\n        CAST(receipts_in_billions AS REAL) desc\n    limit 10\n),\nfiltered_countries as (\n    select\n        t.country\n    from\n        tourism_top10 t\n    join\n        world_economic_cost_of_living c\n    on\n        t.country = c.country\n    where\n        CAST(c.purchasing_power_index AS REAL) > 50\n        and CAST(t.receipts_per_tourist AS REAL) > 1000\n)\n\nselect\n    count(*) as `国家数量`\nfrom\n    filtered_countries",
+      "expected_result": [
+        {
+          "国家数量": "7"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些国家的旅游业收入占GDP的比例超过全球平均水平且失业率低于5%？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 107,
+        "falcon_db_id": "18",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "SELECT \n    et.country AS `country`\nFROM \n    world_economic_tourism et\nJOIN \n    world_economic_tourism t \nON \n    et.country = t.country\nJOIN \n    world_economic_unemployment u \nON \n    et.country = u.country\nWHERE \n    CAST(t.percentage_of_gdp AS REAL) > (\n        SELECT AVG(CAST(percentage_of_gdp AS REAL)) \n        FROM world_economic_tourism\n    )\n    AND CAST(u.unemployment_rate AS REAL) < 5",
+      "expected_result": [
+        {
+          "country": "Macao"
+        },
+        {
+          "country": "Cambodia"
+        },
+        {
+          "country": "Qatar"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些国家的购买力指数高于65且游客数量超过500万？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 111,
+        "falcon_db_id": "18",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with cost_filter as (\n    select\n        country\n    from\n        world_economic_cost_of_living\n    where\n        CAST(purchasing_power_index AS REAL) > 65\n),\ntourism_filter as (\n    select\n        country\n    from\n        world_economic_tourism\n    where\n        CAST(tourists_in_millions AS REAL) > 5\n)\nselect\n    cost_filter.country as `country`\nfrom\n    cost_filter\njoin\n    tourism_filter\non\n    cost_filter.country = tourism_filter.country",
+      "expected_result": [
+        {
+          "country": "United States"
+        },
+        {
+          "country": "Netherlands"
+        },
+        {
+          "country": "Austria"
+        },
+        {
+          "country": "Germany"
+        },
+        {
+          "country": "Macao"
+        },
+        {
+          "country": "United Arab Emirates"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "找出生活成本指数高于30且旅游业收入占GDP比例超过1%的国家，并列出其月收入和购买力指数的排名情况",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 136,
+        "falcon_db_id": "18",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH cost_filtered AS (\n    SELECT \n        country,\n        CAST(cost_index AS REAL) AS cost_index,\n        CAST(monthly_income AS REAL) AS monthly_income,\n        CAST(purchasing_power_index AS REAL) AS purchasing_power_index\n    FROM \n        world_economic_cost_of_living\n    WHERE \n        CAST(cost_index AS REAL) > 30\n),\ntourism_filtered AS (\n    SELECT \n        country,\n        CAST(percentage_of_gdp AS REAL) AS percentage_of_gdp\n    FROM \n        world_economic_tourism\n    WHERE \n        CAST(percentage_of_gdp AS REAL) > 1\n),\ncombined_countries AS (\n    SELECT \n        c.country,\n        c.monthly_income,\n        c.purchasing_power_index\n    FROM \n        cost_filtered c\n    JOIN \n        tourism_filtered t \n    ON \n        c.country = t.country\n),\nranked_data AS (\n    SELECT \n        country,\n        monthly_income,\n        purchasing_power_index,\n        ROW_NUMBER() OVER (ORDER BY monthly_income DESC) AS `月收入排名`,\n        ROW_NUMBER() OVER (ORDER BY purchasing_power_index DESC) AS `购买力指数排名`\n    FROM \n        combined_countries\n)\nSELECT \n    country AS `country`,\n    monthly_income AS `monthly_income`,\n    purchasing_power_index AS `purchasing_power_index`,\n    `月收入排名`,\n    `购买力指数排名`\nFROM \n    ranked_data",
+      "expected_result": [
+        {
+          "country": "Bermuda",
+          "monthly_income": "9712.0",
+          "purchasing_power_index": "105.0",
+          "月收入排名": "1",
+          "购买力指数排名": "2"
+        },
+        {
+          "country": "Luxembourg",
+          "monthly_income": "6759.0",
+          "purchasing_power_index": "101.8",
+          "月收入排名": "2",
+          "购买力指数排名": "3"
+        },
+        {
+          "country": "Qatar",
+          "monthly_income": "4760.0",
+          "purchasing_power_index": "113.6",
+          "月收入排名": "3",
+          "购买力指数排名": "1"
+        },
+        {
+          "country": "Australia",
+          "monthly_income": "4730.0",
+          "purchasing_power_index": "68.3",
+          "月收入排名": "4",
+          "购买力指数排名": "11"
+        },
+        {
+          "country": "Netherlands",
+          "monthly_income": "4698.0",
+          "purchasing_power_index": "80.8",
+          "月收入排名": "5",
+          "购买力指数排名": "6"
+        },
+        {
+          "country": "Hong Kong",
+          "monthly_income": "4538.0",
+          "purchasing_power_index": "99.2",
+          "月收入排名": "6",
+          "购买力指数排名": "4"
+        },
+        {
+          "country": "Austria",
+          "monthly_income": "4351.0",
+          "purchasing_power_index": "77.3",
+          "月收入排名": "7",
+          "购买力指数排名": "8"
+        },
+        {
+          "country": "Germany",
+          "monthly_income": "4253.0",
+          "purchasing_power_index": "78.5",
+          "月收入排名": "8",
+          "购买力指数排名": "7"
+        },
+        {
+          "country": "Belgium",
+          "monthly_income": "4209.0",
+          "purchasing_power_index": "74.0",
+          "月收入排名": "9",
+          "购买力指数排名": "10"
+        },
+        {
+          "country": "Macao",
+          "monthly_income": "3894.0",
+          "purchasing_power_index": "88.5",
+          "月收入排名": "10",
+          "购买力指数排名": "5"
+        },
+        {
+          "country": "France",
+          "monthly_income": "3657.0",
+          "purchasing_power_index": "64.7",
+          "月收入排名": "11",
+          "购买力指数排名": "12"
+        },
+        {
+          "country": "United Arab Emirates",
+          "monthly_income": "3284.0",
+          "purchasing_power_index": "77.3",
+          "月收入排名": "12",
+          "购买力指数排名": "9"
+        },
+        {
+          "country": "Portugal",
+          "monthly_income": "1978.0",
+          "purchasing_power_index": "44.1",
+          "月收入排名": "13",
+          "购买力指数排名": "13"
+        },
+        {
+          "country": "Greece",
+          "monthly_income": "1678.0",
+          "purchasing_power_index": "38.3",
+          "月收入排名": "14",
+          "购买力指数排名": "17"
+        },
+        {
+          "country": "Hungary",
+          "monthly_income": "1478.0",
+          "purchasing_power_index": "44.0",
+          "月收入排名": "15",
+          "购买力指数排名": "14"
+        },
+        {
+          "country": "Croatia",
+          "monthly_income": "1429.0",
+          "purchasing_power_index": "40.1",
+          "月收入排名": "16",
+          "购买力指数排名": "16"
+        },
+        {
+          "country": "Bulgaria",
+          "monthly_income": "893.0",
+          "purchasing_power_index": "32.0",
+          "月收入排名": "17",
+          "购买力指数排名": "18"
+        },
+        {
+          "country": "Turkey",
+          "monthly_income": "819.0",
+          "purchasing_power_index": "40.6",
+          "月收入排名": "18",
+          "购买力指数排名": "15"
+        },
+        {
+          "country": "Serbia",
+          "monthly_income": "703.0",
+          "purchasing_power_index": "23.4",
+          "月收入排名": "19",
+          "购买力指数排名": "19"
+        },
+        {
+          "country": "Albania",
+          "monthly_income": "509.0",
+          "purchasing_power_index": "16.7",
+          "月收入排名": "20",
+          "购买力指数排名": "21"
+        },
+        {
+          "country": "Moldova",
+          "monthly_income": "455.0",
+          "purchasing_power_index": "20.1",
+          "月收入排名": "21",
+          "购买力指数排名": "20"
+        },
+        {
+          "country": "Morocco",
+          "monthly_income": "279.0",
+          "purchasing_power_index": "10.6",
+          "月收入排名": "22",
+          "购买力指数排名": "22"
+        },
+        {
+          "country": "Cambodia",
+          "monthly_income": "129.0",
+          "purchasing_power_index": "6.0",
+          "月收入排名": "23",
+          "购买力指数排名": "23"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "旅游业对GDP贡献超过1%的国家中旅游收入最高的国家是哪个？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 206,
+        "falcon_db_id": "18",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with tourism_filtered as (\n    select\n        country,\n        CAST(percentage_of_gdp AS REAL) as percentage_of_gdp,\n        CAST(receipts_in_billions AS REAL) as receipts_in_billions\n    from\n        world_economic_tourism\n    where\n        CAST(percentage_of_gdp AS REAL) > 1.0\n)\n\nselect\n    country as `country`\nfrom\n    tourism_filtered\norder by\n    receipts_in_billions desc\nlimit 1",
+      "expected_result": [
+        {
+          "country": "Germany"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "失业率低于6%的国家中，腐败指数高于50的年度人均收入平均值是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 242,
+        "falcon_db_id": "18",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH unemployment_filter AS (\n    SELECT country\n    FROM world_economic_unemployment\n    WHERE CAST(unemployment_rate AS REAL) < 6.0\n),\ncorruption_filter AS (\n    SELECT \n        CAST(c.annual_income AS REAL) AS annual_income\n    FROM world_economic_corruption c\n    INNER JOIN unemployment_filter u\n    ON c.country = u.country\n    WHERE CAST(c.corruption_index AS REAL) > 50\n)\nSELECT\n    AVG(annual_income) AS `年度人均收入平均值`\nFROM corruption_filter",
+      "expected_result": [
+        {
+          "年度人均收入平均值": "5297.65"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "统计旅游收入前十的国家中，游客人均消费超过1000美元且购买力指数高于50的国家数量",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 273,
+        "falcon_db_id": "18",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with tourism_top10 as (\n    select\n        country,\n        receipts_in_billions,\n        receipts_per_tourist\n    from\n        world_economic_tourism\n    order by\n        CAST(receipts_in_billions AS REAL) desc\n    limit 10\n),\nfiltered_countries as (\n    select\n        t.country\n    from\n        tourism_top10 t\n    join\n        world_economic_cost_of_living c\n    on\n        t.country = c.country\n    where\n        CAST(c.purchasing_power_index AS REAL) > 50\n        and CAST(t.receipts_per_tourist AS REAL) > 1000\n)\n\nselect\n    count(*) as `国家数量`\nfrom\n    filtered_countries",
+      "expected_result": [
+        {
+          "国家数量": "7"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些高人均GDP国家的失业率低于5%？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 274,
+        "falcon_db_id": "18",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH high_gdp_countries AS (\n    SELECT\n        country,\n        gdp_per_capita\n    FROM\n        world_economic_richest_countries\n),\nunemployment_filter AS (\n    SELECT\n        country,\n        CAST(unemployment_rate AS REAL) AS unemployment_rate\n    FROM\n        world_economic_unemployment\n    WHERE\n        CAST(unemployment_rate AS REAL) < 5\n)\nSELECT\n    h.country AS `country`\nFROM\n    high_gdp_countries h\n    INNER JOIN unemployment_filter u ON h.country = u.country",
+      "expected_result": [
+        {
+          "country": "Singapore"
+        },
+        {
+          "country": "Qatar"
+        },
+        {
+          "country": "Macao"
+        },
+        {
+          "country": "Denmark"
+        },
+        {
+          "country": "Netherlands"
+        },
+        {
+          "country": "Germany"
+        },
+        {
+          "country": "United Kingdom"
+        },
+        {
+          "country": "South Korea"
+        },
+        {
+          "country": "Bahrain"
+        },
+        {
+          "country": "Japan"
+        },
+        {
+          "country": "Poland"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些国家的失业率高于全球平均水平，且对应的生活成本指数超过世界平均生活成本指数的国家有哪些？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 302,
+        "falcon_db_id": "18",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with global_avg_unemployment as (\n    select\n        avg(CAST(unemployment_rate AS REAL)) as global_avg\n    from\n        world_economic_unemployment\n),\nglobal_avg_cost_index as (\n    select\n        avg(CAST(cost_index AS REAL)) as global_avg\n    from\n        world_economic_cost_of_living\n),\njoined_countries as (\n    select\n        u.country,\n        CAST(u.unemployment_rate AS REAL) as unemployment_rate,\n        CAST(c.cost_index AS REAL) as cost_index\n    from\n        world_economic_unemployment u\n        join world_economic_richest_countries r on u.country = r.country\n        join world_economic_tourism t on r.country = t.country\n        join world_economic_cost_of_living c on t.country = c.country\n)\nselect\n    j.country as `country`\nfrom\n    joined_countries j\nwhere\n    j.unemployment_rate > (select global_avg from global_avg_unemployment)\n    and j.cost_index > (select global_avg from global_avg_cost_index)",
+      "expected_result": [
+        {
+          "country": "France"
+        },
+        {
+          "country": "Italy"
+        },
+        {
+          "country": "Greece"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "找出旅游业收入占GDP比例超过5%且总旅游收益超过5亿美元的国家，并显示其对应的腐败指数和失业率",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 308,
+        "falcon_db_id": "18",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with tourism_data as (\n    select \n        country,\n        CAST(percentage_of_gdp AS REAL) as percentage_of_gdp,\n        CAST(receipts_in_billions AS REAL) as receipts_in_billions\n    from world_economic_tourism\n),\nunemployment_data as (\n    select \n        country,\n        CAST(unemployment_rate AS REAL) as unemployment_rate\n    from world_economic_unemployment\n),\ncorruption_data as (\n    select \n        country,\n        CAST(corruption_index AS REAL) as corruption_index\n    from world_economic_corruption\n)\n\nselect\n    t.country as `country`,\n    c.corruption_index as `corruption_index`,\n    u.unemployment_rate as `unemployment_rate`\nfrom tourism_data t\njoin unemployment_data u on t.country = u.country\njoin corruption_data c on u.country = c.country\nwhere\n    t.receipts_in_billions > 0.5 and t.percentage_of_gdp > 0.05",
+      "expected_result": [
+        {
+          "country": "Norway",
+          "corruption_index": "15.0",
+          "unemployment_rate": "5.0"
+        },
+        {
+          "country": "Netherlands",
+          "corruption_index": "18.0",
+          "unemployment_rate": "4.0"
+        },
+        {
+          "country": "Luxembourg",
+          "corruption_index": "19.0",
+          "unemployment_rate": "5.2"
+        },
+        {
+          "country": "Germany",
+          "corruption_index": "20.0",
+          "unemployment_rate": "3.5"
+        },
+        {
+          "country": "Hong Kong",
+          "corruption_index": "24.0",
+          "unemployment_rate": "5.3"
+        },
+        {
+          "country": "Australia",
+          "corruption_index": "27.0",
+          "unemployment_rate": "5.1"
+        },
+        {
+          "country": "Japan",
+          "corruption_index": "27.0",
+          "unemployment_rate": "2.8"
+        },
+        {
+          "country": "France",
+          "corruption_index": "29.0",
+          "unemployment_rate": "8.1"
+        },
+        {
+          "country": "United States",
+          "corruption_index": "33.0",
+          "unemployment_rate": "5.5"
+        },
+        {
+          "country": "Qatar",
+          "corruption_index": "37.0",
+          "unemployment_rate": "0.3"
+        },
+        {
+          "country": "South Korea",
+          "corruption_index": "38.0",
+          "unemployment_rate": "3.5"
+        },
+        {
+          "country": "Italy",
+          "corruption_index": "44.0",
+          "unemployment_rate": "9.8"
+        },
+        {
+          "country": "Greece",
+          "corruption_index": "51.0",
+          "unemployment_rate": "14.8"
+        },
+        {
+          "country": "Malaysia",
+          "corruption_index": "52.0",
+          "unemployment_rate": "4.6"
+        },
+        {
+          "country": "Romania",
+          "corruption_index": "55.0",
+          "unemployment_rate": "5.2"
+        },
+        {
+          "country": "South Africa",
+          "corruption_index": "56.0",
+          "unemployment_rate": "33.6"
+        },
+        {
+          "country": "Vietnam",
+          "corruption_index": "61.0",
+          "unemployment_rate": "2.2"
+        },
+        {
+          "country": "Indonesia",
+          "corruption_index": "62.0",
+          "unemployment_rate": "4.4"
+        },
+        {
+          "country": "Turkey",
+          "corruption_index": "62.0",
+          "unemployment_rate": "13.4"
+        },
+        {
+          "country": "Philippines",
+          "corruption_index": "67.0",
+          "unemployment_rate": "2.4"
+        },
+        {
+          "country": "Ukraine",
+          "corruption_index": "68.0",
+          "unemployment_rate": "8.9"
+        },
+        {
+          "country": "Mexico",
+          "corruption_index": "69.0",
+          "unemployment_rate": "4.4"
+        },
+        {
+          "country": "Russia",
+          "corruption_index": "71.0",
+          "unemployment_rate": "5.0"
+        },
+        {
+          "country": "Cambodia",
+          "corruption_index": "77.0",
+          "unemployment_rate": "0.6"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    }
+  ]
+}

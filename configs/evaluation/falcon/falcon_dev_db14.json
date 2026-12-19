@@ -1,0 +1,1804 @@
+{
+  "name": "falcon-dev-14",
+  "description": "Falcon benchmark dev split, database 14 (32 questions)",
+  "environment": {
+    "datasource": {
+      "name": "falcon-14",
+      "db_type": "sqlite",
+      "database_name": "datasets/falcon/dev_data/dev_databases/14/14.sqlite"
+    },
+    "semantic_config": {
+      "metrics": [
+        {
+          "name": "Units",
+          "expression": "SUM(Units)",
+          "source_table": "toy_sales",
+          "display_name": "Units",
+          "synonyms": [],
+          "default_time_column": "Date"
+        },
+        {
+          "name": "Stock On Hand",
+          "expression": "SUM(Stock_On_Hand)",
+          "source_table": "toy_inventory",
+          "display_name": "Stock On Hand",
+          "synonyms": [],
+          "default_time_column": null
+        }
+      ],
+      "dimensions": [
+        {
+          "name": "Product Name",
+          "source_table": "toy_products",
+          "column": "Product_Name",
+          "display_name": "Product Name",
+          "synonyms": []
+        },
+        {
+          "name": "Product Category",
+          "source_table": "toy_products",
+          "column": "Product_Category",
+          "display_name": "Product Category",
+          "synonyms": []
+        },
+        {
+          "name": "Product Cost",
+          "source_table": "toy_products",
+          "column": "Product_Cost",
+          "display_name": "Product Cost",
+          "synonyms": []
+        },
+        {
+          "name": "Product Price",
+          "source_table": "toy_products",
+          "column": "Product_Price",
+          "display_name": "Product Price",
+          "synonyms": []
+        },
+        {
+          "name": "Store Name",
+          "source_table": "toy_stores",
+          "column": "Store_Name",
+          "display_name": "Store Name",
+          "synonyms": []
+        },
+        {
+          "name": "Store City",
+          "source_table": "toy_stores",
+          "column": "Store_City",
+          "display_name": "Store City",
+          "synonyms": []
+        },
+        {
+          "name": "Store Location",
+          "source_table": "toy_stores",
+          "column": "Store_Location",
+          "display_name": "Store Location",
+          "synonyms": []
+        }
+      ],
+      "business_terms": [],
+      "time_rules": [],
+      "sensitive_fields": [],
+      "drilldown_rules": [],
+      "role_policies": [],
+      "default_entity_table": "toy_products"
+    }
+  },
+  "cases": [
+    {
+      "question": "怎样获取Commercial区域库存量前十的产品及其当前库存量？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 0,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH commercial_stores AS (\n    SELECT store_id\n    FROM toy_stores\n    WHERE store_location = 'Commercial'\n),\n\n-- 关联库存表并聚合库存量\ninventory_aggregation AS (\n    SELECT \n        i.product_id,\n        SUM(CAST(i.stock_on_hand AS INTEGER)) AS total_stock\n    FROM toy_inventory i\n    INNER JOIN commercial_stores cs \n        ON i.store_id = cs.store_id\n    GROUP BY i.product_id\n),\n\n-- 关联商品表获取商品信息\nproduct_details AS (\n    SELECT \n        p.product_id,\n        p.product_name\n    FROM toy_products p\n)\n\n-- 最终查询并取TOP10\nSELECT \n    pd.product_name AS `product_name`,\n    ia.total_stock AS `stock_on_hand`\nFROM inventory_aggregation ia\nINNER JOIN product_details pd \n    ON ia.product_id = pd.product_id\nORDER BY ia.total_stock DESC\nLIMIT 10",
+      "expected_result": [
+        {
+          "product_name": "Deck Of Cards",
+          "stock_on_hand": "44"
+        },
+        {
+          "product_name": "Etch A Sketch",
+          "stock_on_hand": "13"
+        },
+        {
+          "product_name": "Lego Bricks",
+          "stock_on_hand": "11"
+        },
+        {
+          "product_name": "Kids Makeup Kit",
+          "stock_on_hand": "5"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "筛选销售额超过50美元的产品类别，并计算各类别销售额占总销售额的比例。",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 9,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH sales_detail AS (\n    SELECT\n        p.product_category,\n        CAST(TRIM(s.units) AS INT) * CAST(REPLACE(TRIM(p.product_price), '$', '') AS DECIMAL) AS sale_amount\n    FROM\n        toy_sales s\n    INNER JOIN\n        toy_products p\n    ON\n        s.product_id = p.product_id\n),\ncategory_sales AS (\n    SELECT\n        product_category,\n        SUM(sale_amount) AS category_total\n    FROM\n        sales_detail\n    GROUP BY\n        product_category\n),\ntotal_sales AS (\n    SELECT\n        SUM(category_total) AS grand_total\n    FROM\n        category_sales\n)\nSELECT\n    cs.product_category AS `product_category`,\n    (cs.category_total * 100.0 / (SELECT grand_total FROM total_sales)) AS `sales_percentage`\nFROM\n    category_sales cs\nWHERE\n    cs.category_total > 50",
+      "expected_result": [
+        {
+          "product_category": "Art & Crafts",
+          "sales_percentage": "22.528112653226623442"
+        },
+        {
+          "product_category": "Toys",
+          "sales_percentage": "60.768919055820079019"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何统计每个产品类别在不同城市的历史总销售额，并筛选出超过该类别平均销售额的城市？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 15,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with \n-- 连接销售表、店铺表、产品表并计算销售额\njoined_data as (\n select \n p.product_category as product_category,\n s.store_city as store_city,\n cast(replace(p.product_price, '$', '') as real) * cast(sa.units as integer) as sales_amount\n from \n toy_sales sa\n join toy_stores s on sa.store_id = s.store_id\n join toy_products p on sa.product_id = p.product_id\n),\n\n-- 计算各品类各城市总销售额\ncategory_city_sales as (\n select \n product_category,\n store_city,\n sum(sales_amount) as total_sales\n from \n joined_data\n group by \n product_category, store_city\n),\n\n-- 计算各品类平均销售额\ncategory_avg_sales as (\n select \n product_category,\n avg(total_sales) as avg_category_sales\n from \n category_city_sales\n group by \n product_category\n)\n\n-- 筛选超过品类平均值的城市\nselect \n ccs.product_category as 产品类别,\n ccs.store_city as 城市,\n ccs.total_sales as 历史总销售额\nfrom \n category_city_sales ccs\n join category_avg_sales cas \n on ccs.product_category = cas.product_category\nwhere \n ccs.total_sales > cas.avg_category_sales",
+      "expected_result": [
+        {
+          "产品类别": "Art & Crafts",
+          "城市": "Pachuca",
+          "历史总销售额": "40.98"
+        },
+        {
+          "产品类别": "Electronics",
+          "城市": "Chetumal",
+          "历史总销售额": "20.99"
+        },
+        {
+          "产品类别": "Toys",
+          "城市": "Toluca",
+          "历史总销售额": "119.97"
+        },
+        {
+          "产品类别": "Art & Crafts",
+          "城市": "Mexicali",
+          "历史总销售额": "31.98"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些城市的店铺开业时间早于2008年且玩具平均售价小于14.99美元？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 19,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with filtered_stores as (\n select \n store_id, \n store_city\n from \n toy_stores\n where \n store_open_date < '2008-01-01'\n),\nsales_with_prices as (\n select \n s.store_id,\n p.product_price\n from \n toy_sales s\n join \n toy_products p\n on \n s.product_id = p.product_id\n join \n filtered_stores f\n on \n s.store_id = f.store_id\n),\ncity_price_aggregation as (\n select \n f.store_city,\n avg(cast(substr(trim(p.product_price), 2) as real)) as avg_price\n from \n sales_with_prices p\n join \n filtered_stores f\n on \n p.store_id = f.store_id\n group by \n f.store_city\n)\nselect \n store_city as store_city\nfrom \n city_price_aggregation\nwhere \n round(avg_price, 2) < 14.99",
+      "expected_result": [
+        {
+          "store_city": "La Paz"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何查询2018年Mexicali地区各店铺的玩具销售额排名？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 20,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with \nstores as (\n    select store_id\n    from toy_stores\n    where store_city = 'Mexicali'\n),\nproducts as (\n    select product_id, product_price\n    from toy_products \n    where product_category = 'Toys'\n),\n sales_data as (\n    select \n        s.store_id,\n        s.units,\n        products.product_price\n    from toy_sales s\n    join stores \n        on s.store_id = stores.store_id\n    join products \n        on s.product_id = products.product_id\n    where substr(s.date, 1, 4) = '2018'\n),\nsales_calculation as (\n    select\n        sales_data.store_id,\n        sum(\n            cast(sales_data.units as integer) \n            * cast(replace(replace(sales_data.product_price, '$', ''), ',', '') as real)\n        ) as total_sales\n    from sales_data\n    group by sales_data.store_id\n)\nselect\n    stores.store_name as `店铺名称`,\n    sales_calculation.total_sales as `销售额`,\n    rank() over(order by sales_calculation.total_sales desc) as `排名`\nfrom sales_calculation\njoin toy_stores stores\n    on sales_calculation.store_id = stores.store_id",
+      "expected_result": [
+        {
+          "店铺名称": "Maven Toys Mexicali 2",
+          "销售额": "39.99",
+          "排名": "1"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": false,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何获取每家店铺开业以来销售总量不超过10件的产品及店铺的累计销量？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 21,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH product_store_sales AS (\n    -- 步骤1: 计算每个产品在每家店铺的总销量\n    SELECT\n        store_id,\n        product_id,\n        SUM(units) AS product_total_units\n    FROM\n        toy_sales\n    GROUP BY\n        store_id, product_id\n    HAVING\n        SUM(units) <= 10  -- 筛选销量不超过10件的产品\n),\n\nstore_low_sales AS (\n    -- 步骤2: 计算每家店铺的累计销量\n    SELECT\n        store_id,\n        SUM(product_total_units) AS store_low_sales_total\n    FROM\n        product_store_sales\n    GROUP BY\n        store_id\n)\n\n-- 步骤3: 组合最终结果\nSELECT\n    p.store_id AS `店铺ID`,\n    p.product_id AS `产品ID`,\n    p.product_total_units AS `产品销量`,\n    s.store_low_sales_total AS `店铺产品累计`\nFROM\n    product_store_sales p\nJOIN\n    store_low_sales s ON p.store_id = s.store_id\nORDER BY\n    p.store_id, p.product_total_units",
+      "expected_result": [
+        {
+          "店铺id": "10",
+          "产品id": "18",
+          "产品销量": "1.0",
+          "产品销量累计": "2.0"
+        },
+        {
+          "店铺id": "10",
+          "产品id": "23",
+          "产品销量": "1.0",
+          "产品销量累计": "2.0"
+        },
+        {
+          "店铺id": "12",
+          "产品id": "13",
+          "产品销量": "1.0",
+          "产品销量累计": "1.0"
+        },
+        {
+          "店铺id": "13",
+          "产品id": "18",
+          "产品销量": "1.0",
+          "产品销量累计": "2.0"
+        },
+        {
+          "店铺id": "13",
+          "产品id": "8",
+          "产品销量": "1.0",
+          "产品销量累计": "2.0"
+        },
+        {
+          "店铺id": "14",
+          "产品id": "24",
+          "产品销量": "1.0",
+          "产品销量累计": "2.0"
+        },
+        {
+          "店铺id": "14",
+          "产品id": "18",
+          "产品销量": "1.0",
+          "产品销量累计": "2.0"
+        },
+        {
+          "店铺id": "15",
+          "产品id": "30",
+          "产品销量": "1.0",
+          "产品销量累计": "1.0"
+        },
+        {
+          "店铺id": "16",
+          "产品id": "7",
+          "产品销量": "1.0",
+          "产品销量累计": "2.0"
+        },
+        {
+          "店铺id": "16",
+          "产品id": "33",
+          "产品销量": "1.0",
+          "产品销量累计": "2.0"
+        },
+        {
+          "店铺id": "17",
+          "产品id": "19",
+          "产品销量": "1.0",
+          "产品销量累计": "4.0"
+        },
+        {
+          "店铺id": "17",
+          "产品id": "18",
+          "产品销量": "3.0",
+          "产品销量累计": "4.0"
+        },
+        {
+          "店铺id": "18",
+          "产品id": "30",
+          "产品销量": "1.0",
+          "产品销量累计": "1.0"
+        },
+        {
+          "店铺id": "4",
+          "产品id": "30",
+          "产品销量": "1.0",
+          "产品销量累计": "1.0"
+        },
+        {
+          "店铺id": "5",
+          "产品id": "8",
+          "产品销量": "1.0",
+          "产品销量累计": "1.0"
+        },
+        {
+          "店铺id": "6",
+          "产品id": "6",
+          "产品销量": "1.0",
+          "产品销量累计": "3.0"
+        },
+        {
+          "店铺id": "6",
+          "产品id": "19",
+          "产品销量": "2.0",
+          "产品销量累计": "3.0"
+        },
+        {
+          "店铺id": "7",
+          "产品id": "24",
+          "产品销量": "1.0",
+          "产品销量累计": "1.0"
+        },
+        {
+          "店铺id": "8",
+          "产品id": "11",
+          "产品销量": "1.0",
+          "产品销量累计": "2.0"
+        },
+        {
+          "店铺id": "8",
+          "产品id": "17",
+          "产品销量": "1.0",
+          "产品销量累计": "2.0"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "商业区店铺的玩具销售额占全部区域的比例是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 23,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH sales_detail AS (\n    SELECT\n        s.units as units,\n        st.store_location,\n        CAST(\n            REPLACE(\n                REPLACE(p.product_price, '$', ''),\n                ' ', ''\n            ) AS REAL\n        ) as product_price\n    FROM\n        toy_sales s\n        INNER JOIN toy_stores st ON s.store_id = st.store_id\n        INNER JOIN toy_products p ON s.product_id = p.product_id\n)\nSELECT\n    (SUM(CASE WHEN store_location = 'Commercial' THEN units * product_price ELSE 0 END) \n     / SUM(units * product_price)) as `比例`\nFROM\n    sales_detail",
+      "expected_result": [
+        {
+          "比例": "0.12"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "计算各产品利润率，并筛选出利润率高于品类平均水平的在售商品",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 72,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH product_profit AS (\n    SELECT\n        p.Product_ID,\n        p.Product_Category,\n        (\n            CAST(REPLACE(REPLACE(p.Product_Price, '$', ''), ' ', '') AS REAL) \n            - CAST(REPLACE(REPLACE(p.Product_Cost, '$', ''), ' ', '') AS REAL)\n        ) / CAST(REPLACE(REPLACE(p.Product_Price, '$', ''), ' ', '') AS REAL) AS profit_margin\n    FROM\n        toy_products p\n    INNER JOIN\n        toy_sales s\n    ON\n        p.Product_ID = s.Product_ID\n),\ncategory_avg AS (\n    SELECT\n        Product_Category,\n        AVG(profit_margin) AS avg_margin\n    FROM\n        product_profit\n    GROUP BY\n        Product_Category\n)\nSELECT\n    Product_ID AS `product_id`,\n    Product_Category AS `product_category`,\n    profit_margin AS `profit_margin`\nFROM\n    product_profit\nINNER JOIN\n    category_avg\nUSING\n    (Product_Category)\nWHERE\n    profit_margin > avg_margin",
+      "expected_result": [
+        {
+          "product_id": "6",
+          "product_category": "Electronics",
+          "profit_margin": "0.533689126084056037"
+        },
+        {
+          "product_id": "17",
+          "product_category": "Art & Crafts",
+          "profit_margin": "0.300150075037518759"
+        },
+        {
+          "product_id": "11",
+          "product_category": "Art & Crafts",
+          "profit_margin": "0.476417341591233921"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "计算各门店按销售日期排序后每笔销售的单位数量及其在当天的排名？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 74,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with sales_stores as (\n    select\n        s.date,\n        s.store_id,\n        s.sale_id,\n        s.units\n    from\n        toy_sales s\n    inner join\n        toy_stores st\n    on\n        s.store_id = st.store_id\n)\nselect\n    date as `date`,\n    store_id as `store_id`,\n    sale_id as `sale_id`,\n    units as `units`,\n    row_number() over (\n        partition by store_id, date\n        order by cast(units as int) desc\n    ) as `rank`\nfrom\n    sales_stores\norder by\n    store_id,\n    date,\n    `rank`",
+      "expected_result": [
+        {
+          "date": "2017-11-19",
+          "store_id": "10",
+          "sale_id": "357881",
+          "units": "1",
+          "rank": "1"
+        },
+        {
+          "date": "2017-12-17",
+          "store_id": "10",
+          "sale_id": "397811",
+          "units": "1",
+          "rank": "1"
+        },
+        {
+          "date": "2017-10-17",
+          "store_id": "12",
+          "sale_id": "315958",
+          "units": "1",
+          "rank": "1"
+        },
+        {
+          "date": "2018-02-18",
+          "store_id": "13",
+          "sale_id": "489526",
+          "units": "1",
+          "rank": "1"
+        },
+        {
+          "date": "2018-07-11",
+          "store_id": "13",
+          "sale_id": "714891",
+          "units": "1",
+          "rank": "1"
+        },
+        {
+          "date": "2017-04-29",
+          "store_id": "14",
+          "sale_id": "122566",
+          "units": "1",
+          "rank": "1"
+        },
+        {
+          "date": "2018-08-28",
+          "store_id": "14",
+          "sale_id": "782957",
+          "units": "1",
+          "rank": "1"
+        },
+        {
+          "date": "2018-01-27",
+          "store_id": "15",
+          "sale_id": "457020",
+          "units": "1",
+          "rank": "1"
+        },
+        {
+          "date": "2017-02-15",
+          "store_id": "16",
+          "sale_id": "44788",
+          "units": "1",
+          "rank": "1"
+        },
+        {
+          "date": "2018-07-07",
+          "store_id": "16",
+          "sale_id": "707914",
+          "units": "1",
+          "rank": "1"
+        },
+        {
+          "date": "2017-06-15",
+          "store_id": "17",
+          "sale_id": "179677",
+          "units": "3",
+          "rank": "1"
+        },
+        {
+          "date": "2018-06-17",
+          "store_id": "17",
+          "sale_id": "676349",
+          "units": "1",
+          "rank": "1"
+        },
+        {
+          "date": "2017-10-12",
+          "store_id": "18",
+          "sale_id": "309215",
+          "units": "1",
+          "rank": "1"
+        },
+        {
+          "date": "2017-12-04",
+          "store_id": "4",
+          "sale_id": "378838",
+          "units": "1",
+          "rank": "1"
+        },
+        {
+          "date": "2017-01-01",
+          "store_id": "5",
+          "sale_id": "1120",
+          "units": "1",
+          "rank": "1"
+        },
+        {
+          "date": "2017-04-20",
+          "store_id": "6",
+          "sale_id": "111895",
+          "units": "1",
+          "rank": "1"
+        },
+        {
+          "date": "2017-12-02",
+          "store_id": "6",
+          "sale_id": "374836",
+          "units": "2",
+          "rank": "1"
+        },
+        {
+          "date": "2018-01-22",
+          "store_id": "7",
+          "sale_id": "451062",
+          "units": "1",
+          "rank": "1"
+        },
+        {
+          "date": "2017-03-18",
+          "store_id": "8",
+          "sale_id": "76712",
+          "units": "1",
+          "rank": "1"
+        },
+        {
+          "date": "2018-08-31",
+          "store_id": "8",
+          "sale_id": "786466",
+          "units": "1",
+          "rank": "1"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "找出利润超过5美元的产品在哪些城市有库存，并统计各城市的库存总量？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 82,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH product_profit AS (\n    SELECT \n        product_id,\n        CAST(REPLACE(REPLACE(product_price, '$', ''), ' ', '') AS REAL) - \n        CAST(REPLACE(REPLACE(product_cost, '$', ''), ' ', '') AS REAL) AS profit\n    FROM \n        toy_products\n),\nhigh_profit_products AS (\n    SELECT \n        product_id \n    FROM \n        product_profit \n    WHERE \n        profit > 5\n),\nvalid_inventory AS (\n    SELECT \n        i.store_id,\n        i.stock_on_hand,\n        i.product_id\n    FROM \n        toy_inventory i\n    INNER JOIN \n        high_profit_products h \n    ON \n        i.product_id = h.product_id\n),\ncity_stocks AS (\n    SELECT \n        s.store_city,\n        CAST(v.stock_on_hand AS INTEGER) AS stock\n    FROM \n        valid_inventory v\n    INNER JOIN \n        toy_stores s \n    ON \n        v.store_id = s.store_id\n)\nSELECT \n    store_city AS store_city,\n    SUM(stock) AS total_stock\nFROM \n    city_stocks\nGROUP BY \n    store_city",
+      "expected_result": [
+        {
+          "store_city": "Chetumal",
+          "total_stock": "16"
+        },
+        {
+          "store_city": "Guadalajara",
+          "total_stock": "32"
+        },
+        {
+          "store_city": "Puebla",
+          "total_stock": "5"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "截止到2025年12月31号，统计每个城市店铺的平均开业年限，并列出库存量高于区域平均值的店铺详情",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 88,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH store_opening_years AS (\n    -- 计算每个城市的平均开业年限\n    SELECT\n        store_city,\n        AVG(\n            (julianday('2025-12-31') - julianday(store_open_date)) / 365.25\n        ) AS avg_years\n    FROM\n        toy_stores\n    GROUP BY\n        store_city\n),\n-- 计算区域平均库存\ncity_avg_inventory AS (\n    SELECT\n        s.store_city,\n        AVG(i.stock_on_hand) AS avg_stock\n    FROM\n        toy_inventory i\n        JOIN toy_stores s ON i.store_id = s.store_id\n    GROUP BY\n        s.store_city\n),\n-- 获取高于区域平均库存的店铺清单\nhigh_inventory_stores AS (\n    SELECT\n        s.store_city,\n        s.store_name,\n        s.store_location,\n        i.stock_on_hand AS stock,\n        c.avg_stock\n    FROM\n        toy_inventory i\n        JOIN toy_stores s ON i.store_id = s.store_id\n        JOIN city_avg_inventory c ON s.store_city = c.store_city\n    WHERE\n        i.stock_on_hand > c.avg_stock\n)\n-- 组合最终结果\nSELECT\n    soy.store_city AS `店铺城市`,\n    ROUND(soy.avg_years, 2) AS `平均开业年限`,\n    his.store_name AS `店铺名称`,\n    his.store_location AS `店铺位置`,\n    his.stock AS `库存量`,\n    his.avg_stock AS `区域平均库存`\nFROM\n    store_opening_years soy\n    JOIN high_inventory_stores his ON soy.store_city = his.store_city\nORDER BY\n    soy.store_city;",
+      "expected_result": [
+        {
+          "店铺城市": "Chetumal",
+          "平均开业年限": "19.65",
+          "店铺名称": "Maven Toys Chetumal 1",
+          "店铺位置": "Downtown",
+          "库存量": "44",
+          "区域平均库存": "23.67"
+        },
+        {
+          "店铺城市": "Guadalajara",
+          "平均开业年限": "29.65",
+          "店铺名称": "Maven Toys Guadalajara 2",
+          "店铺位置": "Commercial",
+          "库存量": "44",
+          "区域平均库存": "22.25"
+        },
+        {
+          "店铺城市": "Mexicali",
+          "平均开业年限": "20.69",
+          "店铺名称": "Maven Toys Mexicali 1",
+          "店铺位置": "Commercial",
+          "库存量": "62",
+          "区域平均库存": "36.33"
+        },
+        {
+          "店铺城市": "Puebla",
+          "平均开业年限": "17.04",
+          "店铺名称": "Maven Toys Puebla 1",
+          "店铺位置": "Commercial",
+          "库存量": "14",
+          "区域平均库存": "9.5"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "各玩具品类的平均利润率在不同城市如何分布？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 100,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH products_cte AS (\n    SELECT \n        product_id,\n        product_category,\n        CAST(\n            REPLACE(\n                REPLACE(\n                    REPLACE(\n                        REPLACE(Product_Cost, '$', ''),\n                        ' ', ''\n                    ),\n                    ',', ''\n                ),\n                ' ', ''\n            ) AS DECIMAL\n        ) as cost,\n        CAST(\n            REPLACE(\n                REPLACE(\n                    REPLACE(\n                        REPLACE(Product_Price, '$', ''),\n                        ' ', ''\n                    ),\n                    ',', ''\n                ),\n                ' ', ''\n            ) AS DECIMAL\n        ) as price\n    FROM toy_products\n),\n\njoined_data AS (\n    SELECT \n        p.product_category,\n        st.store_city,\n        (p.price - p.cost) / p.price as profit_margin\n    FROM toy_sales s\n    JOIN products_cte p \n        ON s.product_id = p.product_id\n    JOIN toy_stores st \n        ON s.store_id = st.store_id\n)\n\nSELECT \n    product_category as `玩具品类`,\n    store_city as `城市`,\n    AVG(profit_margin) * 100 as `平均利润率`\nFROM joined_data\nGROUP BY \n    product_category, \n    store_city",
+      "expected_result": [
+        {
+          "玩具品类": "Games",
+          "城市": "La Paz",
+          "平均利润率": "42.9184549356223176"
+        },
+        {
+          "玩具品类": "Electronics",
+          "城市": "Mexicali",
+          "平均利润率": "53.3689126084056037"
+        },
+        {
+          "玩具品类": "Art & Crafts",
+          "城市": "Mexicali",
+          "平均利润率": "12.5078173858661664"
+        },
+        {
+          "玩具品类": "Art & Crafts",
+          "城市": "Pachuca",
+          "平均利润率": "38.828370831437634"
+        },
+        {
+          "玩具品类": "Toys",
+          "城市": "Campeche",
+          "平均利润率": "12.5031257814453613"
+        },
+        {
+          "玩具品类": "Electronics",
+          "城市": "Chetumal",
+          "平均利润率": "28.5850404954740353"
+        },
+        {
+          "玩具品类": "Toys",
+          "城市": "Mexicali",
+          "平均利润率": "12.5031257814453613"
+        },
+        {
+          "玩具品类": "Games",
+          "城市": "Mexicali",
+          "平均利润率": "42.9184549356223176"
+        },
+        {
+          "玩具品类": "Toys",
+          "城市": "Guanajuato",
+          "平均利润率": "12.5031257814453613"
+        },
+        {
+          "玩具品类": "Sports & Outdoors",
+          "城市": "San Luis Potosi",
+          "平均利润率": "25.0156347717323327"
+        },
+        {
+          "玩具品类": "Toys",
+          "城市": "Toluca",
+          "平均利润率": "12.5031257814453613"
+        },
+        {
+          "玩具品类": "Art & Crafts",
+          "城市": "Toluca",
+          "平均利润率": "12.5078173858661664"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何计算各产品类别在销售额排名前三的城市中的总利润？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 112,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with sales_profit as (\n    select\n        pr.product_category,\n        st.store_city,\n        (cast(trim(replace(pr.product_price, '$', '')) as decimal) - cast(trim(replace(pr.product_cost, '$', '')) as decimal)) * cast(s.units as int) as profit\n    from\n        toy_sales s\n        join toy_stores st on s.store_id = st.store_id\n        join toy_products pr on s.product_id = pr.product_id\n),\ncity_sales as (\n    select\n        product_category,\n        store_city,\n        sum(cast(trim(replace(pr.product_price, '$', '')) as decimal) * cast(s.units as int)) as total_sales\n    from\n        toy_sales s\n        join toy_stores st on s.store_id = st.store_id\n        join toy_products pr on s.product_id = pr.product_id\n    group by\n        product_category, store_city\n),\ncity_rank as (\n    select\n        product_category,\n        store_city,\n        row_number() over (partition by product_category order by total_sales desc) as rank\n    from\n        city_sales\n),\ntop_cities as (\n    select\n        product_category,\n        store_city\n    from\n        city_rank\n    where\n        rank <= 3\n)\nselect\n    sp.product_category as `product_category`,\n    sum(sp.profit) as `total_profit`\nfrom\n    sales_profit sp\n    join top_cities tc on sp.product_category = tc.product_category and sp.store_city = tc.store_city\ngroup by\n    sp.product_category",
+      "expected_result": [
+        {
+          "product_category": "Toys",
+          "total_profit": "25"
+        },
+        {
+          "product_category": "Art & Crafts",
+          "total_profit": "22"
+        },
+        {
+          "product_category": "Electronics",
+          "total_profit": "14"
+        },
+        {
+          "product_category": "Games",
+          "total_profit": "6"
+        },
+        {
+          "product_category": "Sports & Outdoors",
+          "total_profit": "4"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些城市的总玩具销售额超过了10美元且各产品类别的平均销售额小于2000美元？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 120,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH city_category_sales AS (\n    SELECT\n        st.store_city,\n        p.product_category,\n        SUM(\n            CAST(s.units AS INT) * CAST(\n                TRIM(REPLACE(p.product_price, '$', '')) AS DECIMAL\n            )\n        ) AS category_total\n    FROM\n        toy_sales s\n        JOIN toy_stores st ON s.store_id = st.store_id\n        JOIN toy_products p ON s.product_id = p.product_id\n    GROUP BY\n        st.store_city,\n        p.product_category\n),\ncity_summary AS (\n    SELECT\n        store_city,\n        SUM(category_total) AS total_sales,\n        AVG(category_total) AS avg_category_sales\n    FROM\n        city_category_sales\n    GROUP BY\n        store_city\n)\nSELECT\n    store_city AS `store_city`\nFROM\n    city_summary\nWHERE\n    total_sales > 10\n    AND avg_category_sales < 2000",
+      "expected_result": [
+        {
+          "store_city": "Campeche"
+        },
+        {
+          "store_city": "Chetumal"
+        },
+        {
+          "store_city": "Guanajuato"
+        },
+        {
+          "store_city": "Mexicali"
+        },
+        {
+          "store_city": "Pachuca"
+        },
+        {
+          "store_city": "San Luis Potosi"
+        },
+        {
+          "store_city": "Toluca"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何计算每个城市店铺的产品成本与售价的利润差及其排名？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 134,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH product_cost_price AS (\n    SELECT\n        product_id,\n        CAST(\n            REPLACE(\n                REPLACE(\n                    REPLACE(product_cost, '$', ''),\n                    ' ', ''\n                ),\n                ',', ''\n            ) AS REAL\n        ) AS product_cost,\n        CAST(\n            REPLACE(\n                REPLACE(\n                    REPLACE(product_price, '$', ''),\n                    ' ', ''\n                ),\n                ',', ''\n            ) AS REAL\n        ) AS product_price\n    FROM\n        toy_products\n),\nsales_profit AS (\n    SELECT\n        s.store_id,\n        st.store_city,\n        SUM((p.product_price - p.product_cost) * CAST(s.units AS INTEGER)) AS total_profit_diff\n    FROM\n        toy_sales s\n        JOIN toy_stores st ON s.store_id = st.store_id\n        JOIN product_cost_price p ON s.product_id = p.product_id\n    GROUP BY\n        s.store_id, st.store_city\n)\nSELECT\n    store_city AS `store_city`,\n    store_id AS `store_id`,\n    total_profit_diff AS `profit_diff`\nFROM\n    sales_profit",
+      "expected_result": [
+        {
+          "store_city": "Toluca",
+          "store_id": "17",
+          "profit_diff": "17.0"
+        },
+        {
+          "store_city": "Pachuca",
+          "store_id": "8",
+          "profit_diff": "15.999999999999996"
+        },
+        {
+          "store_city": "Mexicali",
+          "store_id": "6",
+          "profit_diff": "12.0"
+        },
+        {
+          "store_city": "Mexicali",
+          "store_id": "13",
+          "profit_diff": "8.0"
+        },
+        {
+          "store_city": "Chetumal",
+          "store_id": "12",
+          "profit_diff": "5.999999999999998"
+        },
+        {
+          "store_city": "Guanajuato",
+          "store_id": "14",
+          "profit_diff": "5.0"
+        },
+        {
+          "store_city": "Campeche",
+          "store_id": "10",
+          "profit_diff": "5.0"
+        },
+        {
+          "store_city": "San Luis Potosi",
+          "store_id": "16",
+          "profit_diff": "4.0"
+        },
+        {
+          "store_city": "La Paz",
+          "store_id": "5",
+          "profit_diff": "3.0"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "计算各城市门店的销售总额，并筛选出销售额高于全市平均水平的门店，最后按销售额降序排列？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 141,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH store_sales AS (\n    SELECT\n        s.store_id,\n        SUM(\n            CAST(\n                REPLACE(TRIM(p.product_price), '$', '') AS REAL\n            ) * CAST(s.units AS INTEGER)\n        ) AS total_sales\n    FROM\n        toy_sales s\n    INNER JOIN\n        toy_products p\n    ON\n        s.product_id = p.product_id\n    GROUP BY\n        s.store_id\n),\ncity_sales AS (\n    SELECT\n        st.store_city,\n        ss.store_id,\n        ss.total_sales\n    FROM\n        store_sales ss\n    INNER JOIN\n        toy_stores st\n    ON\n        ss.store_id = st.store_id\n),\ncity_avg AS (\n    SELECT\n        store_city,\n        AVG(total_sales) AS avg_sales\n    FROM\n        city_sales\n    GROUP BY\n        store_city\n)\nSELECT\n    cs.store_city AS store_city,\n    cs.store_id AS store_id,\n    cs.total_sales AS total_sales\nFROM\n    city_sales cs\nINNER JOIN\n    city_avg ca\nON\n    cs.store_city = ca.store_city\nWHERE\n    cs.total_sales > ca.avg_sales\nORDER BY\n    cs.total_sales DESC",
+      "expected_result": [
+        {
+          "store_city": "Mexicali",
+          "store_id": "13",
+          "total_sales": "46.980000000000004"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": false,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "San Luis Potosi地区各门店2018年销售额最高的前五家门店是哪些？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 142,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH product_data AS (\n    SELECT\n        Product_ID,\n        CAST(REPLACE(TRIM(Product_Price), '$', '') AS REAL) AS clean_price\n    FROM toy_products\n),\n\nstore_filter AS (\n    SELECT\n        Store_ID\n    FROM toy_stores\n    WHERE Store_City = 'San Luis Potosi'\n),\n\nsales_base AS (\n    SELECT\n        s.Store_ID,\n        CAST(s.Units AS INTEGER) * p.clean_price AS sale_amount\n    FROM toy_sales s\n    JOIN product_data p\n        ON s.Product_ID = p.Product_ID\n    JOIN store_filter f\n        ON s.Store_ID = f.Store_ID\n    WHERE strftime('%Y', s.Date) = '2018'\n),\n\nstore_sales AS (\n    SELECT\n        s.Store_ID,\n        SUM(s.sale_amount) AS total_sales\n    FROM sales_base s\n    GROUP BY s.Store_ID\n),\n\nranked_sales AS (\n    SELECT\n        Store_ID,\n        total_sales,\n        ROW_NUMBER() OVER (ORDER BY total_sales DESC) AS sales_rank\n    FROM store_sales\n)\n\nSELECT\n    Store_ID\nFROM ranked_sales\nWHERE sales_rank <= 5",
+      "expected_result": [
+        {
+          "store_id": "16"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "不同城市中销量最高的玩具产品类别是什么？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 154,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with joined_data as (\n    select\n        s.store_id,\n        st.store_city,\n        p.product_category,\n        CAST(s.units AS INTEGER) as units\n    from\n        toy_sales s\n        inner join toy_stores st on s.store_id = st.store_id\n        inner join toy_products p on s.product_id = p.product_id\n),\ncity_category_sales as (\n    select\n        store_city,\n        product_category,\n        sum(units) as total_units\n    from\n        joined_data\n    group by\n        store_city,\n        product_category\n),\nranked_categories as (\n    select\n        store_city,\n        product_category,\n        total_units,\n        row_number() over (\n            partition by store_city\n            order by\n                total_units desc\n        ) as sales_rank\n    from\n        city_category_sales\n)\nselect\n    store_city as `store_city`,\n    product_category as `product_category`\nfrom\n    ranked_categories\nwhere\n    sales_rank = 1",
+      "expected_result": [
+        {
+          "store_city": "Campeche",
+          "product_category": "Toys"
+        },
+        {
+          "store_city": "Chetumal",
+          "product_category": "Electronics"
+        },
+        {
+          "store_city": "Guanajuato",
+          "product_category": "Toys"
+        },
+        {
+          "store_city": "La Paz",
+          "product_category": "Games"
+        },
+        {
+          "store_city": "Mexicali",
+          "product_category": "Art & Crafts"
+        },
+        {
+          "store_city": "Pachuca",
+          "product_category": "Art & Crafts"
+        },
+        {
+          "store_city": "San Luis Potosi",
+          "product_category": "Sports & Outdoors"
+        },
+        {
+          "store_city": "Toluca",
+          "product_category": "Toys"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "墨西哥各玩具店在售商品的总销量和平均库存量分别是多少？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 171,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH \n-- 计算每个店铺的总销量\nsales_summary AS (\n    SELECT \n        store_id,\n        CAST(SUM(units) AS TEXT) AS total_sales\n    FROM \n        toy_sales\n    GROUP BY \n        store_id\n),\n\n-- 计算每个店铺的平均库存量\ninventory_avg AS (\n    SELECT \n        store_id,\n        CAST(AVG(stock_on_hand) AS TEXT) AS avg_stock\n    FROM \n        toy_inventory\n    GROUP BY \n        store_id\n)\n\n-- 全连接并输出所有店铺的三个字段，过滤掉两个字段都为NULL的记录\nSELECT \n    CAST(st.store_id AS TEXT) as store_id,\n    COALESCE(ss.total_sales, 'NULL') AS total_sales,  \n    COALESCE(ia.avg_stock, 'NULL') AS avg_stock       \nFROM\n    toy_stores st\nLEFT JOIN  \n    sales_summary ss ON ss.store_id = st.store_id\nLEFT JOIN \n    inventory_avg ia ON st.store_id = ia.store_id\nWHERE ss.total_sales IS NOT NULL OR ia.avg_stock IS NOT NULL\nORDER BY st.store_id",
+      "expected_result": [
+        {
+          "store_id": "1",
+          "total_sales": null,
+          "avg_stock": "19.0"
+        },
+        {
+          "store_id": "10",
+          "total_sales": "2",
+          "avg_stock": "20.0"
+        },
+        {
+          "store_id": "11",
+          "total_sales": null,
+          "avg_stock": "13.0"
+        },
+        {
+          "store_id": "12",
+          "total_sales": "1",
+          "avg_stock": "23.666666666666668"
+        },
+        {
+          "store_id": "13",
+          "total_sales": "2",
+          "avg_stock": null
+        },
+        {
+          "store_id": "14",
+          "total_sales": "2",
+          "avg_stock": "4.0"
+        },
+        {
+          "store_id": "15",
+          "total_sales": "1",
+          "avg_stock": null
+        },
+        {
+          "store_id": "16",
+          "total_sales": "2",
+          "avg_stock": "49.0"
+        },
+        {
+          "store_id": "17",
+          "total_sales": "4",
+          "avg_stock": null
+        },
+        {
+          "store_id": "18",
+          "total_sales": "1",
+          "avg_stock": null
+        },
+        {
+          "store_id": "19",
+          "total_sales": null,
+          "avg_stock": "9.5"
+        },
+        {
+          "store_id": "20",
+          "total_sales": null,
+          "avg_stock": "0.0"
+        },
+        {
+          "store_id": "3",
+          "total_sales": null,
+          "avg_stock": "23.333333333333332"
+        },
+        {
+          "store_id": "4",
+          "total_sales": "1",
+          "avg_stock": "10.0"
+        },
+        {
+          "store_id": "5",
+          "total_sales": "1",
+          "avg_stock": "17.0"
+        },
+        {
+          "store_id": "6",
+          "total_sales": "3",
+          "avg_stock": "36.333333333333336"
+        },
+        {
+          "store_id": "7",
+          "total_sales": "1",
+          "avg_stock": null
+        },
+        {
+          "store_id": "8",
+          "total_sales": "2",
+          "avg_stock": null
+        },
+        {
+          "store_id": "9",
+          "total_sales": null,
+          "avg_stock": "6.0"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "找出每个产品类别中销售额排名前三的店铺，并显示其总库存量",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 172,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH sales_data AS (\n    SELECT \n        s.store_id,\n        p.product_category,\n        CAST(\n            REPLACE(\n                REPLACE(\n                    REPLACE(p.product_price, '$', ''),\n                    ' ', ''\n                ),\n                ',', ''\n            ) AS REAL\n        ) AS price,\n        CAST(s.units AS INTEGER) AS units\n    FROM \n        toy_sales s\n        JOIN toy_products p ON s.product_id = p.product_id\n),\nsales_summary AS (\n    SELECT \n        store_id,\n        product_category,\n        SUM(units * price) AS total_sales\n    FROM \n        sales_data\n    GROUP BY \n        store_id, \n        product_category\n),\ninventory_data AS (\n    SELECT \n        i.store_id,\n        p.product_category,\n        CAST(i.stock_on_hand AS INTEGER) AS stock_on_hand\n    FROM \n        toy_inventory i\n        JOIN toy_products p ON i.product_id = p.product_id\n),\ninventory_summary AS (\n    SELECT \n        store_id,\n        product_category,\n        SUM(stock_on_hand) AS total_stock\n    FROM \n        inventory_data\n    GROUP BY \n        store_id, \n        product_category\n),\ncombined_sales_store AS (\n    SELECT \n        ss.store_id,\n        ss.product_category,\n        ss.total_sales,\n        st.store_name\n    FROM \n        sales_summary ss\n        JOIN toy_stores st ON ss.store_id = st.store_id\n),\ncombined_data AS (\n    SELECT \n        css.product_category,\n        css.store_name,\n        css.total_sales,\n        COALESCE(its.total_stock, 0) AS total_stock\n    FROM \n        combined_sales_store css\n        LEFT JOIN inventory_summary its \n            ON css.store_id = its.store_id \n            AND css.product_category = its.product_category\n),\nranked_data AS (\n    SELECT \n        product_category,\n        store_name,\n        total_sales,\n        total_stock,\n        ROW_NUMBER() OVER (PARTITION BY product_category ORDER BY total_sales DESC) AS rank\n    FROM \n        combined_data\n)\nSELECT \n    product_category AS \"产品类别\",\n    store_name AS \"店铺名称\",\n    total_sales AS \"总销售额\",\n    total_stock AS \"总库存量\"\nFROM \n    ranked_data\nWHERE \n    rank <= 3",
+      "expected_result": [
+        {
+          "产品类别": "Art & Crafts",
+          "店铺名称": "Maven Toys Pachuca 1",
+          "总销售额": "40.98",
+          "总库存量": "0.00"
+        },
+        {
+          "产品类别": "Art & Crafts",
+          "店铺名称": "Maven Toys Mexicali 1",
+          "总销售额": "31.98",
+          "总库存量": "0.00"
+        },
+        {
+          "产品类别": "Art & Crafts",
+          "店铺名称": "Maven Toys Toluca 1",
+          "总销售额": "15.99",
+          "总库存量": "0.00"
+        },
+        {
+          "产品类别": "Electronics",
+          "店铺名称": "Maven Toys Chetumal 1",
+          "总销售额": "20.99",
+          "总库存量": "0.00"
+        },
+        {
+          "产品类别": "Electronics",
+          "店铺名称": "Maven Toys Mexicali 1",
+          "总销售额": "14.99",
+          "总库存量": "0.00"
+        },
+        {
+          "产品类别": "Games",
+          "店铺名称": "Maven Toys La Paz 1",
+          "总销售额": "6.99",
+          "总库存量": "0.00"
+        },
+        {
+          "产品类别": "Games",
+          "店铺名称": "Maven Toys Mexicali 2",
+          "总销售额": "6.99",
+          "总库存量": "0.00"
+        },
+        {
+          "产品类别": "Sports & Outdoors",
+          "店铺名称": "Maven Toys San Luis Potosi 1",
+          "总销售额": "15.99",
+          "总库存量": "0.00"
+        },
+        {
+          "产品类别": "Toys",
+          "店铺名称": "Maven Toys Toluca 1",
+          "总销售额": "119.97",
+          "总库存量": "0.00"
+        },
+        {
+          "产品类别": "Toys",
+          "店铺名称": "Maven Toys Campeche 1",
+          "总销售额": "39.99",
+          "总库存量": "0.00"
+        },
+        {
+          "产品类别": "Toys",
+          "店铺名称": "Maven Toys Mexicali 2",
+          "总销售额": "39.99",
+          "总库存量": "0.00"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "计算每家门店开业天数，并筛选出销售日期晚于开业日期的订单，最后统计各城市有效订单数量？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 173,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH store_info AS (\n    SELECT\n        store_id,\n        store_open_date,\n        store_city\n    FROM\n        toy_stores\n),\nsales_data AS (\n    SELECT\n        s.store_id,\n        s.date AS sale_date,\n        s.sale_id\n    FROM\n        toy_sales s\n)\nSELECT\n    si.store_city AS store_city,\n    COUNT(DISTINCT sd.sale_id) AS valid_order_count\nFROM\n    sales_data sd\nINNER JOIN\n    store_info si\nON\n    sd.store_id = si.store_id\nWHERE\n    sd.sale_date > si.store_open_date\nGROUP BY\n    si.store_city",
+      "expected_result": [
+        {
+          "store_city": "Campeche",
+          "valid_order_count": "2"
+        },
+        {
+          "store_city": "Chetumal",
+          "valid_order_count": "1"
+        },
+        {
+          "store_city": "Guanajuato",
+          "valid_order_count": "2"
+        },
+        {
+          "store_city": "La Paz",
+          "valid_order_count": "1"
+        },
+        {
+          "store_city": "Merida",
+          "valid_order_count": "1"
+        },
+        {
+          "store_city": "Mexicali",
+          "valid_order_count": "4"
+        },
+        {
+          "store_city": "Monterrey",
+          "valid_order_count": "1"
+        },
+        {
+          "store_city": "Pachuca",
+          "valid_order_count": "2"
+        },
+        {
+          "store_city": "Saltillo",
+          "valid_order_count": "1"
+        },
+        {
+          "store_city": "San Luis Potosi",
+          "valid_order_count": "2"
+        },
+        {
+          "store_city": "Toluca",
+          "valid_order_count": "2"
+        },
+        {
+          "store_city": "Tuxtla Gutierrez",
+          "valid_order_count": "1"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何计算各产品在同类产品中的价格竞争力排名，并找出排名前五的高竞争力产品？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 193,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH product_clean AS (\n    SELECT \n        Product_ID as product_id,\n        Product_Category as product_category,\n        CAST(\n            REPLACE(\n                REPLACE(\n                    REPLACE(Product_Price, '$', ''), \n                    ' ', ''\n                ), \n                ',', ''\n            ) AS REAL\n        ) as product_price_num\n    FROM \n        toy_products\n    WHERE \n        Product_Price IS NOT NULL \n        AND Product_Price != ''\n),\ncategory_stats AS (\n    SELECT \n        product_category,\n        AVG(product_price_num) as avg_price\n    FROM \n        product_clean\n    GROUP BY \n        product_category\n),\ncompetitiveness_ranking AS (\n    SELECT\n        pc.product_id,\n        pc.product_category,\n        pc.product_price_num,\n        ROW_NUMBER() OVER (\n            PARTITION BY pc.product_category \n            ORDER BY pc.product_price_num ASC, pc.product_id ASC\n        ) as rank_result\n    FROM \n        product_clean pc\n    JOIN \n        category_stats cs \n    ON \n        pc.product_category = cs.product_category\n)\nSELECT\n    product_id,\n    product_category,\n    product_price_num as product_price,\n    rank_result as competitiveness_rank\nFROM \n    competitiveness_ranking\nWHERE \n    rank_result <= 5\nORDER BY \n    product_category, rank_result",
+      "expected_result": [
+        {
+          "product_id": "3",
+          "product_category": "Art & Crafts",
+          "product_price": "3.99",
+          "competitiveness_rank": "1"
+        },
+        {
+          "product_id": "19",
+          "product_category": "Art & Crafts",
+          "product_price": "15.99",
+          "competitiveness_rank": "2"
+        },
+        {
+          "product_id": "17",
+          "product_category": "Art & Crafts",
+          "product_price": "19.99",
+          "competitiveness_rank": "3"
+        },
+        {
+          "product_id": "11",
+          "product_category": "Art & Crafts",
+          "product_price": "20.99",
+          "competitiveness_rank": "4"
+        },
+        {
+          "product_id": "6",
+          "product_category": "Electronics",
+          "product_price": "14.99",
+          "competitiveness_rank": "1"
+        },
+        {
+          "product_id": "13",
+          "product_category": "Electronics",
+          "product_price": "20.99",
+          "competitiveness_rank": "2"
+        },
+        {
+          "product_id": "8",
+          "product_category": "Games",
+          "product_price": "6.99",
+          "competitiveness_rank": "1"
+        },
+        {
+          "product_id": "5",
+          "product_category": "Games",
+          "product_price": "9.99",
+          "competitiveness_rank": "2"
+        },
+        {
+          "product_id": "16",
+          "product_category": "Games",
+          "product_price": "9.99",
+          "competitiveness_rank": "3"
+        },
+        {
+          "product_id": "14",
+          "product_category": "Games",
+          "product_price": "10.99",
+          "competitiveness_rank": "4"
+        },
+        {
+          "product_id": "4",
+          "product_category": "Games",
+          "product_price": "12.99",
+          "competitiveness_rank": "5"
+        },
+        {
+          "product_id": "12",
+          "product_category": "Sports & Outdoors",
+          "product_price": "11.99",
+          "competitiveness_rank": "1"
+        },
+        {
+          "product_id": "7",
+          "product_category": "Sports & Outdoors",
+          "product_price": "15.99",
+          "competitiveness_rank": "2"
+        },
+        {
+          "product_id": "20",
+          "product_category": "Sports & Outdoors",
+          "product_price": "24.99",
+          "competitiveness_rank": "3"
+        },
+        {
+          "product_id": "15",
+          "product_category": "Toys",
+          "product_price": "5.99",
+          "competitiveness_rank": "1"
+        },
+        {
+          "product_id": "9",
+          "product_category": "Toys",
+          "product_price": "10.99",
+          "competitiveness_rank": "2"
+        },
+        {
+          "product_id": "2",
+          "product_category": "Toys",
+          "product_price": "12.99",
+          "competitiveness_rank": "3"
+        },
+        {
+          "product_id": "10",
+          "product_category": "Toys",
+          "product_price": "14.99",
+          "competitiveness_rank": "4"
+        },
+        {
+          "product_id": "1",
+          "product_category": "Toys",
+          "product_price": "15.99",
+          "competitiveness_rank": "5"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些产品的销售额在市中心店铺中排名前两位且总销量小于3？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 209,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with \nstores_residential as (\n    select store_id\n    from toy_stores\n    where store_location = 'Downtown'\n),\nsales_joined as (\n    select \n        s.product_id,\n        CAST(s.units AS INTEGER) as units\n    from toy_sales s\n    join stores_residential sr\n    on s.store_id = sr.store_id\n),\nproduct_sales as (\n    select \n        product_id,\n        sum(units) as total_units\n    from sales_joined\n    group by product_id\n    having sum(units) < 3\n),\nsales_ranked as (\n    select \n        product_id,\n        total_units,\n        row_number() over (order by total_units desc) as rn\n    from product_sales\n)\nselect \n    p.product_name as `产品名称`,\n    sr.total_units as `总销量`\nfrom sales_ranked sr\njoin toy_products p\non sr.product_id = p.product_id\nwhere rn <= 2",
+      "expected_result": [
+        {
+          "产品名称": "Deck Of Cards",
+          "总销量": "2"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "筛选库存量高于该类产品平均售价的门店，并列出这些门店的位置",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 234,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with category_avg_price as (\n    select\n        product_category,\n        avg(\n            cast(trim(replace(product_price, '$', '')) as decimal)\n        ) as avg_price\n    from\n        toy_products\n    group by\n        product_category\n),\nvalid_inventory as (\n    select\n        distinct i.store_id\n    from\n        toy_inventory i\n        inner join toy_products p on i.product_id = p.product_id\n        inner join category_avg_price cap on p.product_category = cap.product_category\n    where\n        cast(trim(i.stock_on_hand) as decimal) > cap.avg_price\n)\nselect\n    store_id,\n    store_location\nfrom\n    toy_stores\nwhere\n    store_id in (\n        select\n            store_id\n        from\n            valid_inventory\n    )",
+      "expected_result": [
+        {
+          "store_id": "12",
+          "store_location": "Downtown"
+        },
+        {
+          "store_id": "3",
+          "store_location": "Commercial"
+        },
+        {
+          "store_id": "1",
+          "store_location": "Residential"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何筛选出库存量高于平均水平的店铺及其库存排名？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 239,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with avg_stock_cte as (\n    select avg(CAST(stock_on_hand AS INTEGER)) as avg_stock\n    from toy_inventory\n),\nstore_inventory as (\n    select \n        s.store_id,\n        s.store_name,\n        s.store_city,\n        sum(CAST(i.stock_on_hand AS INTEGER)) as total_stock\n    from \n        toy_inventory i\n        join toy_stores s \n        on i.store_id = s.store_id\n    group by \n        s.store_id, s.store_name, s.store_city\n),\nfiltered_stores as (\n    select \n        store_id,\n        store_name,\n        store_city,\n        total_stock\n    from \n        store_inventory \n    where \n        total_stock > (select avg_stock from avg_stock_cte)\n)\nselect \n    store_id as `store_id`,\n    store_name as `store_name`,\n    store_city as `store_city`,\n    total_stock as `total_stock`,\n    rank() over (order by total_stock desc) as `库存排名`\nfrom \n    filtered_stores\norder by \n    `库存排名`",
+      "expected_result": [
+        {
+          "store_id": "6",
+          "store_name": "Maven Toys Mexicali 1",
+          "store_city": "Mexicali",
+          "total_stock": "109",
+          "库存排名": "1"
+        },
+        {
+          "store_id": "12",
+          "store_name": "Maven Toys Chetumal 1",
+          "store_city": "Chetumal",
+          "total_stock": "71",
+          "库存排名": "2"
+        },
+        {
+          "store_id": "3",
+          "store_name": "Maven Toys Guadalajara 2",
+          "store_city": "Guadalajara",
+          "total_stock": "70",
+          "库存排名": "3"
+        },
+        {
+          "store_id": "16",
+          "store_name": "Maven Toys San Luis Potosi 1",
+          "store_city": "San Luis Potosi",
+          "total_stock": "49",
+          "库存排名": "4"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何获取每家店铺每个产品的最新销售日期及其对应的销售排名？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 257,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH sales_rank_cte AS (\n    SELECT\n        s.store_id,\n        s.product_id,\n        s.date,\n        ROW_NUMBER() OVER (\n            PARTITION BY s.store_id, s.product_id \n            ORDER BY date(s.date) DESC\n        ) AS sale_rank\n    FROM\n        toy_sales s\n    INNER JOIN\n        toy_stores st \n        ON s.store_id = st.store_id\n    INNER JOIN\n        toy_products pr \n        ON s.product_id = pr.product_id\n)\nSELECT\n    store_id AS `store_id`,\n    product_id AS `product_id`,\n    date AS `date`,\n    sale_rank AS `sale_rank`\nFROM\n    sales_rank_cte",
+      "expected_result": [
+        {
+          "store_id": "10",
+          "product_id": "18",
+          "date": "2017-11-19",
+          "sale_rank": "1"
+        },
+        {
+          "store_id": "12",
+          "product_id": "13",
+          "date": "2017-10-17",
+          "sale_rank": "1"
+        },
+        {
+          "store_id": "13",
+          "product_id": "18",
+          "date": "2018-02-18",
+          "sale_rank": "1"
+        },
+        {
+          "store_id": "13",
+          "product_id": "8",
+          "date": "2018-07-11",
+          "sale_rank": "1"
+        },
+        {
+          "store_id": "14",
+          "product_id": "18",
+          "date": "2017-04-29",
+          "sale_rank": "1"
+        },
+        {
+          "store_id": "16",
+          "product_id": "7",
+          "date": "2018-07-07",
+          "sale_rank": "1"
+        },
+        {
+          "store_id": "17",
+          "product_id": "18",
+          "date": "2017-06-15",
+          "sale_rank": "1"
+        },
+        {
+          "store_id": "17",
+          "product_id": "19",
+          "date": "2018-06-17",
+          "sale_rank": "1"
+        },
+        {
+          "store_id": "5",
+          "product_id": "8",
+          "date": "2017-01-01",
+          "sale_rank": "1"
+        },
+        {
+          "store_id": "6",
+          "product_id": "19",
+          "date": "2017-12-02",
+          "sale_rank": "1"
+        },
+        {
+          "store_id": "6",
+          "product_id": "6",
+          "date": "2017-04-20",
+          "sale_rank": "1"
+        },
+        {
+          "store_id": "8",
+          "product_id": "11",
+          "date": "2018-08-31",
+          "sale_rank": "1"
+        },
+        {
+          "store_id": "8",
+          "product_id": "17",
+          "date": "2017-03-18",
+          "sale_rank": "1"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "Mexicali市开业超过10年的门店中，销售额最高的产品是什么？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 268,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH max_sale_date AS (\n    SELECT MAX(Date) AS max_date\n    FROM toy_sales\n),\nvalid_stores AS (\n    SELECT store_id\n    FROM toy_stores\n    WHERE store_city = 'Mexicali'\n    AND (julianday((SELECT max_date FROM max_sale_date)) - julianday(store_open_date)) >= 3650\n),\nsales_detail AS (\n    SELECT \n        s.product_id,\n        CAST(REPLACE(REPLACE(p.product_price, '$', ''), ' ', '') AS REAL) * CAST(s.units AS INTEGER) AS sale_amount\n    FROM toy_sales s\n    JOIN valid_stores v ON s.store_id = v.store_id\n    JOIN toy_products p ON s.product_id = p.product_id\n),\nproduct_ranking AS (\n    SELECT \n        product_id,\n        SUM(sale_amount) AS total_sales,\n        ROW_NUMBER() OVER (ORDER BY SUM(sale_amount) DESC) AS rank\n    FROM sales_detail\n    GROUP BY product_id\n)\nSELECT \n    p.product_name AS product_name\nFROM product_ranking r\nJOIN toy_products p ON r.product_id = p.product_id\nWHERE r.rank = 1",
+      "expected_result": [
+        {
+          "product_name": "Lego Bricks"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何识别在店铺中销售额增长的玩具产品以及对应的月份？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 283,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH      residential_stores AS (\n          SELECT    store_id\n          FROM      toy_stores\n          ),\n          sales_data AS (\n          SELECT    s.product_id,\n                    SUBSTR(s.date, 1, 7) AS sale_month,\n                    SUM(\n                    CAST(s.units AS INT) * CAST(\n                    REPLACE   (TRIM(p.product_price), '$', '') AS DOUBLE\n                    )\n                    ) AS monthly_sales\n          FROM      toy_sales s\n          JOIN      residential_stores rs ON s.store_id = rs.store_id\n          JOIN      toy_products p ON s.product_id = p.product_id\n          GROUP BY  s.product_id,\n                    SUBSTR(s.date, 1, 7)\n          ),\n          sales_growth AS (\n          SELECT    product_id,\n                    sale_month,\n                    monthly_sales,\n                    LAG(monthly_sales) OVER (\n                    PARTITION BY product_id\n                    ORDER BY  sale_month\n                    ) AS prev_sales\n          FROM      sales_data\n          )\nSELECT    DISTINCT product_id AS `product_id`,\n          sale_month AS `sale_month`\nFROM      (\n          SELECT    product_id,\n                    sale_month,\n                    CASE\n                              WHEN monthly_sales > prev_sales THEN 1\n                              ELSE 0\n                    END AS is_growing\n          FROM      sales_growth\n          ) t\nWHERE     is_growing = 1",
+      "expected_result": [
+        {
+          "product_id": "18",
+          "sale_month": "2017-06"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何识别成本价低于同类产品平均价的玩具在商业区门店的销售情况？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 293,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH category_avg_cost AS (\n    SELECT \n        product_category,\n        AVG(CAST(REPLACE(REPLACE(product_cost, '$', ''), ' ', '') AS REAL)) AS avg_cost\n    FROM \n        toy_products\n    GROUP BY \n        product_category\n),\nlow_cost_products AS (\n    SELECT \n        p.product_id,\n        p.product_category,\n        CAST(REPLACE(REPLACE(p.product_cost, '$', ''), ' ', '') AS REAL) AS product_cost,\n        c.avg_cost\n    FROM \n        toy_products p\n    JOIN \n        category_avg_cost c\n        ON p.product_category = c.product_category\n    WHERE \n        CAST(REPLACE(REPLACE(p.product_cost, '$', ''), ' ', '') AS REAL) < c.avg_cost\n),\ncommercial_stores AS (\n    SELECT \n        store_id\n    FROM \n        toy_stores\n    WHERE \n        store_location = 'Commercial'\n)\nSELECT \n    s.date AS `date`,\n    s.product_id AS `product_id`,\n    s.store_id AS `store_id`,\n    s.units AS `units`,\n    l.product_cost AS `product_cost`,\n    l.avg_cost AS `category_avg_cost`\nFROM \n    toy_sales s\nJOIN \n    low_cost_products l\n    ON s.product_id = l.product_id\nJOIN \n    commercial_stores c\n    ON s.store_id = c.store_id",
+      "expected_result": [
+        {
+          "date": "2017-04-20",
+          "product_id": "6",
+          "store_id": "6",
+          "units": "1",
+          "product_cost": "6.99",
+          "category_avg_cost": "10.99"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "哪些商店在开业三年后的库存周转率高于或等于同类商店平均水平？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 294,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH store_opening_dates AS (\n    SELECT\n        store_id,\n        store_open_date AS open_date,\n        date(store_open_date, '+36 months') AS third_year_date\n    FROM\n        toy_stores\n),\nvalid_sales AS (\n    SELECT\n        s.store_id,\n        SUM(CAST(s.units AS INTEGER)) AS total_units\n    FROM\n        toy_sales s\n        JOIN store_opening_dates sod ON s.store_id = sod.store_id\n    WHERE\n        s.date >= sod.third_year_date\n    GROUP BY\n        s.store_id\n),\nstore_inventory AS (\n    SELECT\n        store_id,\n        SUM(CAST(stock_on_hand AS INTEGER)) AS total_stock\n    FROM\n        toy_inventory\n    GROUP BY\n        store_id\n),\nturnover_rates AS (\n    SELECT\n        vs.store_id,\n        (vs.total_units * 1.0) / si.total_stock AS turnover_rate,\n        st.store_city\n    FROM\n        valid_sales vs\n        JOIN store_inventory si ON vs.store_id = si.store_id\n        JOIN toy_stores st ON vs.store_id = st.store_id\n),\ncity_avg_turnover AS (\n    SELECT\n        store_city,\n        AVG(turnover_rate) AS avg_rate\n    FROM\n        turnover_rates\n    GROUP BY\n        store_city\n)\nSELECT\n    tr.store_id,\n    tr.turnover_rate AS \"库存周转率\",\n    cat.avg_rate AS \"同类平均周转率\"\nFROM\n    turnover_rates tr\n    JOIN city_avg_turnover cat ON tr.store_city = cat.store_city\n    JOIN toy_stores st ON tr.store_id = st.store_id\nWHERE\n    tr.turnover_rate >= cat.avg_rate",
+      "expected_result": [
+        {
+          "store_id": "6",
+          "库存周转率": "0.03",
+          "同类平均周转率": "0.03"
+        },
+        {
+          "store_id": "4",
+          "库存周转率": "0.1",
+          "同类平均周转率": "0.1"
+        },
+        {
+          "store_id": "12",
+          "库存周转率": "0.01",
+          "同类平均周转率": "0.01"
+        },
+        {
+          "store_id": "10",
+          "库存周转率": "0.1",
+          "同类平均周转率": "0.1"
+        },
+        {
+          "store_id": "16",
+          "库存周转率": "0.04",
+          "同类平均周转率": "0.04"
+        },
+        {
+          "store_id": "14",
+          "库存周转率": "0.5",
+          "同类平均周转率": "0.5"
+        },
+        {
+          "store_id": "5",
+          "库存周转率": "0.06",
+          "同类平均周转率": "0.06"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何列出2007年第四季度开业的店铺中Art & Crafts类商品的销售总利润？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 299,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "WITH stores_opened_in_q4 AS (\n    SELECT store_id\n    FROM toy_stores\n    WHERE Store_Open_Date >= '2007-10-01' \n      AND Store_Open_Date <= '2007-12-31'\n),\nart_products AS (\n    SELECT \n        product_id,\n        CAST(REPLACE(REPLACE(Product_Price, '$', ''), ' ', '') AS REAL) AS product_price,\n        CAST(REPLACE(REPLACE(Product_Cost, '$', ''), ' ', '') AS REAL) AS product_cost\n    FROM toy_products\n    WHERE Product_Category = 'Art & Crafts'\n)\nSELECT\n    SUM(CAST(s.Units AS INTEGER) * (ap.product_price - ap.product_cost)) AS `销售总利润`\nFROM\n    toy_sales s\n    INNER JOIN stores_opened_in_q4 st ON s.Store_ID = st.store_id\n    INNER JOIN art_products ap ON s.Product_ID = ap.product_id;",
+      "expected_result": [
+        {
+          "销售总利润": "2.0"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    },
+    {
+      "question": "如何找出库存量高于平均水平的门店及其所在城市？",
+      "execute": true,
+      "expected": {},
+      "metadata": {
+        "source": "falcon",
+        "falcon_question_id": 303,
+        "falcon_db_id": "14",
+        "split": "dev",
+        "complexity": "falcon",
+        "category": "falcon_benchmark"
+      },
+      "reference_sql": "with store_total_stock as (\n    select\n        store_id,\n        sum(cast(stock_on_hand as int)) as total_stock\n    from\n        toy_inventory\n    group by\n        store_id\n)\nselect\n    s.store_id as `store_id`,\n    s.store_city as `store_city`\nfrom\n    toy_stores s\ninner join\n    store_total_stock sts\non\n    s.store_id = sts.store_id\nwhere\n    sts.total_stock > (\n        select\n            avg(total_stock)\n        from\n            store_total_stock\n    )",
+      "expected_result": [
+        {
+          "store_id": "3",
+          "store_city": "Guadalajara"
+        },
+        {
+          "store_id": "6",
+          "store_city": "Mexicali"
+        },
+        {
+          "store_id": "12",
+          "store_city": "Chetumal"
+        },
+        {
+          "store_id": "16",
+          "store_city": "San Luis Potosi"
+        }
+      ],
+      "expected_result_options": {
+        "ignore_row_order": true,
+        "numeric_tolerance": 0.0001
+      }
+    }
+  ]
+}

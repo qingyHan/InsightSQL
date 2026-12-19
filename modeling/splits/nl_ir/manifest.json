@@ -1,0 +1,21 @@
+{
+  "dataset_path": "modeling/exports/nl_ir.jsonl",
+  "output_dir": "modeling/splits/nl_ir",
+  "seed": 42,
+  "ratios": {
+    "train": 0.8,
+    "valid": 0.1,
+    "test": 0.1
+  },
+  "counts": {
+    "total": 9,
+    "train": 7,
+    "valid": 1,
+    "test": 1
+  },
+  "files": {
+    "train": "modeling/splits/nl_ir/train.jsonl",
+    "valid": "modeling/splits/nl_ir/valid.jsonl",
+    "test": "modeling/splits/nl_ir/test.jsonl"
+  }
+}

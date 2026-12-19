@@ -1,0 +1,653 @@
+{
+  "environment": {
+    "datasource": {
+      "name": "demo-enterprise-analytics",
+      "db_type": "sqlite",
+      "database_name": "../../runtime/demo_enterprise/generated/demo_enterprise_analytics.sqlite"
+    },
+    "semantic_config_path": "../semantic/demo-enterprise-analytics.json"
+  },
+  "cases": [
+    {
+      "id": "demo_enterprise_holdout_001",
+      "question": "最近30天各区域营收情况怎么样？",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "区域"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "demo_enterprise_holdout",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "source_case_id": "enterprise_region_revenue_overview"
+      },
+      "review": {
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false
+      },
+      "reference_sql": "SELECT t0.region_name AS 区域, SUM(t0.item_net_sales_amount) AS 营收\nFROM vw_sales_order_item_enriched t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.region_name\nORDER BY 营收 DESC\nLIMIT 200"
+    },
+    {
+      "id": "demo_enterprise_holdout_002",
+      "question": "最近30天各门店毛利率情况怎么样？",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "毛利率"
+        ],
+        "dimensions": [
+          "门店"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "demo_enterprise_holdout",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "source_case_id": "enterprise_store_margin_overview"
+      },
+      "review": {
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false
+      },
+      "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.gross_profit_amount) / NULLIF(SUM(t0.item_net_sales_amount), 0) AS 毛利率\nFROM vw_sales_order_item_enriched t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 毛利率 DESC\nLIMIT 200"
+    },
+    {
+      "id": "demo_enterprise_holdout_003",
+      "question": "上个月哪个渠道退款金额最高？",
+      "execute": true,
+      "expected": {
+        "intent_type": "ranking",
+        "metrics": [
+          "退款金额"
+        ],
+        "dimensions": [
+          "渠道"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "demo_enterprise_holdout",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "source_case_id": "enterprise_channel_refund_ranking"
+      },
+      "review": {
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false
+      },
+      "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.refund_amount) AS 退款金额\nFROM vw_refund_enriched t0\nWHERE t0.refund_date >= '2026-01-22' AND t0.refund_date < '2026-04-01'\nGROUP BY t0.channel_name\nORDER BY 退款金额 DESC\nLIMIT 200"
+    },
+    {
+      "id": "demo_enterprise_holdout_004",
+      "question": "上个月各区域库存金额怎么样？",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "库存金额"
+        ],
+        "dimensions": [
+          "区域"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "demo_enterprise_holdout",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "source_case_id": "enterprise_region_inventory_overview"
+      },
+      "review": {
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false
+      },
+      "reference_sql": "SELECT t0.region_name AS 区域, SUM(t0.inventory_cost_amount) AS 库存金额\nFROM vw_inventory_snapshot_enriched t0\nWHERE t0.snapshot_date >= '2026-03-01' AND t0.snapshot_date < '2026-04-01'\nGROUP BY t0.region_name\nORDER BY 库存金额 DESC\nLIMIT 200"
+    },
+    {
+      "id": "demo_enterprise_holdout_005",
+      "question": "最近30天哪个活动带来的营收最高？",
+      "execute": true,
+      "expected": {
+        "intent_type": "ranking",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "活动"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "demo_enterprise_holdout",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "source_case_id": "enterprise_campaign_revenue_ranking"
+      },
+      "review": {
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false
+      },
+      "reference_sql": "SELECT t0.campaign_name AS 活动, SUM(t0.item_net_sales_amount) AS 营收\nFROM vw_sales_order_item_enriched t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.campaign_name\nORDER BY 营收 DESC\nLIMIT 200"
+    },
+    {
+      "id": "demo_enterprise_holdout_006",
+      "question": "最近30天各门店营收为什么有差异？",
+      "execute": false,
+      "expected": {
+        "intent_type": "reason",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "门店"
+        ],
+        "requires_clarification": false,
+        "strategy": "multi_step"
+      },
+      "metadata": {
+        "category": "demo_enterprise_holdout",
+        "complexity": "L3",
+        "source_layer": "analytics",
+        "source_case_id": "enterprise_store_reason"
+      },
+      "review": {
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false
+      }
+    },
+    {
+      "id": "demo_enterprise_holdout_007",
+      "question": "上个月各门店营收和毛利对比如何？",
+      "execute": true,
+      "expected": {
+        "intent_type": "comparison",
+        "metrics": [
+          "营收",
+          "毛利"
+        ],
+        "dimensions": [
+          "门店"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "demo_enterprise_holdout",
+        "complexity": "L3",
+        "source_layer": "analytics",
+        "source_case_id": "enterprise_store_multi_metric_comparison"
+      },
+      "review": {
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false
+      },
+      "reference_sql": "SELECT t0.store_name AS 门店, SUM(t0.item_net_sales_amount) AS 营收, SUM(t0.gross_profit_amount) AS 毛利\nFROM vw_sales_order_item_enriched t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.store_name\nORDER BY 营收 DESC\nLIMIT 200",
+      "l2_compare_reference_columns_only": true
+    },
+    {
+      "id": "demo_enterprise_holdout_008",
+      "question": "最近30天按会员等级看营收",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "会员等级"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "demo_enterprise_holdout",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "source_case_id": "enterprise_member_tier_overview"
+      },
+      "review": {
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false
+      },
+      "reference_sql": "SELECT t0.tier_name AS 会员等级, SUM(t0.item_net_sales_amount) AS 营收\nFROM vw_sales_order_item_enriched t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.tier_name\nORDER BY 营收 DESC\nLIMIT 200"
+    },
+    {
+      "id": "demo_enterprise_holdout_009",
+      "question": "最近30天哪个门店投诉工单数最高？",
+      "execute": true,
+      "expected": {
+        "intent_type": "ranking",
+        "metrics": [
+          "投诉工单数"
+        ],
+        "dimensions": [
+          "门店"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "demo_enterprise_holdout",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "source_case_id": "enterprise_store_ticket_ranking"
+      },
+      "review": {
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false
+      },
+      "reference_sql": "SELECT t0.store_name AS 门店, SUM(CASE WHEN t0.is_complaint IN (1, '1', 'true', 'True') THEN 1 ELSE 0 END) AS 投诉工单数\nFROM vw_service_ticket_enriched t0\nWHERE t0.ticket_date >= '2026-01-20' AND t0.ticket_date < '2026-04-14'\nGROUP BY t0.store_name\nORDER BY 投诉工单数 DESC\nLIMIT 200"
+    },
+    {
+      "id": "demo_enterprise_holdout_010",
+      "question": "最近30天各渠道订单数情况怎么样？",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "订单数"
+        ],
+        "dimensions": [
+          "渠道"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "demo_enterprise_holdout",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "source_case_id": "enterprise_channel_order_overview"
+      },
+      "review": {
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false
+      },
+      "reference_sql": "SELECT t0.channel_name AS 渠道, COUNT(DISTINCT t0.order_id) AS 订单数\nFROM vw_sales_order_enriched t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.channel_name\nORDER BY 订单数 DESC\nLIMIT 200"
+    },
+    {
+      "id": "demo_enterprise_holdout_011",
+      "question": "最近30天各品牌营收情况怎么样？",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "品牌"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "demo_enterprise_holdout",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "source_case_id": "enterprise_brand_revenue_overview"
+      },
+      "review": {
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false
+      },
+      "reference_sql": "SELECT t0.brand_name AS 品牌, SUM(t0.item_net_sales_amount) AS 营收\nFROM vw_sales_order_item_enriched t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.brand_name\nORDER BY 营收 DESC\nLIMIT 200"
+    },
+    {
+      "id": "demo_enterprise_holdout_012",
+      "question": "上个月哪个区域门店费用最高？",
+      "execute": true,
+      "expected": {
+        "intent_type": "ranking",
+        "metrics": [
+          "门店费用"
+        ],
+        "dimensions": [
+          "区域"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "demo_enterprise_holdout",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "source_case_id": "enterprise_region_expense_ranking"
+      },
+      "review": {
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false
+      },
+      "reference_sql": "SELECT t0.region_name AS 区域, SUM(t0.expense_amount) AS 门店费用\nFROM vw_store_expense_enriched t0\nWHERE t0.expense_month >= '2026-03-01' AND t0.expense_month < '2026-04-01'\nGROUP BY t0.region_name\nORDER BY 门店费用 DESC\nLIMIT 200"
+    },
+    {
+      "id": "demo_enterprise_holdout_013",
+      "question": "最近30天各一级品类毛利情况怎么样？",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "毛利"
+        ],
+        "dimensions": [
+          "一级品类"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "demo_enterprise_holdout",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "source_case_id": "enterprise_category_margin_overview"
+      },
+      "review": {
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false
+      },
+      "reference_sql": "SELECT t0.category_level_1 AS 一级品类, SUM(t0.gross_profit_amount) AS 毛利\nFROM vw_sales_order_item_enriched t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.category_level_1\nORDER BY 毛利 DESC\nLIMIT 200"
+    },
+    {
+      "id": "demo_enterprise_holdout_014",
+      "question": "上个月哪个会员等级客单价最高？",
+      "execute": true,
+      "expected": {
+        "intent_type": "ranking",
+        "metrics": [
+          "客单价"
+        ],
+        "dimensions": [
+          "会员等级"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "demo_enterprise_holdout",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "source_case_id": "enterprise_member_ticket_price_ranking"
+      },
+      "review": {
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false
+      },
+      "reference_sql": "SELECT t0.tier_name AS 会员等级, SUM(t0.net_sales_amount) / NULLIF(COUNT(DISTINCT t0.order_id), 0) AS 客单价\nFROM vw_sales_order_enriched t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.tier_name\nORDER BY 客单价 DESC\nLIMIT 200"
+    },
+    {
+      "id": "demo_enterprise_holdout_015",
+      "question": "最近30天各渠道退款金额情况怎么样？",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "退款金额"
+        ],
+        "dimensions": [
+          "渠道"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "demo_enterprise_holdout",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "source_case_id": "enterprise_channel_refund_overview"
+      },
+      "review": {
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false
+      },
+      "reference_sql": "SELECT t0.channel_name AS 渠道, SUM(t0.refund_amount) AS 退款金额\nFROM vw_refund_enriched t0\nWHERE t0.refund_date >= '2026-02-04' AND t0.refund_date < '2026-04-14'\nGROUP BY t0.channel_name\nORDER BY 退款金额 DESC\nLIMIT 200"
+    },
+    {
+      "id": "demo_enterprise_holdout_016",
+      "question": "最近30天各区域订单数和客单价对比如何？",
+      "execute": true,
+      "expected": {
+        "intent_type": "comparison",
+        "metrics": [
+          "订单数",
+          "客单价"
+        ],
+        "dimensions": [
+          "区域"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "demo_enterprise_holdout",
+        "complexity": "L3",
+        "source_layer": "analytics",
+        "source_case_id": "enterprise_region_order_ticket_comparison"
+      },
+      "review": {
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false
+      },
+      "reference_sql": "SELECT t0.region_name AS 区域, COUNT(DISTINCT t0.order_id) AS 订单数, SUM(t0.net_sales_amount) / NULLIF(COUNT(DISTINCT t0.order_id), 0) AS 客单价\nFROM vw_sales_order_enriched t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.region_name\nORDER BY 订单数 DESC\nLIMIT 200"
+    },
+    {
+      "id": "demo_enterprise_holdout_017",
+      "question": "最近30天各活动营收和订单数表现如何？",
+      "execute": true,
+      "expected": {
+        "intent_type": "comparison",
+        "metrics": [
+          "营收",
+          "订单数"
+        ],
+        "dimensions": [
+          "活动"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "demo_enterprise_holdout",
+        "complexity": "L3",
+        "source_layer": "analytics",
+        "source_case_id": "enterprise_campaign_performance_comparison"
+      },
+      "review": {
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false
+      },
+      "reference_sql": "WITH __metric_src_0 AS (\n  SELECT src.campaign_name AS __d_0, SUM(src.item_net_sales_amount) AS __m_0\n  FROM vw_sales_order_item_enriched src\n  WHERE src.order_date >= '2026-03-14' AND src.order_date < '2026-04-14'\n  GROUP BY src.campaign_name\n),\n__metric_src_1 AS (\n  SELECT src.campaign_name AS __d_0, COUNT(DISTINCT src.order_id) AS __m_1\n  FROM vw_sales_order_enriched src\n  WHERE src.order_date >= '2026-03-14' AND src.order_date < '2026-04-14'\n  GROUP BY src.campaign_name\n),\n__metric_keys AS (\n  SELECT __d_0 FROM __metric_src_0\n  UNION\n  SELECT __d_0 FROM __metric_src_1\n),\n__joined_metrics AS (\n  SELECT k.__d_0 AS 活动, COALESCE(a0.__m_0, 0) AS 营收, COALESCE(a1.__m_1, 0) AS 订单数\n  FROM __metric_keys k\n  LEFT JOIN __metric_src_0 a0 ON k.__d_0 = a0.__d_0\n  LEFT JOIN __metric_src_1 a1 ON k.__d_0 = a1.__d_0\n)\nSELECT *\nFROM __joined_metrics\nORDER BY 营收 DESC\nLIMIT 200",
+      "l2_compare_reference_columns_only": true
+    },
+    {
+      "id": "demo_enterprise_holdout_018",
+      "question": "最近30天各区域库存金额趋势如何？",
+      "execute": true,
+      "expected": {
+        "intent_type": "trend",
+        "metrics": [
+          "库存金额"
+        ],
+        "dimensions": [
+          "区域"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "demo_enterprise_holdout",
+        "complexity": "L3",
+        "source_layer": "analytics",
+        "source_case_id": "enterprise_region_inventory_trend"
+      },
+      "review": {
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false
+      },
+      "reference_sql": "SELECT t0.region_name AS 区域, SUM(t0.inventory_cost_amount) AS 库存金额\nFROM vw_inventory_snapshot_enriched t0\nWHERE t0.snapshot_date >= '2026-03-14' AND t0.snapshot_date < '2026-04-14'\nGROUP BY t0.region_name\nORDER BY 库存金额 DESC\nLIMIT 200"
+    },
+    {
+      "id": "demo_enterprise_holdout_019",
+      "question": "最近30天各区域门店费用为什么有差异？",
+      "execute": false,
+      "expected": {
+        "intent_type": "reason",
+        "metrics": [
+          "门店费用"
+        ],
+        "dimensions": [
+          "区域"
+        ],
+        "requires_clarification": false,
+        "strategy": "multi_step"
+      },
+      "metadata": {
+        "category": "demo_enterprise_holdout",
+        "complexity": "L3",
+        "source_layer": "analytics",
+        "source_case_id": "enterprise_region_expense_reason"
+      },
+      "review": {
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false
+      }
+    },
+    {
+      "id": "demo_enterprise_holdout_020",
+      "question": "最近30天各二级品类营收情况怎么样？",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "营收"
+        ],
+        "dimensions": [
+          "二级品类"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "demo_enterprise_holdout",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "source_case_id": "enterprise_subcategory_revenue_overview"
+      },
+      "review": {
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false
+      },
+      "reference_sql": "SELECT t0.category_level_2 AS 二级品类, SUM(t0.item_net_sales_amount) AS 营收\nFROM vw_sales_order_item_enriched t0\nWHERE t0.order_date >= '2026-03-14' AND t0.order_date < '2026-04-14'\nGROUP BY t0.category_level_2\nORDER BY 营收 DESC\nLIMIT 200"
+    },
+    {
+      "id": "demo_enterprise_holdout_021",
+      "question": "上个月各品牌毛利率情况怎么样？",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "毛利率"
+        ],
+        "dimensions": [
+          "品牌"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "demo_enterprise_holdout",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "source_case_id": "enterprise_brand_margin_rate_overview"
+      },
+      "review": {
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false
+      },
+      "reference_sql": "SELECT t0.brand_name AS 品牌, SUM(t0.gross_profit_amount) / NULLIF(SUM(t0.item_net_sales_amount), 0) AS 毛利率\nFROM vw_sales_order_item_enriched t0\nWHERE t0.order_date >= '2026-03-01' AND t0.order_date < '2026-04-01'\nGROUP BY t0.brand_name\nORDER BY 毛利率 DESC\nLIMIT 200"
+    },
+    {
+      "id": "demo_enterprise_holdout_022",
+      "question": "最近30天各区域投诉工单数情况怎么样？",
+      "execute": true,
+      "expected": {
+        "intent_type": "overview",
+        "metrics": [
+          "投诉工单数"
+        ],
+        "dimensions": [
+          "区域"
+        ],
+        "requires_clarification": false,
+        "strategy": "single_sql"
+      },
+      "metadata": {
+        "category": "demo_enterprise_holdout",
+        "complexity": "L2",
+        "source_layer": "analytics",
+        "source_case_id": "enterprise_region_ticket_overview"
+      },
+      "review": {
+        "notes": "由 Demo 企业评测样本自动预审核。 外部发布或论文提交前仍需人工确认。",
+        "question_ok": true,
+        "expected_ir_ok": true,
+        "sql_needed": false
+      },
+      "reference_sql": "SELECT t0.region_name AS 区域, SUM(CASE WHEN t0.is_complaint IN (1, '1', 'true', 'True') THEN 1 ELSE 0 END) AS 投诉工单数\nFROM vw_service_ticket_enriched t0\nWHERE t0.ticket_date >= '2026-01-20' AND t0.ticket_date < '2026-04-14'\nGROUP BY t0.region_name\nORDER BY 投诉工单数 DESC\nLIMIT 200"
+    }
+  ]
+}

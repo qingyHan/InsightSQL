@@ -1,0 +1,8 @@
+{
+  "reviewed_candidates_path": "configs/evaluation/demo_enterprise_holdout_candidates.reviewed.json",
+  "approved_count": 22,
+  "pending_count": 0,
+  "rejected_count": 0,
+  "invalid_approved_count": 0,
+  "output_dataset_path": "configs/evaluation/demo_enterprise_shadow_holdout.json"
+}

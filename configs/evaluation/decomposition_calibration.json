@@ -1,0 +1,452 @@
+[
+  {
+    "id": "calibration_single_001",
+    "question": "上个月各门店营收怎么样？",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L1"
+    }
+  },
+  {
+    "id": "calibration_single_002",
+    "question": "上个月门店营收概览",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L1"
+    }
+  },
+  {
+    "id": "calibration_single_003",
+    "question": "上个月哪个门店营收最高？",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L1"
+    }
+  },
+  {
+    "id": "calibration_single_004",
+    "question": "上个月各品类营收怎么样？",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L1"
+    }
+  },
+  {
+    "id": "calibration_single_005",
+    "question": "上个月品类营收概览",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L1"
+    }
+  },
+  {
+    "id": "calibration_single_006",
+    "question": "上个月哪个品类营收最高？",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L1"
+    }
+  },
+  {
+    "id": "calibration_single_007",
+    "question": "上个月各渠道营收怎么样？",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L1"
+    }
+  },
+  {
+    "id": "calibration_single_008",
+    "question": "上个月渠道营收概览",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L1"
+    }
+  },
+  {
+    "id": "calibration_single_009",
+    "question": "上个月哪个渠道营收最高？",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L1"
+    }
+  },
+  {
+    "id": "calibration_single_010",
+    "question": "上个月各客户等级营收怎么样？",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L1"
+    }
+  },
+  {
+    "id": "calibration_single_011",
+    "question": "上个月客户等级营收概览",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L1"
+    }
+  },
+  {
+    "id": "calibration_single_012",
+    "question": "上个月哪个客户等级营收最高？",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L1"
+    }
+  },
+  {
+    "id": "calibration_single_013",
+    "question": "上个月各门店毛利怎么样？",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L1"
+    }
+  },
+  {
+    "id": "calibration_single_014",
+    "question": "上个月门店毛利概览",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L1"
+    }
+  },
+  {
+    "id": "calibration_single_015",
+    "question": "上个月哪个门店毛利最高？",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L1"
+    }
+  },
+  {
+    "id": "calibration_single_016",
+    "question": "上个月各品类毛利怎么样？",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L1"
+    }
+  },
+  {
+    "id": "calibration_single_017",
+    "question": "上个月品类毛利概览",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L1"
+    }
+  },
+  {
+    "id": "calibration_single_018",
+    "question": "上个月门店营收异常在哪？",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L2"
+    }
+  },
+  {
+    "id": "calibration_single_019",
+    "question": "上个月品类营收异常在哪？",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L2"
+    }
+  },
+  {
+    "id": "calibration_single_020",
+    "question": "上个月渠道营收异常在哪？",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L2"
+    }
+  },
+  {
+    "id": "calibration_single_021",
+    "question": "上个月客户等级营收异常在哪？",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L2"
+    }
+  },
+  {
+    "id": "calibration_single_022",
+    "question": "最近30天门店营收异常在哪？",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L2"
+    }
+  },
+  {
+    "id": "calibration_single_023",
+    "question": "最近30天品类营收异常在哪？",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L2"
+    }
+  },
+  {
+    "id": "calibration_single_024",
+    "question": "最近30天渠道营收异常在哪？",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L2"
+    }
+  },
+  {
+    "id": "calibration_single_025",
+    "question": "最近30天客户等级营收异常在哪？",
+    "expected_strategy": "single_sql",
+    "metadata": {
+      "category": "calibration_single",
+      "complexity": "L2"
+    }
+  },
+  {
+    "id": "calibration_multi_001",
+    "question": "上个月各门店营收为什么有差异？",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L3"
+    }
+  },
+  {
+    "id": "calibration_multi_002",
+    "question": "上个月门店营收问题出在哪？",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L3"
+    }
+  },
+  {
+    "id": "calibration_multi_003",
+    "question": "上个月各门店营收差异原因是什么？",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L3"
+    }
+  },
+  {
+    "id": "calibration_multi_004",
+    "question": "上个月各门店营收差异主要由哪些品类贡献",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L4"
+    }
+  },
+  {
+    "id": "calibration_multi_005",
+    "question": "上个月各门店营收构成里哪些品类贡献最大",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L4"
+    }
+  },
+  {
+    "id": "calibration_multi_006",
+    "question": "上个月各门店毛利为什么有差异？",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L3"
+    }
+  },
+  {
+    "id": "calibration_multi_007",
+    "question": "上个月门店毛利问题出在哪？",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L3"
+    }
+  },
+  {
+    "id": "calibration_multi_008",
+    "question": "上个月各门店毛利差异原因是什么？",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L3"
+    }
+  },
+  {
+    "id": "calibration_multi_009",
+    "question": "上个月各门店毛利差异主要由哪些品类贡献",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L4"
+    }
+  },
+  {
+    "id": "calibration_multi_010",
+    "question": "上个月各门店毛利构成里哪些品类贡献最大",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L4"
+    }
+  },
+  {
+    "id": "calibration_multi_011",
+    "question": "最近30天各门店营收为什么有差异？",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L3"
+    }
+  },
+  {
+    "id": "calibration_multi_012",
+    "question": "最近30天门店营收问题出在哪？",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L3"
+    }
+  },
+  {
+    "id": "calibration_multi_013",
+    "question": "最近30天各门店营收差异原因是什么？",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L3"
+    }
+  },
+  {
+    "id": "calibration_multi_014",
+    "question": "最近30天各门店营收差异主要由哪些品类贡献",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L4"
+    }
+  },
+  {
+    "id": "calibration_multi_015",
+    "question": "最近30天各门店营收构成里哪些品类贡献最大",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L4"
+    }
+  },
+  {
+    "id": "calibration_multi_016",
+    "question": "最近30天各门店毛利为什么有差异？",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L3"
+    }
+  },
+  {
+    "id": "calibration_multi_017",
+    "question": "最近30天门店毛利问题出在哪？",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L3"
+    }
+  },
+  {
+    "id": "calibration_multi_018",
+    "question": "最近30天各门店毛利差异原因是什么？",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L3"
+    }
+  },
+  {
+    "id": "calibration_multi_019",
+    "question": "最近30天各门店毛利差异主要由哪些品类贡献",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L4"
+    }
+  },
+  {
+    "id": "calibration_multi_020",
+    "question": "最近30天各门店毛利构成里哪些品类贡献最大",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L4"
+    }
+  },
+  {
+    "id": "calibration_multi_021",
+    "question": "今年各门店营收为什么有差异？",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L3"
+    }
+  },
+  {
+    "id": "calibration_multi_022",
+    "question": "今年门店营收问题出在哪？",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L3"
+    }
+  },
+  {
+    "id": "calibration_multi_023",
+    "question": "今年各门店营收差异原因是什么？",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L3"
+    }
+  },
+  {
+    "id": "calibration_multi_024",
+    "question": "今年各门店营收差异主要由哪些品类贡献",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L4"
+    }
+  },
+  {
+    "id": "calibration_multi_025",
+    "question": "今年各门店营收构成里哪些品类贡献最大",
+    "expected_strategy": "multi_step",
+    "metadata": {
+      "category": "calibration_multi",
+      "complexity": "L4"
+    }
+  }
+]

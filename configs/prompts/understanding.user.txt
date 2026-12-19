@@ -1,0 +1,63 @@
+可用业务指标：
+{semantic_metrics}
+
+说明：
+- `description` 表示业务口径说明。
+- `priority` 越小，越代表当前语义层里的默认/常用指标。
+- 当多个指标都像是候选答案时，请结合 description、priority、question 语气一起判断，不要只按字面相似度选。
+
+可用分析维度：
+{semantic_dimensions}
+
+数据库表概要：
+{schema_summary}
+
+表间关系提示（当用户的问题涉及不同表的指标/维度时，系统可以自动进行跨表关联）：
+{table_relationship_hints}
+
+允许输出的指标名：
+{allowed_metrics}
+
+允许输出的维度名：
+{allowed_dimensions}
+
+允许输出的业务主体表：
+{allowed_tables}
+
+当前上下文草案（仅包含已知的追问上下文、人工覆盖与安全保守继承，不代表最终理解结论）：
+{current_request}
+
+当前启发式证据（仅作参考线索，不是最终结论。你应独立推理，当你的判断与启发式不同且有充分依据时，优先使用你的判断）：
+{heuristic_evidence}
+
+当前候选澄清问题：
+{clarification_candidates}
+
+few-shot 示例：
+{few_shot_examples}
+
+当前日期：
+{current_date}
+
+用户问题：
+{raw_question}
+
+请只输出 JSON，字段限定为：
+reasoning, ir_version, intent_type, source_question, business_object, metrics, dimensions, time_range, filters, metric_filters, result_limit, partition_dimensions, ranking_order, ranking_window_function, comparison_basis, drilldown_target, aggregation_mode, evidence_expectation, clarified_slots, requires_clarification, assumptions, confidence。
+请先在 "reasoning" 字段中按 system prompt 的六步骤写出推理过程（简洁的中文），然后输出完整的当前 IR JSON：
+- ir_version 固定为 "1.0"
+- intent_type 必须使用 overview / comparison / anomaly / reason / trend / ranking / unknown 之一
+- source_question 必须原样回填用户问题
+- time_range 必须是 {{"start":"YYYY-MM-DD","end":"YYYY-MM-DD"}} 或 null。涉及时间分析时基于 current_date 计算；不涉及时间则返回 null；不要因为指标存在 default_time_column 就补默认时间范围
+- filters 必须是数组，元素格式为 {{"dimension_name":"维度名","operator":"=","value":"值"}}，且 dimension_name 只能使用允许维度名
+- metric_filters 必须是数组，元素格式为 {{"metric_name":"指标名","operator":">","value":20000}}，用于聚合后阈值条件；metric_name 只能使用允许指标名，operator 只能使用 = / != / > / < / >= / <=；如果阈值是“高于平均/低于均值/超过平均水平”这类动态统计阈值，value 必须填字符串 "average"，不要填 null；如果用户说某个指标在当前时间窗口内“下降/下滑/减少/低于上期”或“增长/增加/提升/高于上期”，value 必须填字符串 "previous_period"，下降类 operator 用 "<"，增长类 operator 用 ">"；对没有 default_time_column 的快照指标不要强行输出 previous_period 条件，可保留为普通输出指标并在 assumptions 说明
+- result_limit 必须是正整数或 null，只在“前3名”“Top 5”“倒数2名”“最高的一个”“只看前10条”这类明确结果数量受限的问题中填写；不要仅因为“哪个/哪家最高”“哪个最低”这类全局极值表达就自动填写 1，应保留完整排序交给后续展示层处理
+- 如果用户问“指标最高/最低的 A 的 B 分布/构成/明细”，这是父级 TopN 后展开子维度：dimensions 输出 [A, B]，result_limit 表示 A 的 TopN，drilldown_target 填 B，并在 assumptions 中说明不是最终 LIMIT 行数
+- partition_dimensions 必须是维度名数组或 []，仅在“每个渠道 Top1 门店”“各区域 Top3 门店”这类分组内排名问题中填写
+- ranking_order 必须是 "asc" / "desc" / null；“最高/Top/前N”通常为 "desc"，“最低/倒数/后N”通常为 "asc"
+- ranking_window_function 必须是 "row_number" / "rank" / "dense_rank" / null；只有在“含并列”“并列第一”“不跳名次/密集排名”这类窗口排名语义里才填写
+- metrics、dimensions、business_object、drilldown_target 必须从允许列表中选择；没有就返回空数组或 null
+- aggregation_mode 必须使用 auto / aggregate / comparison / share_of_total / ranking / trend 之一
+- evidence_expectation 必须使用 basic / standard / strict 之一
+- clarified_slots、assumptions 必须是数组；requires_clarification 必须是布尔值
+- 不要输出 schema 说明、解释文字、markdown、代码块或额外字段

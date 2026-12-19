@@ -1,0 +1,36 @@
+{
+  "contract_name": "sample_contract_ir_sql",
+  "version": "1.0",
+  "description": "用于 IR -> SQL 编译、候选生成和对照评测的统一样本契约。",
+  "required_fields": {
+    "sample_id": "string，样本唯一标识",
+    "source_type": "string，样本来源",
+    "target_ir": "object，必须符合 sample_contract_nl_ir 中的 target_ir 结构",
+    "grounding_context": {
+      "required_tables": "string[]",
+      "required_fields": "string[]",
+      "join_paths": "object[]",
+      "schema_snapshot_version": "string|null"
+    },
+    "sql_constraints": {
+      "dialect": "string，mysql/postgresql 等",
+      "read_only": "boolean",
+      "allow_cte": "boolean",
+      "forbidden_fields": "string[]"
+    },
+    "target_sql": "string，目标 SQL 草案或 gold SQL"
+  },
+  "optional_fields": {
+    "candidate_sqls": "string[]",
+    "expected_result_signature": "object，结果字段与聚合结构摘要",
+    "execution_status": "string",
+    "execution_error": "string|null",
+    "review_status": "string"
+  },
+  "validation_rules": [
+    "target_sql 必须为单条只读 SQL",
+    "grounding_context.required_tables 必须存在",
+    "sql_constraints.dialect 必须明确",
+    "forbidden_fields 中的字段不允许出现在 target_sql 中"
+  ]
+}
